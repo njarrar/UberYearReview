@@ -66,6 +66,11 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .brand { display: flex; align-items: center; gap: 10px; font: 800 19px/1 var(--body); text-decoration: none; color: var(--pg-ink); }
 .brand svg { width: 34px; height: 20px; }
 .top .btn { margin-left: auto; }
+.top .btn + .btn { margin-left: 0; }
+.file-in { position: fixed; top: 0; left: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.gpill { font: 600 13px/1.2 var(--body); background: var(--pg-2); border: 2px solid var(--pg-ink); border-radius: 999px; padding: 5px 12px; max-width: 34ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gpill.err { border-color: var(--down, #b3261e); }
+@media (max-width: 640px) { .top .gmail-go { display: none; } .gpill { max-width: 40vw; font-size: 12px; } }
 .local { font: 500 13px/1 var(--mono); color: var(--mint); }
 
 .hero .wrap { padding-block: 28px 72px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 40px 64px; align-items: center; }
@@ -657,10 +662,13 @@ label.btn { display: inline-flex; align-items: center; min-height: 44px; cursor:
 </style>
 </head>
 <body>
+<input type="file" id="file" class="file-in" accept=".csv,text/csv,.eml,message/rfc822,.mbox" multiple aria-label="Choose your Uber file">
 <header class="top">
   <div class="wrap">
     <a class="brand" href="#top"><svg viewBox="0 0 34 20" aria-hidden="true"><rect x="1.5" y="3" width="31" height="15" rx="7" fill="none" stroke="currentColor" stroke-width="2.5"/><rect x="15" y="0" width="4" height="3" fill="currentColor"/><line x1="7" y1="10.5" x2="27" y2="10.5" stroke="var(--lane)" stroke-width="2" stroke-dasharray="4 3"/></svg>rearview</a>
     <span class="local">Your data stays in this tab</span>
+    <span class="gpill" id="gpill" role="status" hidden></span>
+    <button class="btn gmail-go" type="button" data-gmail>Read my Gmail receipts</button>
     <label class="btn" for="file">Add my file</label>
   </div>
 </header>
@@ -674,7 +682,7 @@ label.btn { display: inline-flex; align-items: center; min-height: 44px; cursor:
         <div class="row">
           <label class="btn primary" for="file">Add my Uber file</label>
           <a class="ask" href="https://myprivacy.uber.com/exploreyourdata/download" target="_blank" rel="noopener"><span>No file yet? Ask Uber for it.</span><small>It takes 1 to 3 days, so start now.</small></a>
-          <a class="ask" href="#gmail"><span>Or use your Gmail receipts today.</span><small>Read in this tab, nothing sent anywhere.</small></a>
+          <button class="btn" type="button" data-gmail>Read my Gmail receipts</button>
         </div>
       </div>
       <div class="deck">
@@ -771,7 +779,6 @@ label.btn { display: inline-flex; align-items: center; min-height: 44px; cursor:
         <strong><span class="on-mouse">Drop your trips file here</span><span class="on-touch">Pick your trips file</span></strong>
         <p>This mockup reads the CSV for real, old or new layout, so you can try it with your own file. It also reads Uber receipt emails saved as .eml or .mbox files. The full app will also open the zip. Nothing leaves your browser.</p>
         <label class="btn primary" for="file">Choose file</label>
-        <input type="file" id="file" accept=".csv,text/csv,.eml,message/rfc822,.mbox" multiple>
         <div class="status" id="status" role="status"></div>
         <div class="controls">
           <button class="btn" id="useSample" type="button">Back to sample data</button>
@@ -787,7 +794,7 @@ label.btn { display: inline-flex; align-items: center; min-height: 44px; cursor:
         </div>
         <div class="side">
           <div class="row">
-            <button class="btn primary" id="gmailGo" type="button">Read my Gmail receipts</button>
+            <button class="btn primary" id="gmailGo" type="button" data-gmail>Read my Gmail receipts</button>
             <button class="btn" id="gmailStop" type="button" hidden>Stop</button>
           </div>
           <small>Asks Google for read-only access, used once, then given back.</small>
@@ -1551,7 +1558,11 @@ const GOOGLE_CLIENT_ID = new URLSearchParams(location.search).get("gclient") || 
 const GMAIL_SCOPE = "https://www.googleapis.com/auth/gmail.readonly";
 const GMAIL_API = "https://gmail.googleapis.com/gmail/v1/users/me/";
 const gstatus = $("#gstatus"), gprog = $("#gprog"), gGo = $("#gmailGo"), gStop = $("#gmailStop");
-const setG = (msg, err) => { gstatus.textContent = msg; gstatus.classList.toggle("err", !!err); };
+const gpill = $("#gpill"), gButtons = document.querySelectorAll("[data-gmail]");
+const setG = (msg, err) => {
+  gstatus.textContent = msg; gstatus.classList.toggle("err", !!err);
+  gpill.textContent = msg; gpill.title = msg; gpill.hidden = !msg; gpill.classList.toggle("err", !!err);   // the sticky bar shows progress wherever you are on the page
+};
 let gAbort = null;
 function loadGis() {
   if (window.google?.accounts?.oauth2) return Promise.resolve();
@@ -1587,7 +1598,7 @@ async function gmailImport() {
   if (!GOOGLE_CLIENT_ID) { setG("This copy has no Google client ID yet, so it can't ask Gmail. Add one (see README) or drop .eml or .mbox files above.", true); return; }
   if (!/^https?:$/.test(location.protocol)) { setG("Google sign-in needs the page served over http or https, not opened as a file.", true); return; }
   gAbort = new AbortController(); const signal = gAbort.signal;
-  gGo.disabled = true; gStop.hidden = false; gprog.hidden = false; gprog.removeAttribute("value");
+  gButtons.forEach(b => b.disabled = true); gStop.hidden = false; gprog.hidden = false; gprog.removeAttribute("value");
   let token = null;
   try {
     setG("Waiting for Google sign-in...");
@@ -1626,10 +1637,11 @@ async function gmailImport() {
     setG(signal.aborted ? "Stopped. Nothing was kept." : err.message, !signal.aborted);
   } finally {
     if (token) try { google.accounts.oauth2.revoke(token, () => {}); } catch { }
-    gGo.disabled = false; gStop.hidden = true; gprog.hidden = true; gAbort = null;
+    gButtons.forEach(b => b.disabled = false); gStop.hidden = true;
+    if (!gstatus.classList.contains("err")) setTimeout(() => { if (!gAbort) gpill.hidden = true; }, 12000); gprog.hidden = true; gAbort = null;
   }
 }
-gGo.onclick = gmailImport;
+gButtons.forEach(b => b.onclick = gmailImport);
 gStop.onclick = () => gAbort && gAbort.abort();
 // the whole page takes the file, not just the box at the bottom
 const drop = $("#drop");
