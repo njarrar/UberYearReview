@@ -1058,5 +1058,3 @@ loadCheckpoint()
   .catch(() => {});
 
 // Google's sign-in script loads only when someone points at, focuses or clicks a Gmail button.
-
-});
