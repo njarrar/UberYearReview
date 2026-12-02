@@ -76,7 +76,7 @@ All 13 story objects preserve a tactile, printed-object identity:
 
 ## 6. Deployment and Verification
 
-- **Host:** GitHub Pages today (the `gh-pages` branch holds a copy of `app/`), moving to `https://rearview.najeeb.net/rearview/`. A host that reads `app/_headers` adds the HTTP security headers; elsewhere the `<meta>` CSP applies.
+- **Host:** Cloudflare Pages at `https://rearview.najeeb.net/rearview/` (the project copies `app/` into a `rearview/` folder on each push to `main`). The old GitHub Pages copy (`gh-pages` branch) still works. A host that reads `app/_headers` adds the HTTP security headers; elsewhere the `<meta>` CSP applies.
 - **CI/CD:**
   - `.github/workflows/ci.yml` runs `npm test` (across multiple timezones), `npm run bench`, `npm run check:privacy`, blocks committed PII files (`.csv`, `.zip`, `.eml`, `.mbox`, `*-stats.json`), blocks unapproved external domains in `app/`, and verifies zero RegExp lookbehinds in `app/src/`.
   - `.github/workflows/deploy.yml` publishes `app/` only, and runs only when started by hand.

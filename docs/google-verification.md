@@ -13,9 +13,9 @@ Pages that are ready in `app/`:
 
 The page will live at `rearview.najeeb.net/rearview/`. The pages use `njarrar+rearview@gmail.com` as the contact address.
 
-## Step 0. Before you start (needs the domain)
+## Step 0. Before you start
 
-1. The site is the Cloudflare Pages project `rearview`. Every merge to `main` copies `app/` into its `rearview/` folder and deploys it to `https://rearview.najeeb.net/rearview/`.
+1. The site is the Cloudflare Pages project `rearview`. Every push to `main` copies `app/` into its `rearview/` folder and deploys it to `https://rearview.najeeb.net/rearview/`, which is live.
 2. In [Google Search Console](https://search.google.com/search-console), add `najeeb.net` as a Domain property and verify it with the DNS record it gives you. Use the same Google account that owns the Cloud project.
 3. In Google Cloud, **Google Auth Platform**, **Clients**, open `Rearview web`. Under **Authorized JavaScript origins**, add `https://rearview.najeeb.net`. Keep `https://njarrar.github.io` while you test.
 

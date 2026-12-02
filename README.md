@@ -2,9 +2,7 @@
 
 **Your year in the back seat.** Rearview turns your own Uber ride history into 13 story cards you can post, and a dashboard of every ride you ever took. It all runs in your browser tab. Nothing gets uploaded, there is no account, and there is no server that could see your rides.
 
-**Try it now:** https://njarrar.github.io/UberYearReview/
-
-**Coming soon to:** https://najeeb.net/rearview/
+**Try it:** https://rearview.najeeb.net/rearview/
 
 ![Rearview home page: the headline "Your year in the back seat" next to the first recap card](docs/images/hero.jpg)
 
@@ -192,7 +190,7 @@ If it fails: **origin_mismatch** means the origin doesn't match the page's addre
 
 ## Google review
 
-`gmail.readonly` is a restricted scope, so Google must review the app before anyone outside the test list can sign in. That review waits on the move to https://najeeb.net/rearview/. Everything else it needs is ready:
+`gmail.readonly` is a restricted scope, so Google must review the app before anyone outside the test list can sign in. The site now runs at its final address, https://rearview.najeeb.net/rearview/, so the review can go in. Everything it needs is ready:
 
 - [docs/google-verification.md](docs/google-verification.md): step-by-step, with the branding fields, ready-to-paste answers on why the scope is needed, a demo video shot list, how to submit, and a message asking Google to confirm the security assessment doesn't apply (Rearview has no server).
 - `app/privacy.html`, `app/terms.html`, `app/assets/logo.png`: the privacy policy (with Google's Limited Use wording), terms and 120 by 120 logo.
@@ -220,11 +218,11 @@ research/               notes on Uber data, sharing, privacy and receipts
 PLAN.md                 the plan for the full app
 ```
 
-Today the site is served from the `gh-pages` branch, which holds a copy of `app/`. The deploy workflow in `.github/workflows/deploy.yml` runs only when started by hand.
+The live site is the Cloudflare Pages project `rearview`. On each push to `main` it copies `app/` into a `rearview/` folder and serves it at https://rearview.najeeb.net/rearview/; the bare https://rearview.najeeb.net/ sends you there. Pull requests get a preview link. The old GitHub Pages copy at https://njarrar.github.io/UberYearReview/ comes from the `gh-pages` branch. The deploy workflow in `.github/workflows/deploy.yml` runs only when started by hand.
 
 ## What's next
 
-- Move to https://najeeb.net/rearview/, then submit for Google review so anyone can use the Gmail import.
+- Submit for Google review so anyone can use the Gmail import.
 - Uber Eats as an optional card, receipts in more languages, and joining the Uber file with recent receipts by trip ID.
 
 See [PLAN.md](PLAN.md) for the full plan.
