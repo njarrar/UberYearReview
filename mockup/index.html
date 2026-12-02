@@ -635,6 +635,17 @@ label.btn { display: inline-flex; align-items: center; min-height: 44px; cursor:
   .pile .snap { flex: 0 0 min(46vw, 200px); scroll-snap-align: center; }
 }
 @media (prefers-reduced-motion: reduce) { .top, .drag-veil { transition: none; } }
+/* v7: year by year */
+.yby-grid { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 28px 36px; align-items: start; }
+#yby > *, .yby-grid > *, #yby .head > * { min-width: 0; max-width: 100%; }
+#ybyPick { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: 100%; }
+#ybyTable tr[data-y] { cursor: pointer; }
+#ybyTable tr[data-y]:hover td { background: var(--pg-3); }
+#ybyTable tr.on td { background: var(--taxi); font-weight: 700; }
+#ybyTable tr.sum td { border-top: 2px solid var(--pg-ink); font-weight: 700; }
+#ybyTable td, #ybyTable th { padding: 7px 8px; }
+@media (max-width: 980px) { .yby-grid { grid-template-columns: minmax(0, 1fr); } }
+@media (max-width: 640px) { #ybyTable { font-size: 14px; } #ybyTable td, #ybyTable th { padding: 7px 5px; } }
 </style>
 </head>
 <body>
@@ -713,6 +724,11 @@ label.btn { display: inline-flex; align-items: center; min-height: 44px; cursor:
       </div>
       <div class="kpis" id="kpis"></div>
       <div class="dash">
+        <div class="panel wide yby" id="yby">
+          <div class="head"><h3>Year by year</h3><div class="pills" id="ybyPick" role="group" aria-label="Compare by"></div></div>
+          <div class="yby-grid"><div class="chart" id="ybyChart"></div><div class="tbl-wrap"><table id="ybyTable"></table></div></div>
+          <p>Tap a year to see that year everywhere on the page.</p>
+        </div>
         <div class="panel w7 chart"><h3 id="spendTitle">Spend by month</h3><div id="spendChart"></div></div>
         <div class="panel w5 chart"><h3>Rides by hour of pickup</h3><div id="hourChart"></div></div>
         <div class="panel wide">
@@ -1226,9 +1242,9 @@ const cardHTML = i => { const [cls, inner] = CARDS[i]; return `<article class="c
 
 /* ---------- dashboard ---------- */
 function niceMax(v) { if (v <= 0) return 1; const p = 10 ** Math.floor(Math.log10(v)), f = v / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p; }
-function barChart(vals, labels, fmt, tipLabel, labelEvery = 1, axisFmt = fmt, note = null) {
+function barChart(vals, labels, fmt, tipLabel, labelEvery = 1, axisFmt = fmt, note = null, mark = null) {
   const W = 640, H = note ? 272 : 230, L = 52, B = 24, T = note ? 52 : 10, iw = W - L - 8, ih = H - B - T;
-  const peak = note ? vals.indexOf(Math.max(...vals)) : -1;
+  const peak = mark ?? (note ? vals.indexOf(Math.max(...vals)) : -1);
   const max = niceMax(Math.max(...vals)), bw = iw / vals.length, gap = Math.min(6, bw * 0.25);
   let g = "";
   for (let i = 0; i <= 4; i++) { const v = max * i / 4, y = T + ih - ih * i / 4; g += `<line class="grid" x1="${L}" x2="${W - 8}" y1="${y}" y2="${y}"/><text x="${L - 8}" y="${y + 4}" text-anchor="end">${axisFmt(v)}</text>`; }
@@ -1246,7 +1262,36 @@ function barChart(vals, labels, fmt, tipLabel, labelEvery = 1, axisFmt = fmt, no
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Bar chart">${g}</svg>`;
 }
 const hlab = h => h === 0 ? "12a" : h === 12 ? "12p" : h < 12 ? h + "a" : (h - 12) + "p";
+let ybyMetric = "rides";
+function buildYby() {
+  const life = stats(TRIPS); if (!life) return;
+  const cur = life.currency, ys = yearsOf(TRIPS);
+  const per = ys.map(y => ({ y, s: stats(inScope(TRIPS, y)) })).filter(r => r.s);
+  const M = {
+    rides: ["Rides", r => r.s.rides, v => n0(v)],
+    spend: ["Spent", r => r.s.spend, v => opts.hideMoney ? "••" : cash(v, cur)],
+    miles: ["Miles", r => r.s.miles, v => n0(v)],
+    hours: ["Hours", r => r.s.mins / 60, v => n0(v)],
+    fare: ["Per ride", r => r.s.avgFare, v => opts.hideMoney ? "••" : cash(v, cur, 2)],
+    days: ["Days with a ride", r => r.s.activeDays, v => n0(v)]
+  };
+  if (opts.hideMoney && (ybyMetric === "spend" || ybyMetric === "fare")) ybyMetric = "rides";
+  const items = Object.entries(M).filter(([k]) => !(opts.hideMoney && (k === "spend" || k === "fare"))).map(([k, m]) => [k, m[0]]);
+  $("#ybyPick").innerHTML = items.map(([k, l]) => `<button type="button" class="pill" data-v="${k}" aria-pressed="${k === ybyMetric}">${l}</button>`).join("");
+  $("#ybyPick").onclick = e => { const b = e.target.closest(".pill"); if (b) { ybyMetric = b.dataset.v; buildYby(); } };
+  const [lab, get, fmt] = M[ybyMetric], vals = per.map(get);
+  const sel = per.findIndex(r => r.y === dashScope);
+  $("#ybyChart").innerHTML = barChart(vals, per.map(r => "'" + String(r.y).slice(2)), fmt, i => String(per[i].y), 1, v => fmt(v).replace(/\.\d+$/, ""), sel >= 0 ? i => `${per[i].y}: ${fmt(vals[i])}` : null, sel >= 0 ? sel : null);
+  const chg = i => { if (!i || !vals[i - 1]) return "<td class=\"r\">–</td>"; const d = (vals[i] - vals[i - 1]) / vals[i - 1]; return `<td class="r">${d >= 0 ? "+" : "−"}${pct(Math.abs(d))}</td>`; };
+  $("#ybyTable").innerHTML = `<tr><th>Year</th><th class="r">Rides</th><th class="r">Spent</th><th class="r">Miles</th><th class="r">${esc(lab)} vs year before</th></tr>` +
+    per.map((r, i) => `<tr data-y="${r.y}" tabindex="0"${r.y === dashScope ? ' class="on"' : ""}><td>${r.y}</td><td class="r">${n0(r.s.rides)}</td><td class="r">${M.spend[2](r.s.spend)}</td><td class="r">${n0(r.s.miles)}</td>${chg(i)}</tr>`).join("") +
+    `<tr data-y="all" tabindex="0" class="sum${dashScope === "all" ? " on" : ""}"><td>All time</td><td class="r">${n0(life.rides)}</td><td class="r">${M.spend[2](life.spend)}</td><td class="r">${n0(life.miles)}</td><td class="r"></td></tr>`;
+  const go = tr => { const v = tr.dataset.y === "all" ? "all" : +tr.dataset.y; dashScope = v; if (v !== "all") { storyYear = v; idx = 0; } renderAll(); };
+  $("#ybyTable").onclick = e => { const tr = e.target.closest("tr[data-y]"); if (tr) go(tr); };
+  $("#ybyTable").onkeydown = e => { const tr = e.target.closest("tr[data-y]"); if (tr && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); go(tr); } };
+}
 function buildDash() {
+  buildYby();
   const sc = dashScope, s = stats(inScope(TRIPS, sc)), life = stats(TRIPS);
   if (!s) return;
   const cur = s.currency;

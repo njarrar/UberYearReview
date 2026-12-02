@@ -113,6 +113,7 @@ A first visit has no file, and Uber takes 1 to 3 days to send one. v6 hid that s
 - **Say when the numbers are made up.** A "Sample rides" tag sits on the player, and the dashboard says "Made-up rides. Add yours" until you load a file. Loading one shows a short note and starts your story.
 - **On a phone, the story comes first.** The player sits right under the headline, and the 13 cards move from a seven-screen pile into one row you swipe. The phone page is 21% shorter.
 - **A native year picker.** The year pills under the player were cut off at the edge. A native select replaces them there, and on the phone dashboard, where it sticks to the top so you always know which year you are looking at.
+- **Year by year.** A new panel at the top of the dashboard compares every year side by side: a bar chart you can switch between rides, spend, miles, hours, per ride and days with a ride, plus a table with each year's change from the year before and an All time total. Tap a year to see that year across the page. The All time view stays in the year picker.
 - **Thumb-sized controls.** Switches, pickers and buttons are at least 44 px tall.
 
 ### Can we show the car make and model?
