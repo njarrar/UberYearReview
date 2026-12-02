@@ -1550,6 +1550,17 @@
     font-weight: 700;
   }
 
+  .privacy-proof {
+    margin-top: 28px;
+    color: var(--pg-soft);
+    font-size: 0.9375rem;
+    max-width: 68ch;
+  }
+
+  .privacy-proof a {
+    font-weight: 700;
+  }
+
   .step code,
   .trust-callout code {
     font: 500 0.8125rem var(--mono);
