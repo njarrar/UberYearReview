@@ -14,6 +14,8 @@ Rearview is a fan project. It is not made by, linked to, or endorsed by Uber.
 
 **The recap.** 13 story cards, each sized 1080 by 1920 for Instagram, TikTok or WhatsApp. Each card is a real object from a ride: a rearview mirror, a punch card with a hole for every day you rode, an odometer, a split-flap board, highway exit signs for your top places, a departure board for your earliest and latest pickups, a tape measure, a receipt, a license plate and a passport. Tap the sides to skip, hold to pause. Hide place names or money before you share.
 
+**Save and share.** Click any card to see it big. From there you can save it as a 1080 by 1920 PNG, copy it, or share it. Where the browser has a share menu for files (phones, Safari, Edge, Chrome on Windows), Share sends the picture straight to an app, and on a phone that menu includes Instagram stories. Elsewhere each site button copies or saves the picture and opens the site: Instagram, X, Facebook, LinkedIn, WhatsApp Web or Threads. No website can post to an Instagram story for you, so on a computer the card has to reach your phone first (AirDrop works on a Mac). **Save all 13** gives you one zip. The pictures are made in the tab; nothing is uploaded.
+
 ![The 13 recap cards laid out on a table](docs/images/pile.jpg)
 
 **The dashboard.** Pick a year or all time. Rides, spend, miles, hours and cost per ride, each against the year before. A year-by-year chart and table, top places and routes, rides by hour and weekday, ride types, records and fun facts.
@@ -115,6 +117,7 @@ If it fails: **origin_mismatch** means the origin doesn't match the page's addre
 mockup/
   index.html        the app: recap story, cards, dashboard, import
   receipts.js       reads Uber receipt emails (Gmail API, .eml, .mbox)
+  vendor/           modern-screenshot (MIT), turns a card into a PNG
   privacy.html      privacy policy
   terms.html        terms of use
   logo.svg, .png    app logo
@@ -134,7 +137,7 @@ The live site is served from the `gh-pages` branch, which holds a copy of `mocku
 
 ## What's next
 
-See [PLAN.md](PLAN.md). In short: open the zip directly, save cards as images, Uber Eats as an optional card, receipts in more languages, and merging the CSV with recent receipts by trip ID.
+See [PLAN.md](PLAN.md). In short: open the zip directly, Uber Eats as an optional card, receipts in more languages, and merging the CSV with recent receipts by trip ID.
 
 ## License
 
