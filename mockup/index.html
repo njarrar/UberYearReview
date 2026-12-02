@@ -13,7 +13,6 @@
    a notes card, a license plate, a logbook and a passport. Type comes from the road:
    Overpass is drawn from the US highway sign face. Page shell stays quiet so the cards carry it. */
 :root {
-  color-scheme: dark;
   --asphalt: oklch(19% 0.012 260);
   --asphalt-2: oklch(23% 0.012 260);
   --asphalt-3: oklch(28% 0.012 260);
@@ -128,8 +127,10 @@ a.btn { text-decoration: none; display: inline-block; }
 .k-cover .etch { position: absolute; bottom: .55em; font: 500 .42em/1 var(--mono); letter-spacing: .08em; opacity: .55; }
 .k-cover .hang { display: flex; flex-direction: column; align-items: center; margin-top: -.2em; }
 .k-cover .hang i { width: 1px; height: 3.6em; background: oklch(80% 0.01 90 / .6); }
-.k-cover .tree { width: 42%; transform: rotate(-7deg); transform-origin: 50% 0; margin-top: -.2em; }
+.k-cover .tree { width: 54%; transform: rotate(-7deg); transform-origin: 50% 0; margin-top: -.2em; }
 .k-cover .tree text { font: 800 15px var(--body); }
+.k-cover .trio { display: grid; grid-template-columns: repeat(3, 1fr); margin-top: 1.4em; border-top: 1px solid oklch(80% 0.01 90 / .25); padding-top: .9em; text-align: center; font: 500 .72em/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase; opacity: .9; }
+.k-cover .trio b { display: block; font: 700 2.3em/1 var(--cond); letter-spacing: .02em; text-transform: none; }
 
 /* 2 punch card */
 .k-punch { background: var(--manila); color: var(--ink); }
@@ -359,7 +360,7 @@ a.btn { text-decoration: none; display: inline-block; }
 .kpi { display: grid; gap: 2px; min-width: 0; align-content: start; }
 .kpi .l { font-size: 14px; color: var(--pg-soft); order: 2; }
 .kpi .d { order: 3; }
-.kpi .v { font: 700 clamp(2rem, 3.6vw, 3rem)/1 var(--cond); font-variant-numeric: tabular-nums; }
+.kpi .v { font: 800 clamp(2rem, 3.4vw, 2.8rem)/1 var(--body); letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
 .kpi:first-child .v { color: var(--lane); }
 .kpi .d { font: 500 12px/1.2 var(--mono); color: var(--pg-soft); }
 .kpi .d.up { color: var(--mint); }
@@ -399,7 +400,7 @@ tr:last-child td { border-bottom: 0; }
 /* ---------- import ---------- */
 .steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
 .step { border-top: 2px solid var(--pg-ink); padding-top: 14px; display: grid; gap: 10px; align-content: start; min-width: 0; }
-.step .n { font: 700 34px/1 var(--cond); color: var(--lane); }
+.step .n { font: 800 34px/1 var(--body); color: var(--lane); }
 .step p { margin: 0; color: var(--pg-soft); font-size: 15px; }
 .step code { font: 500 13px var(--mono); background: var(--pg-3); padding: 2px 6px; border-radius: 4px; color: var(--pg-ink); overflow-wrap: anywhere; }
 .drop { border: 2px dashed var(--pg-rule); border-radius: 14px; padding: 28px 20px; display: grid; gap: 12px; justify-items: center; text-align: center; background: var(--pg-2); }
@@ -433,16 +434,16 @@ footer .wrap { padding-block: 32px 48px; color: var(--pg-soft); font-size: 14px;
 }
 /* ---------- v4 shell: printed paper, black ink, one yellow ---------- */
 :root {
-  --pg: oklch(96.8% 0.005 240);
+  --pg: oklch(97.4% 0.003 100);
   --pg-2: oklch(100% 0 0);
-  --pg-3: oklch(92% 0.006 240);
+  --pg-3: oklch(92.5% 0.004 100);
   --pg-ink: oklch(19% 0.015 260);
-  --pg-soft: oklch(42% 0.015 260);
-  --pg-rule: oklch(84% 0.008 250);
+  --pg-soft: oklch(40% 0.008 90);
+  --pg-rule: oklch(85% 0.005 100);
   --taxi: oklch(87% 0.165 92);
   --up: oklch(45% 0.12 155);
   --down: oklch(50% 0.17 30);
-  --heat-0: oklch(91% 0.006 240); --heat-1: oklch(91% 0.09 95); --heat-2: oklch(85% 0.16 92); --heat-3: oklch(64% 0.13 70); --heat-4: oklch(28% 0.03 260);
+  --heat-0: oklch(92% 0.004 100); --heat-1: oklch(92% 0.08 95); --heat-2: oklch(85% 0.16 92); --heat-3: oklch(48% 0.012 260); --heat-4: oklch(22% 0.012 260);
 }
 html { color-scheme: light; }
 body::after { opacity: .14; mix-blend-mode: multiply; }
@@ -474,7 +475,6 @@ a { color: var(--pg-ink); }
 section.block { border-top: 0; }
 section.block > .wrap { padding-block: 64px; }
 h2 { font-size: clamp(1.9rem, 4.2vw, 3rem); letter-spacing: -0.025em; }
-.hl { background: linear-gradient(transparent 58%, var(--taxi) 58%, var(--taxi) 92%, transparent 92%); padding: 0 .08em; }
 .under .count { color: oklch(30% 0.03 80); font-family: var(--body); font-size: 14px; }
 .snap { box-shadow: 0 16px 26px -16px oklch(25% 0.03 260 / .55); }
 .snap:hover, .snap:focus-visible { box-shadow: 0 24px 36px -18px oklch(25% 0.03 260 / .6); }
@@ -485,10 +485,8 @@ h2 { font-size: clamp(1.9rem, 4.2vw, 3rem); letter-spacing: -0.025em; }
 .panel { border-top: 3px solid var(--pg-ink); }
 .kpi:first-child .v { color: var(--pg-ink); }
 .kpi:first-child .v span, .kpi .v { width: fit-content; }
-.kpi:first-child .v { background: linear-gradient(transparent 55%, var(--taxi) 55%); }
 .kpi .d { font-family: var(--body); font-weight: 600; }
-.kpi .d.up { color: var(--up); }
-.kpi .d.down { color: var(--down); }
+.kpi .d, .kpi .d.up, .kpi .d.down { color: var(--pg-ink); }
 .chart .bar { fill: var(--pg-ink); }
 .chart g:hover .bar { fill: var(--taxi); }
 .hbar .fill { background: var(--pg-ink); }
@@ -501,6 +499,41 @@ h2 { font-size: clamp(1.9rem, 4.2vw, 3rem); letter-spacing: -0.025em; }
 .status { color: var(--up); font-family: var(--body); font-weight: 600; }
 .status.err { color: var(--down); }
 #toast { background: var(--pg-ink); color: var(--pg); border: 0; }
+
+/* v5: review fixes */
+[hidden] { display: none !important; }
+.deck .yearline { justify-content: center; margin-top: 8px; }
+.deck .note { text-align: center; }
+.hero .wrap { padding-block: 28px 64px; }
+.hbar .track, .hbar.route .track { background: transparent; }
+.hbar .fill { border-radius: 3px; }
+.hbar.route { grid-template-columns: minmax(0, 11em) minmax(0, 1fr) 32px; }
+.hbar.route > span:first-child { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.recs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 26px 28px; }
+.rec { display: grid; gap: 4px; align-content: start; min-width: 0; }
+.rec .l { font-size: 14px; color: var(--pg-soft); }
+.rec .v { font: 800 26px/1.05 var(--body); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.rec .w { font-size: 13px; line-height: 1.4; color: var(--pg-soft); }
+.rhythm { margin: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px 28px; }
+.rhythm dt { font-size: 14px; color: var(--pg-soft); }
+.rhythm dd { margin: 2px 0 0; font-weight: 700; font-size: 17px; line-height: 1.3; }
+/* 13 cards laid as 4, 5, 4 so no row ends in a gap */
+.pile { grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 34px 22px; }
+.pile .snap { grid-column: span 2; }
+.pile .snap:nth-child(1), .pile .snap:nth-child(10) { grid-column: 2 / span 2; }
+@media (max-width: 980px) {
+  .dash { grid-template-columns: minmax(0, 1fr); }
+  .dash > .panel, .dash > .panel.w7, .dash > .panel.w5, .dash > .panel.wide { grid-column: auto; }
+  .recs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .pile { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  .pile .snap:nth-child(1), .pile .snap:nth-child(10) { grid-column: span 2; }
+  .pile .snap:nth-child(13) { grid-column: 3 / span 2; }
+}
+@media (max-width: 640px) {
+  .recs, .rhythm { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .pile { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 26px 16px; }
+  .pile .snap:nth-child(13) { grid-column: 2 / span 2; }
+}
 </style>
 </head>
 <body>
@@ -522,8 +555,6 @@ h2 { font-size: clamp(1.9rem, 4.2vw, 3rem); letter-spacing: -0.025em; }
           <a class="btn primary" href="#import">Use my rides</a>
           <a class="btn" href="#pile">See all 13 cards</a>
         </div>
-        <div class="yearline">Recap year <div class="pills" id="storyYears" role="group" aria-label="Recap year"></div></div>
-        <p class="note" id="dataNote">Showing sample data: about 1,150 made-up rides in Seattle, 2016 to 2026.</p>
       </div>
       <div class="deck">
         <p class="scrawl" aria-hidden="true">tap the sides to skip, hold to pause<svg viewBox="0 0 90 52"><path d="M4 6 C 30 4, 60 14, 80 42 M 66 40 L 81 44 L 84 29"/></svg></p>
@@ -541,6 +572,8 @@ h2 { font-size: clamp(1.9rem, 4.2vw, 3rem); letter-spacing: -0.025em; }
           <button class="btn" type="button" data-act="save">Save</button>
           <span class="count" id="count"></span>
         </div>
+        <div class="yearline"><div class="pills" id="storyYears" role="group" aria-label="Recap year"></div></div>
+        <p class="note" id="dataNote">Showing sample data: about 1,150 made-up rides in Seattle, 2016 to 2026.</p>
       </div>
     </div>
   </section>
@@ -549,7 +582,7 @@ h2 { font-size: clamp(1.9rem, 4.2vw, 3rem); letter-spacing: -0.025em; }
     <div class="wrap">
       <div class="head">
         <div class="head-text">
-          <h2>All 13, spread out on the <span class="hl">table</span></h2>
+          <h2>All 13, spread out on the table</h2>
           <p class="lede">Each one is a thing from a ride: a mirror, a punch card, a receipt, a license plate. Tap a card to play it up top. Each saves at 1080 by 1920, the size of a story.</p>
         </div>
         <button class="btn" type="button" data-act="all">Save all 13</button>
@@ -567,7 +600,7 @@ h2 { font-size: clamp(1.9rem, 4.2vw, 3rem); letter-spacing: -0.025em; }
     <div class="wrap">
       <div class="head">
         <div class="head-text">
-          <h2>Every ride you <span class="hl">ever took</span></h2>
+          <h2>Every ride you ever took</h2>
           <p class="lede">Pick a year or all time. Point at any bar or square for the exact value.</p>
         </div>
         <div class="pills" id="dashYears" role="group" aria-label="Dashboard range"></div>
@@ -580,12 +613,11 @@ h2 { font-size: clamp(1.9rem, 4.2vw, 3rem); letter-spacing: -0.025em; }
           <div class="head"><h3>When you ride</h3><div class="legend" id="heatLegend"></div></div>
           <div class="heat" id="heat"></div>
         </div>
-        <div class="panel wide"><h3>Things we noticed</h3><ul class="facts" id="facts"></ul></div>
-        <div class="panel w7"><h3>Records</h3><div class="tbl-wrap"><table id="records"></table></div></div>
-        <div class="panel w5"><h3>Top places</h3><div class="tbl-wrap"><table id="dests"></table></div></div>
-        <div class="panel"><h3>Top routes</h3><div class="tbl-wrap"><table id="routes"></table></div></div>
-        <div class="panel"><h3>Ride types</h3><div class="hbars" id="products"></div>
-          <h3>Rhythm</h3><div class="tbl-wrap"><table id="rhythm"></table></div></div>
+        <div class="panel wide"><h3>Records</h3><div class="recs" id="records"></div></div>
+        <div class="panel w7"><h3>Top places</h3><div class="tbl-wrap"><table id="dests"></table></div></div>
+        <div class="panel w5"><h3>Top routes</h3><div class="hbars" id="routes"></div></div>
+        <div class="panel w7"><h3>Rhythm</h3><dl class="rhythm" id="rhythm"></dl></div>
+        <div class="panel w5"><h3>Ride types</h3><div class="hbars" id="products"></div></div>
       </div>
     </div>
   </section>
@@ -593,7 +625,7 @@ h2 { font-size: clamp(1.9rem, 4.2vw, 3rem); letter-spacing: -0.025em; }
   <section class="block" id="import">
     <div class="wrap">
       <div class="head"><div class="head-text">
-        <h2>Get your rides in <span class="hl">three steps</span></h2>
+        <h2>Get your rides in three steps</h2>
         <p class="lede">Uber has no public way for riders to pull their own history by API any more. Uber's "Download your data" page is the way in. Then you hand the file to this page.</p>
       </div></div>
       <div class="steps">
@@ -972,6 +1004,7 @@ function buildCards() {
   // 1 rearview mirror with a pine-tree air freshener
   C.push(["k-cover", `<div class="stem"></div><div class="glass"><span class="yr">${y}</span><span class="etch">RIDES IN MIRROR ARE CLOSER THAN THEY APPEAR</span></div>
     <div class="hang"><i></i><svg class="tree" viewBox="0 0 100 120" aria-hidden="true"><path d="M50 4 L68 32 L60 32 L80 62 L70 62 L92 100 L58 100 L58 112 L42 112 L42 100 L8 100 L30 62 L20 62 L40 32 L32 32 Z" fill="oklch(86% 0.16 92)" stroke="oklch(70% 0.14 92)" stroke-width="1.5"/><circle cx="50" cy="10" r="3" fill="oklch(15% 0 0)"/><text x="50" y="82" text-anchor="middle" fill="oklch(22% 0.03 92)">${n0(s.rides)}</text><text x="50" y="94" text-anchor="middle" fill="oklch(22% 0.03 92)" style="font-size:9px">RIDES</text></svg></div>
+    <div class="trio"><div><b>${n0(s.miles)}</b>miles</div><div><b>${n0(hrs)}</b>hours</div><div><b>${s.places}</b>places</div></div>
     <div class="grow"></div><div class="t">${y}, from the back seat.</div><p class="say">Here's what the mirror saw.</p>${mark}`]);
 
   // 2 punch card: one hole per day you rode
@@ -1130,10 +1163,9 @@ function buildDash() {
   [1, 2, 3, 4, 5, 6, 0].forEach(w => { hh += `<span class="lab">${DOW[w]}</span>` + s.heat[w].map((v, h) => `<span class="c s${step(v)}" data-tip="${DOW_LONG[w]}, ${time(new Date(2000, 0, 1, h))}: ${v} ride${v === 1 ? "" : "s"}"></span>`).join(""); });
   $("#heat").innerHTML = hh;
   $("#heatLegend").innerHTML = `Fewer ${[0, 1, 2, 3, 4].map(i => `<i style="background:var(--heat-${i})"></i>`).join("")} More`;
-  $("#facts").innerHTML = facts(s, life).map(f => `<li>${esc(f)}</li>`).join("");
   const rt = t => `${esc(nm(t.from))} → ${esc(nm(t.to))}`;
-  const row = (l, v, t) => t ? `<tr><td>${l}</td><td class="r">${v}</td><td>${dateY(t.start)}<span class="sub">${rt(t)}</span></td></tr>` : "";
-  $("#records").innerHTML = `<tr><th>Record</th><th class="r">Value</th><th>When and where</th></tr>` + [
+  const row = (l, v, t) => t ? `<div class="rec"><span class="l">${l}</span><span class="v">${v}</span><span class="w">${dateY(t.start)}<br>${rt(t)}</span></div>` : "";
+  $("#records").innerHTML = [
     row("Shortest distance", `${n1(s.shortMi.miles)} mi`, s.shortMi), row("Longest distance", `${n1(s.longMi.miles)} mi`, s.longMi),
     row("Shortest time", `${s.shortMin.mins} min`, s.shortMin), row("Longest time", dur(s.longMin.mins), s.longMin),
     row("Earliest pickup", time(s.earliest.start), s.earliest), row("Latest pickup", time(s.latest.start), s.latest),
@@ -1143,7 +1175,8 @@ function buildDash() {
     row("First ride", time(s.first.start), s.first), row("Most recent ride", time(s.last.start), s.last)
   ].join("");
   $("#dests").innerHTML = `<tr><th>Place</th><th class="r">Rides</th><th class="r">Spent</th></tr>` + s.dests.slice(0, 8).map(d => `<tr><td>${esc(nm(d.k))}</td><td class="r">${d.n}</td><td class="r">${cash(d.spend, cur)}</td></tr>`).join("");
-  $("#routes").innerHTML = `<tr><th>Route</th><th class="r">Rides</th><th class="r">Avg mi</th></tr>` + s.routes.slice(0, 6).map(d => { const [a, b] = routeName(d.k); return `<tr><td>${esc(nm(a))} → ${esc(nm(b))}</td><td class="r">${d.n}</td><td class="r">${n1(d.miles / d.n)}</td></tr>`; }).join("");
+  const rmax = s.routes[0]?.n || 1;
+  $("#routes").innerHTML = s.routes.slice(0, 6).map(d => { const [a, b] = routeName(d.k); return `<div class="hbar route" data-tip="${n1(d.miles / d.n)} mi on average"><span>${esc(nm(a))} → ${esc(nm(b))}</span><span class="track"><span class="fill" style="width:${(d.n / rmax) * 100}%"></span></span><span class="n">${d.n}</span></div>`; }).join("");
   const pmax = s.products[0].n;
   $("#products").innerHTML = s.products.slice(0, 6).map(p => `<div class="hbar" data-tip="${esc(p.k)}: ${p.n} rides, ${esc(cash(p.spend, cur))}"><span>${esc(p.k)}</span><span class="track"><span class="fill" style="width:${(p.n / pmax) * 100}%"></span></span><span class="n">${pct(p.n / s.rides)}</span></div>`).join("");
   $("#rhythm").innerHTML = [
@@ -1151,7 +1184,7 @@ function buildDash() {
     ["Busiest single day", `${s.busyDay.n} rides, ${dateY(s.busyDay.date)}`], ["Longest streak", `${s.streak} days in a row`],
     ["Days with a ride", n0(s.activeDays)], ["Cities", s.cities.map(c => c.k).slice(0, 4).join(", ") + (s.cities.length > 4 ? ` +${s.cities.length - 4}` : "")],
     ["Rider type", s.persona.map(p => p[0]).join(", ")]
-  ].map(([a, b]) => `<tr><td>${a}</td><td class="r">${esc(b)}</td></tr>`).join("");
+  ].map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join("");
 }
 
 /* ---------- controls ---------- */
@@ -1167,6 +1200,7 @@ function renderAll() {
   pills($("#storyYears"), ys.slice(-5).map(y => [y, y]), storyYear, v => { storyYear = v; idx = 0; renderAll(); });
   pills($("#dashYears"), [...ys.map(y => [y, y]), ["all", "All time"]], dashScope, v => { dashScope = v; renderAll(); });
   buildCards(); buildDash();
+  $("#drop .controls").hidden = isSample;
 }
 /* ---------- the player ---------- */
 const player = $("#player"), stage = $("#stage"), pbar = $("#pbar"), quiz = $("#quiz");
