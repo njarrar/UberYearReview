@@ -82,7 +82,7 @@ function createProgressEmitter(gen) {
 
 function isPrimaryZipEntry(name) {
   const lower = name.toLowerCase();
-  if (/(?:^|\/)trips_data[^/]*\.csv$/.test(lower)) return true;
+  if (/(?:^|\/)(?:trips_data|rider_lifetime_trips)[^/]*\.csv$/.test(lower)) return true;
   if (/\.mbox$/.test(lower)) return true;
   if (/\.eml$/.test(lower)) return true;
   return false;

@@ -33,7 +33,8 @@ const PREFIX_SYM_RE = SYMBOLS.map(([s]) => escapeRe(s)).join("|");
 const SUFFIX_SYM_RE = SUFFIX_SYMBOLS.map(escapeRe).join("|");
 
 // Linear number pattern: Indian lakhs (1,23,456.00), grouped thousands (1,234.50 / 1.250,50 / 1 250,50), or plain decimal.
-const NUM_RE = "(?:\\d{1,2}(?:,\\d{2})*,\\d{3}(?:\\.\\d{1,3})?|\\d{1,3}(?:[.,]\\d{3})+(?:[.,]\\d{1,3})?|\\d{1,3}(?: \\d{3})+(?![0-9])(?:[.,]\\d{1,3})?|\\d+(?:[.,]\\d{1,3})?)";
+// Bounded repeats keep each match short, so long digit runs in an email stay fast.
+const NUM_RE = "(?:\\d{1,2}(?:,\\d{2}){0,4},\\d{3}(?:\\.\\d{1,3})?|\\d{1,3}(?:[.,]\\d{3}){1,5}(?:[.,]\\d{1,3})?|\\d{1,3}(?: \\d{3}){1,5}(?![0-9])(?:[.,]\\d{1,3})?|\\d{1,12}(?:[.,]\\d{1,3})?)";
 
 // Prefix match: optional sign/open-paren + (symbol or 3-letter uppercase ISO) + optional sign + number + optional close-paren.
 // Uses single-space bounds (normalizeInput collapses whitespace runs) to stay strictly linear O(N).

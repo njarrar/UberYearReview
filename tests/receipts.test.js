@@ -493,7 +493,7 @@ test("pendingBodyParts caps attachment fetches to at most 1 HTML and 1 text part
   assert.deepEqual(pendingBodyParts(inlineMsg), []);
 });
 
-test("Sender authentication rejects display-name spoofing, multi-From, lookalikes, and unauthenticated Gmail", () => {
+test("Sender authentication rejects display-name spoofing, multi-From, lookalikes, and failed Gmail checks", () => {
   assert.equal(extractUberAddr("Uber Receipts <noreply@uber.com>"), "noreply@uber.com");
   assert.equal(extractUberAddr("uber.uae@uber.com"), "uber.uae@uber.com");
   assert.equal(extractUberAddr("Uber <receipts@email.uber.com>"), "receipts@email.uber.com");
@@ -519,9 +519,13 @@ test("Sender authentication rejects display-name spoofing, multi-From, lookalike
     true
   );
 
-  // Missing auth header rejected
+  // No check results at all (mail moved in from another mailbox): the From line decides
   assert.equal(
     isAuthenticatedUberGmail([{ name: "From", value: "Uber Receipts <noreply@uber.com>" }]),
+    true
+  );
+  assert.equal(
+    isAuthenticatedUberGmail([{ name: "From", value: "Uber <noreply@uber.com.evil.test>" }]),
     false
   );
 
@@ -553,7 +557,7 @@ test("Sender authentication rejects display-name spoofing, multi-From, lookalike
     false
   );
 
-  // Unauthenticated Gmail message rejected by default in fromGmailMessage
+  // A real Uber receipt with no check results (moved in from another mailbox) still reads
   const valid2026 = receipts.find(r => r.name === "2026-us");
-  assert.equal(fromGmailMessage(gmail(valid2026, 0, { authenticated: false })), null);
+  assert.ok(fromGmailMessage(gmail(valid2026, 0, { authenticated: false })));
 });

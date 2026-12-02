@@ -1,131 +1,97 @@
-# Google OAuth Verification and CASA Waiver Guide
+# Getting Rearview through Google's review
 
-Rearview's optional Gmail import uses `https://www.googleapis.com/auth/gmail.readonly`, which Google classifies as a **restricted scope**. This guide documents our launch strategy, exact Google Cloud settings, demo video checklist, and the written CASA waiver request required before enabling public Gmail sign-in.
+Rearview asks for `gmail.readonly`, a restricted scope. Until Google reviews the app, only test users (up to 100) can sign in. This file holds everything to paste into Google Cloud, in order.
 
-## Launch Strategy: Path B Default (No Launch Blocker)
+Pages that are ready in `app/`:
 
-- **Path B (Default launch posture):** Ship `https://rearview.najeeb.net/` publicly immediately with **Uber `.zip`/`.csv` exports** and **local `.eml`/`.mbox` email drops** as the primary, zero-OAuth import paths for all users. Keep the Google OAuth app in **Testing** mode (up to 100 approved test users) until Google Trust & Safety confirms in writing whether a paid CASA security assessment applies to a 100% static browser client.
-- **Path A (Public Gmail OAuth upgrade):** Publish the OAuth client to Production and submit for restricted-scope verification **only after** receiving written confirmation on CASA applicability (or deciding to fund an annual Tier 2/3 lab assessment).
-
-### Accurate Testing-Mode Behavior (Important)
-
-While the Google OAuth app is in **Testing** mode:
-
-- **Users NOT on the test user list:** Google **hard-blocks** sign-in with `Error 403: access_denied` ("Access blocked: Rearview has not completed the Google verification process. The app is currently being tested, and can only be accessed by developer-approved testers."). There is **no** "Continue" button for unlisted users.
-- **Users ON the test user list (up to 100):** Google displays the "Google hasn't verified this app" screen with a **Continue** button so testers can complete sign-in.
-- **In Production (unverified):** Do **not** click "Publish app" until the full verification package is ready. Unverified apps requesting restricted scopes face strict user caps and warning blocks.
-
-## Production Pages Ready in `app/`
-
-Deploy `app/` only to Cloudflare Pages at `https://rearview.najeeb.net/`:
-
-| Asset | Local File | Live URL |
+| Page | File | URL once on najeeb.net |
 |---|---|---|
-| Home page | [`../app/index.html`](../app/index.html) | `https://rearview.najeeb.net/` |
-| Privacy policy | [`../app/privacy.html`](../app/privacy.html) | `https://rearview.najeeb.net/privacy.html` |
-| Terms of use | [`../app/terms.html`](../app/terms.html) | `https://rearview.najeeb.net/terms.html` |
-| Edge security headers | [`../app/_headers`](../app/_headers) | Applied automatically by Cloudflare Pages |
-| App logo (120 by 120 PNG) | [`../app/assets/logo.png`](../app/assets/logo.png) | Upload directly in Google Auth Platform |
+| Home page | `index.html` | `https://najeeb.net/rearview/` |
+| Privacy policy | `privacy.html` | `https://najeeb.net/rearview/privacy.html` |
+| Terms of use | `terms.html` | `https://najeeb.net/rearview/terms.html` |
+| Logo, 120 by 120 | `logo.png` (and `logo.svg`) | upload the file |
 
-Public contact and Data Controller email across legal and security pages: `rearview@najeeb.net`.
+The page will live at `najeeb.net/rearview/`. The pages use `njarrar+rearview@gmail.com` as the contact address.
 
-## Step 0. Domain Verification and Production OAuth Client Hygiene
+## Step 0. Before you start (needs the domain)
 
-1. Deploy `app/` (and **only** `app/`) to Cloudflare Pages mapped to custom domain `https://rearview.najeeb.net/`. Run `npm run fetch-fonts` before deploying so all 5 WOFF2 fonts are served locally from `https://rearview.najeeb.net/fonts/`.
-2. In [Google Search Console](https://search.google.com/search-console), verify `najeeb.net` as a **Domain property** via DNS TXT record using the same Google account that owns the Google Cloud project.
-3. In Google Cloud Console, open **Google Auth Platform**, **Clients**, and open the production client (`Rearview web`, Client ID `452895772470-o8fpd2c1ougudkcb3nkqtmui8dn00qub.apps.googleusercontent.com`):
-   - **Add** `https://rearview.najeeb.net` under **Authorized JavaScript origins**.
-   - **Remove `https://njarrar.github.io`** from the production OAuth client's Authorized JavaScript origins. Never leave legacy GitHub Pages or staging origins attached to the production OAuth client.
-   - Keep localhost/dev testing (`http://127.0.0.1:8000` / `http://localhost:8000`) on a **separate development OAuth client ID** passed via `?gclient=...`.
+1. Put the files from `app/` on najeeb.net (the whole folder, including `src/`, `styles/`, `fonts/` and `assets/`).
+2. In [Google Search Console](https://search.google.com/search-console), add `najeeb.net` as a Domain property and verify it with the DNS record it gives you. Use the same Google account that owns the Cloud project.
+3. In Google Cloud, **Google Auth Platform**, **Clients**, open `Rearview web`. Under **Authorized JavaScript origins**, add `https://najeeb.net`. Keep `https://njarrar.github.io` while you test.
 
-## Step 1. Branding Configuration
+## Step 1. Branding
 
-Open **Google Auth Platform**, **Branding**, and enter:
+**Google Auth Platform**, **Branding**. Paste:
 
 | Field | Value |
 |---|---|
 | App name | `Rearview` |
-| User support email | Select your verified Google account email or Google Group owned by this project (legal pages list `rearview@najeeb.net`) |
-| App logo | Upload `app/assets/logo.png` (120 by 120 PNG) |
-| Application home page | `https://rearview.najeeb.net/` |
-| Application privacy policy link | `https://rearview.najeeb.net/privacy.html` |
-| Application terms of service link | `https://rearview.najeeb.net/terms.html` |
+| User support email | your Gmail (the menu only lists addresses on your account) |
+| App logo | `app/assets/logo.png` |
+| Application home page | `https://najeeb.net/rearview/` |
+| Application privacy policy link | `https://najeeb.net/rearview/privacy.html` |
+| Application terms of service link | `https://najeeb.net/rearview/terms.html` |
 | Authorized domains | `najeeb.net` |
-| Developer contact email | `rearview@najeeb.net` (or primary Google Cloud project owner address) |
+| Developer contact email | your Gmail |
 
-Checks Google enforces:
+Rules Google checks: the app name and logo must not look like Uber's (they don't), the home page must say what the app does and link to the privacy policy (it does, in the footer and next to the Gmail button), and the privacy policy must be on the same domain.
 
-- App name and logo must not copy or imitate Uber's trademarks (verified: custom tapered mirror mark in taxi yellow and charcoal).
-- Home page must explain what Rearview does without requiring login and link visibly to the Privacy Policy and Terms of Use on the same authorized domain (`rearview.najeeb.net`).
-- Privacy Policy must contain the exact Google API Services User Data Policy Limited Use wording and affirmatively confirm Google Workspace APIs are not used to train generalized AI/ML models (both are present in [`../app/privacy.html`](../app/privacy.html)).
+## Step 2. Data Access
 
-## Step 2. Data Access Justification
+**Google Auth Platform**, **Data Access**. Keep only one scope: `https://www.googleapis.com/auth/gmail.readonly`. Remove anything else.
 
-Open **Google Auth Platform**, **Data Access**. Keep **only one scope**: `https://www.googleapis.com/auth/gmail.readonly`. Remove any unused scopes.
-
-Paste these answers for the restricted-scope justification questions:
+Google asks two questions for a restricted scope. Paste these answers.
 
 **How will the scopes be used?**
 
-> Rearview turns a user's own Uber ride history into a shareable year-in-review story and a personal ride dashboard. Uber emails a receipt after every ride, and many riders keep years of receipts in Gmail. When the user clicks "Read my Gmail receipts", Rearview runs one fixed search query that matches only Uber ride receipts (`from:uber.com` with ride receipt subjects such as "trip with Uber", "trip receipt", "canceled trip", or "Ride Receipt", excluding Uber Eats), verifies locally that each matched email is sent from `@uber.com` and passes Gmail's `SPF`/`DKIM` authentication headers, and parses only the ride metrics (date, pickup and drop-off times and labels, distance, duration, ride type, city, currency, and total fare or cancel fee). Those details render the recap cards and dashboard on the user's screen.
+> Rearview turns a person's own Uber ride history into a year-in-review recap and a ride dashboard. Uber emails a receipt after every ride, and many people have years of them in Gmail. When the user presses "Read my Gmail receipts", Rearview searches their mailbox with one fixed query that matches only Uber ride receipts (from:uber.com, with subjects such as "Your Monday evening trip with Uber"), opens only the messages that query returns, and reads the date, pickup and drop-off times and places, distance, duration, ride type and total from each receipt's body. These details draw the recap and dashboard on the user's screen.
 >
-> Everything runs inside the user's browser tab. Rearview is a static site with no backend server and no cloud database: Gmail API responses go straight from Google to the user's browser, are parsed locally, and are never transmitted to us or any third party, never sold, and never used for advertising or to develop, improve, or train generalized AI/ML models. The access token stays strictly in volatile tab memory and is revoked via `oauth2.googleapis.com/revoke` as soon as the import ends, errors, is stopped, or the tab closes. If a large sync is interrupted, a temporary local resume checkpoint (never containing the OAuth token) may be stored in browser IndexedDB and is deleted automatically on completion or when the user clicks "Delete my data". Rearview never sends, modifies, drafts, labels, or deletes mail.
+> All of this runs in the user's browser tab. Rearview has no server and no database: message bodies go from the Gmail API straight to the user's browser, are parsed there, and are never sent to us or anyone else, never stored, and never used for ads or AI training. The access token stays in the tab's memory and is revoked as soon as the import ends. The app never sends, changes, deletes or labels mail.
 
 **Why can't a narrower scope work?**
 
-> Trip dates, pickup/drop-off labels, distances, durations, ride types, and fares exist only inside the body of each Uber receipt email. `gmail.metadata` cannot access message bodies, and Gmail does not offer a scope restricted to a single sender domain or label. `gmail.readonly` is the narrowest scope that can read receipt message bodies, and Rearview uses it read-only for a single Uber-only query with immediate token revocation afterward.
+> The ride details live only in the body of each receipt email. gmail.metadata cannot read message bodies, and Gmail has no scope limited to one sender or label. gmail.readonly is the narrowest scope that can read receipt bodies, and Rearview uses it read-only, for one search, with the token revoked right after.
 
-## Step 3. Written CASA Local-Only Waiver Request (Ask Before Paying or Publishing)
+## Step 3. Demo video
 
-Google's restricted-scope policy requires an annual third-party Cloud Application Security Assessment (CASA) when restricted user data is accessed "from or through a server" or stored on a backend. Because Rearview has **no backend server** and processes Gmail responses strictly inside the user's browser tab, request **explicit written confirmation** before committing to CASA costs or switching the OAuth app to Production.
+Google wants an unlisted YouTube video, about 2 to 4 minutes, that shows the full flow and the consent screen. Record the screen in English, with the address bar visible. Shot list:
 
-Include this note in the Verification Center submission notes or reply to Google's Trust & Safety review email:
+1. Open `https://najeeb.net/rearview/`. Scroll a little so the home page and the app name show. Point out the footer link to the privacy policy, and open it for a few seconds.
+2. Back on the home page, press **Read my Gmail receipts**.
+3. On Google's screen, pick the account. **Show the consent screen clearly**: the app name "Rearview" and the line asking to read your email. Zoom or pause on it. Show that the Client ID in the address bar of the pop-up is the one in your project (open the pop-up's URL or show `client_id=` in it).
+4. Allow access. Show the progress in the top bar ("Read 120 of 2,800 receipts...").
+5. Show the result: the recap cards and the dashboard built from the receipts. Say that this is the only thing the data is used for.
+6. Open the browser's developer tools, **Network** tab, and run the import once more (or show the requests from step 4). Show that the only calls carrying mail go to `gmail.googleapis.com`, and that there are no calls to any Rearview server. This is the proof that data stays in the browser.
+7. Show that the access is gone: open `https://myaccount.google.com/connections` and show Rearview is not listed (the page revokes the token when it finishes). Or press **Clear my data** on the page.
 
-> Hello Google API Verification Team,
+Optional voice-over, one line per shot, is fine. No music needed.
+
+## Step 4. Publish and submit
+
+1. **Google Auth Platform**, **Audience**. Press **Publish app**, then confirm. The app moves from Testing to In production, still unverified.
+2. **Google Auth Platform**, **Verification Center**. Press **Prepare for verification** (or **Submit for verification**). Check the branding and data access answers, paste the YouTube link, and submit.
+3. Watch the support email. Google's team often replies with questions; answer in the same thread. Expect a few weeks to a few months.
+4. After approval, the "Google hasn't verified this app" screen goes away and anyone can sign in. Google rechecks restricted-scope apps once a year.
+
+While it waits, the 100 test users can keep using it, and anyone can use the .eml or .mbox drop, which needs no review.
+
+## Step 5. The security assessment (CASA)
+
+Google's rules require a paid outside security assessment for restricted scopes when data is reached "from or through a server". Rearview has no server, so it should be exempt, but Google's pages word this two ways. Ask early. When Google's review team writes to you, or in the verification form's notes field, send:
+
+> Hello, Rearview (project: Rearview, client ID 452895772470-o8fpd2c1ougudkcb3nkqtmui8dn00qub.apps.googleusercontent.com) uses gmail.readonly from a static web page only. It has no back end: the browser calls the Gmail API directly with a token from Google Identity Services, parses the messages in the tab, and never sends Gmail data to any server we control. Nothing is stored outside the tab's memory, and the token is revoked when the import ends.
 >
-> Rearview (Google Cloud project: Rearview, OAuth Client ID: `452895772470-o8fpd2c1ougudkcb3nkqtmui8dn00qub.apps.googleusercontent.com`, hosted at `https://rearview.najeeb.net/`) is a 100% static client-side web application with zero backend server, zero cloud database, and zero server-side token handling.
+> Your restricted scope page says a security assessment applies when restricted data is accessed from or through a server. Since Rearview's Gmail data never reaches a server, can you confirm the security assessment is not required for this app? We are happy to show the source code, which is public at https://github.com/njarrar/UberYearReview.
 >
-> When a user opts into Gmail import, the browser obtains a short-lived `gmail.readonly` token directly via Google Identity Services, calls `gmail.googleapis.com` directly from the browser tab, parses Uber ride receipts strictly in client memory, and immediately revokes the token via `oauth2.googleapis.com/revoke` upon completion, cancellation, error, or tab close. Our HTTP `Content-Security-Policy` (`app/_headers`) enforces `default-src 'none'` and restricts `connect-src` exclusively to `'self'`, `https://gmail.googleapis.com`, `https://oauth2.googleapis.com`, and `https://accounts.google.com`. No Gmail data ever reaches a server controlled by the developer.
->
-> Under the Google API Services User Data Policy, the CASA security assessment applies to apps accessing restricted data from or through a server. Because Rearview has no server and never transmits Gmail data off the user's device, could you please confirm in writing whether Rearview qualifies for a local-only / client-only CASA waiver?
->
-> Our full source code is publicly auditable at `https://github.com/njarrar/UberYearReview` (soon `njarrar/rearview`), and our security architecture is documented in `SECURITY.md`.
->
-> Thank you,
-> Najeeb Jarrar (`rearview@najeeb.net`)
+> Thank you.
 
-**Decision rule once Google replies:**
+If Google says an assessment is needed anyway, it is done by an outside lab Google lists, at your cost, and repeated each year. Tell me and we can weigh it against keeping the Gmail path for test users only.
 
-- **Written waiver confirmed:** Proceed with Step 4 (Demo Video) and Step 5 (Publish & Submit).
-- **Paid annual CASA required:** Stay on **Path B** (keep `https://rearview.najeeb.net/` public with `.zip`/`.csv` and `.eml`/`.mbox` import for all users, and keep Gmail OAuth limited to Testing mode or remove the Gmail button from the public UI).
+## Before you submit, check
 
-## Step 4. Demo Video Shot List (If Proceeding to Verification)
-
-Record an unlisted English YouTube video (2 to 4 minutes) with the browser address bar clearly visible throughout:
-
-1. Navigate to `https://rearview.najeeb.net/`. Show the home page, app name (`rearview`), and open [`https://rearview.najeeb.net/privacy.html`](https://rearview.najeeb.net/privacy.html) from the footer for a few seconds.
-2. Return to `https://rearview.najeeb.net/`, open the import flow, and click **Read my Gmail receipts**.
-3. On Google's OAuth popup, pause on the consent screen so the app name (`Rearview`), the `gmail.readonly` permission line, and the `client_id=` parameter in the popup URL bar are all legible.
-4. Open Browser DevTools (**Network** tab) before or during consent. Allow access and show the live import progress bar.
-5. In the **Network** tab, show that Gmail requests go exclusively to `gmail.googleapis.com`, fonts load from `rearview.najeeb.net/fonts/`, and zero requests transmit ride or email data to any Rearview backend.
-6. Show the rendered 13 recap cards and dashboard built from the imported receipts.
-7. Show automatic token revocation: point out the `oauth2.googleapis.com/revoke` request in DevTools, click **Delete my data**, and open `https://myaccount.google.com/connections` to confirm Rearview is no longer listed.
-
-## Step 5. Publish and Submit (Only After CASA Decision)
-
-1. In **Google Auth Platform**, **Audience**, click **Publish app** and confirm.
-2. In **Verification Center**, click **Prepare for verification**, double-check branding and data access answers, attach the unlisted YouTube demo link, paste the written CASA waiver note if not already confirmed, and submit.
-3. Monitor the developer contact inbox (`rearview@najeeb.net` / Cloud project owner email) and reply in the same thread to any follow-up questions from Google Trust & Safety.
-
-## Pre-Submission Checklist
-
-- [ ] `najeeb.net` verified as a Domain property in Google Search Console under the Cloud project owner account
-- [ ] `app/` only deployed to Cloudflare Pages at `https://rearview.najeeb.net/` with `app/_headers` active (verify via `curl -I https://rearview.najeeb.net/`)
-- [ ] `https://rearview.najeeb.net` is the **only** Authorized JavaScript origin on the production OAuth client (`https://njarrar.github.io` removed)
-- [ ] All 5 WOFF2 fonts vendored in `app/fonts/` (`npm run fetch-fonts`), zero external font requests in DevTools Network tab
-- [ ] `app/privacy.html` and `app/terms.html` load cleanly at `https://rearview.najeeb.net/privacy.html` and `https://rearview.najeeb.net/terms.html` with no sign-in required
-- [ ] `app/privacy.html` includes the exact Limited Use disclosure and affirmative Google Workspace APIs AI/ML non-training commitment
-- [ ] Only `https://www.googleapis.com/auth/gmail.readonly` is listed under Data Access
-- [ ] `app/assets/logo.png` (120 by 120) uploaded in Branding
-- [ ] Written CASA local-only waiver request prepared or confirmed before committing to annual lab costs
-- [ ] Unlisted YouTube demo video recorded showing `client_id=`, Network tab proof, and revocation
+- [ ] `najeeb.net` verified in Search Console and listed as an authorized domain
+- [ ] Home page, privacy policy and terms load on najeeb.net with no sign-in
+- [ ] `https://najeeb.net` is an authorized JavaScript origin on the client
+- [ ] Only `gmail.readonly` is listed under Data Access
+- [ ] Demo video is on YouTube as Unlisted
+- [ ] The page loads fonts from your own domain, not Google Fonts (optional, but it lets the privacy policy drop that paragraph)

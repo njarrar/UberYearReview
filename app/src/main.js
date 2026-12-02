@@ -110,7 +110,7 @@ async function importFilesInline(files, gen, onProgress) {
 
   const isPrimaryZip = name => {
     const lo = name.toLowerCase();
-    return /(?:^|\/)trips_data[^/]*\.csv$/.test(lo) || /\.mbox$/.test(lo) || /\.eml$/.test(lo);
+    return /(?:^|\/)(?:trips_data|rider_lifetime_trips)[^/]*\.csv$/.test(lo) || /\.mbox$/.test(lo) || /\.eml$/.test(lo);
   };
   const isFallbackZipCsv = name => {
     const lo = name.toLowerCase();

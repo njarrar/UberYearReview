@@ -124,8 +124,8 @@ function checkAuthHeaderValue(rawVal) {
 }
 
 /**
- * Verify Gmail API headersList has exactly one @uber.com From header AND
- * passing DMARC / DKIM / SPF authentication aligned to uber.com.
+ * Verify Gmail API headersList has exactly one @uber.com From header and, when the message
+ * carries Authentication-Results, that DMARC / DKIM / SPF passes for uber.com.
  */
 export function isAuthenticatedUberGmail(headersList) {
   if (!Array.isArray(headersList) || !headersList.length) return false;
@@ -144,7 +144,9 @@ export function isAuthenticatedUberGmail(headersList) {
   }
 
   if (fromVals.length !== 1 || !isUberFrom(fromVals[0])) return false;
-  if (!authVals.length) return false;
+  // Mail moved in from another mailbox, and some old receipts, carry no check results at all.
+  // Then the From line is all we have, as before. Results that are present must pass.
+  if (!authVals.length) return true;
 
   for (let i = 0; i < authVals.length; i++) {
     if (checkAuthHeaderValue(authVals[i])) return true;

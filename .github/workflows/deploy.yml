@@ -1,12 +1,7 @@
 name: Deploy Rearview (app/ only)
 
+# Runs only when started by hand from the Actions tab. Merging to main does not deploy.
 on:
-  push:
-    branches: [main]
-    paths:
-      - "app/**"
-      - "package.json"
-      - ".github/workflows/deploy.yml"
   workflow_dispatch:
     inputs:
       target:

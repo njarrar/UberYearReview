@@ -366,3 +366,12 @@ test("Control characters and invalid code points (&#0;, &#1;, &#x1f;, &#xD800;, 
   // Legitimate numeric and 4-byte emoji entities still decode properly
   assert.equal(decodeEntities("&#65;&#x20;&#x1F695;&amp;&euro;&pound;"), "A \uD83D\uDE95&€£");
 });
+
+test("money parser stays fast on long digit runs inside an email", async () => {
+  const { parseMoney } = await import("../app/src/domain/receipts/money.js");
+  for (const body of ["Total " + "1".repeat(40000) + " x", "Total " + "1,111".repeat(10000) + " AED"]) {
+    const t0 = performance.now();
+    parseMoney(body);
+    assert.ok(performance.now() - t0 < 200, "parseMoney took too long");
+  }
+});

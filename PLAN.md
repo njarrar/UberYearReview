@@ -1,15 +1,15 @@
 # Rearview v2 Architecture and Roadmap
 
-**Rearview** (`https://rearview.najeeb.net/`) turns your own Uber ride history into a 13-card shareable story and a full lifetime dashboard, running 100% locally in your browser with zero backend.
+**Rearview** (`https://najeeb.net/rearview/`) turns your own Uber ride history into a 13-card shareable story and a full lifetime dashboard, running 100% locally in your browser with zero backend.
 
-> Repository note: Currently hosted at `njarrar/UberYearReview` (planned rename to `njarrar/rearview`). The original single-file v1 prototype remains archived in `mockup/` for reference and is no longer deployed.
+> Repository note: hosted at `njarrar/UberYearReview`. The single-file v1 prototype in `mockup/` was replaced by `app/`; it is in the git history.
 
 ## 1. Product Summary
 
 Two views over one local dataset:
 
 1. **The recap (13 physical objects):** Every story card represents a tangible road object (rearview mirror, punch card, speedometer/odometer, split-flap board, highway exit signs, departure board, tape measure, paper receipt, blueprint garage, lined notes card, vanity license plate, lifetime service logbook, and ride passport). Each card exports as a crisp **1080 by 1920 PNG** ready for Instagram Stories, TikTok, or WhatsApp.
-2. **The dashboard:** Filter by any individual year or All time. Compare headline KPIs (rides, spend, distance in miles or km, hours, average fare, cancellations) against the prior period, inspect year-by-year trends, multi-currency totals, top destinations and routes, hourly and weekday heatmaps, ride types, personal records, and fun facts.
+2. **The dashboard:** Filter by any individual year or All time. Compare headline KPIs (rides, spend, distance in miles or km, hours, average fare, cancellations) against the prior period, inspect year-by-year trends, top destinations and routes, hourly and weekday heatmaps, ride types, personal records, and fun facts.
 
 Non-negotiable product rules:
 
@@ -36,7 +36,7 @@ Rather than introducing a heavy bundler or third-party runtime framework, v2 shi
 | Layer | Directory / Files | Responsibility |
 |---|---|---|
 | Shell and legal | `app/index.html`, `app/privacy.html`, `app/terms.html` | Strict CSP HTML (zero inline `<script>` or `<style>`), unified header, GDPR/CCPA and Google Limited Use compliance |
-| Edge security | `app/_headers` | Cloudflare Pages CSP (`default-src 'none'`), HSTS preload, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Permissions-Policy`, `COOP: same-origin-allow-popups` |
+| Edge security | `app/_headers` | CSP for hosts that read `_headers` (`default-src 'none'`), HSTS preload, `X-Frame-Options: DENY`, `Referrer-Policy: no-referrer`, `Permissions-Policy`, `COOP: same-origin-allow-popups` |
 | Brand and fonts | `app/assets/`, `app/fonts/`, `scripts/fetch-fonts.mjs` | Unified tapered rearview mirror SVG and 120x120 PNG, 64x64 grayscale paper grain PNG (< 1.5 KB), 5 locally vendored Latin WOFF2 fonts |
 | Styles | `app/styles/{tokens,shell,cards,legal}.css` | Shared light paper/taxi-yellow design tokens, responsive shell, 13 tactile card objects, 320px-safe legal pages |
 | Pure domain logic | `app/src/domain/` | `schema.js`, `normalize.js`, `time.js`, `csv.js`, `places.js`, `stats.js`, `sample.js`, and `receipts/{mime,money,sender,parser}.js` (zero RegExp lookbehinds for Safari < 16.4, civil UTC dates, offline ~180-city timezone lookup, ISO-4217 validation, precision-7 geohash clustering) |
@@ -51,7 +51,7 @@ Rather than introducing a heavy bundler or third-party runtime framework, v2 shi
 - **Traps handled:**
   - UTC-only legacy timestamps mapped to local civil wall-clock time via offline lat/lng timezone lookup.
   - Canceled and unfulfilled rows separated cleanly from completed rides while preserving cancellation fees in spend.
-  - Multi-currency ride histories grouped per validated ISO-4217 currency code without summing mismatched currencies.
+  - All money in US dollars: Uber's own `_usd` figure from the day of the ride first, else a yearly average rate table (`app/src/domain/fx.js`). The original fare and currency stay on each trip as `fareLocal` and `currencyLocal`.
   - Sensitive fields (`card_number`, driver names, license plates) discarded immediately on parse.
   - Day boundary set to 4:00 AM for "earliest" and "latest" pickup records so a 1:30 AM ride home counts as late night, not early morning.
 - **Email receipts supported:** 2013 through 2026 Uber ride receipt layouts via Gmail API, `.eml`, or `.mbox`, excluding Uber Eats rows and deduplicating tip-updated receipts by trip ID or timestamp/route key.
@@ -76,10 +76,10 @@ All 13 story objects preserve a tactile, printed-object identity:
 
 ## 6. Deployment and Verification
 
-- **Production host:** Cloudflare Pages serving `app/` at `https://rearview.najeeb.net/` so `app/_headers` is enforced at the HTTP edge.
+- **Host:** GitHub Pages today (the `gh-pages` branch holds a copy of `app/`), moving to `https://najeeb.net/rearview/`. A host that reads `app/_headers` adds the HTTP security headers; elsewhere the `<meta>` CSP applies.
 - **CI/CD:**
   - `.github/workflows/ci.yml` runs `npm test` (across multiple timezones), `npm run bench`, `npm run check:privacy`, blocks committed PII files (`.csv`, `.zip`, `.eml`, `.mbox`, `*-stats.json`), blocks unapproved external domains in `app/`, and verifies zero RegExp lookbehinds in `app/src/`.
-  - `.github/workflows/deploy.yml` publishes `app/` only (never `docs/`, `tests/`, `research/`, or `mockup/`).
+  - `.github/workflows/deploy.yml` publishes `app/` only, and runs only when started by hand.
 
 ## 7. What's Next (Phase 2+)
 
