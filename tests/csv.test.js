@@ -247,7 +247,7 @@ test("mergeTripLists deduplicates across CSV and receipts without colliding dist
   assert.equal("sentAt" in first, false, "strips internal sentAt");
 });
 
-test("87-column Uber DSAR rider_lifetime_trips schema parses begintrip_string, fare cascade, tips, and global_product_name fallback", () => {
+test("87-column Uber DSAR rider_lifetime_trips schema parses begintrip_string, fare cascade, and global_product_name fallback", () => {
   const dsarCsv = [
     "city_name,currency_code,timezone,flow,product_type_name,global_product_name,request_timestamp_local,begintrip_timestamp_local,dropoff_timestamp_local,begintrip_lat,begintrip_lng,dropoff_lat,dropoff_lng,begintrip_string,destination_string,trip_distance_miles,trip_duration_seconds,status,is_completed,original_fare_local,client_upfront_fare_local,base_fare_local,per_mile_fare_local,per_minute_fare_local,toll_amount_local,tip_amount_local_currency,tip_currency_code,cancellation_fee_local,is_airport_trip",
     "Dubai,AED,Asia/Dubai,Black,UberVIP2,UberX,2025-05-01 08:55:00,2025-05-01 09:00:00,2025-05-01 09:20:00,25.2048,55.2708,25.2532,55.3657,\"12 Boulevard Plaza, Downtown Dubai, UAE\",\"Terminal 3, Dubai International Airport, UAE\",8.2,1200,completed,true,62.50,55.00,12.00,0,0,4.00,5.00,AED,,true",
@@ -263,7 +263,7 @@ test("87-column Uber DSAR rider_lifetime_trips schema parses begintrip_string, f
   assert.equal(trips[0].from, "12 Boulevard Plaza");
   assert.equal(trips[0].fromSafe, "Boulevard Plaza");
   assert.equal(trips[0].to, "Terminal 3");
-  assert.equal(trips[0].fare, 67.5, "original_fare_local (62.50) + tip (5.00)");
+  assert.equal(trips[0].fare, 62.5, "original_fare_local, tip not added");
   assert.equal(trips[0].currency, "AED");
   assert.equal(trips[0].product, "UberX", "UberVIP2 falls back to global_product_name UberX");
   assert.equal(trips[0].airport, true);
@@ -275,7 +275,7 @@ test("87-column Uber DSAR rider_lifetime_trips schema parses begintrip_string, f
   assert.equal(trips[1].product, "Comfort", "UberSahel falls back to global_product_name Mid-Tier -> Comfort");
 
   // Row 3: component sum fallback (base 10.60 + mile 8.40 + min 2.50 + toll 4.00 = 25.50)
-  assert.equal(trips[2].fare, 25.5);
+  assert.equal(trips[2].fare, 0, "rate columns are never added up into a made-up fare");
   assert.equal(trips[2].product, "Select");
 
   // Row 4: rider_canceled with cancellation_fee_local

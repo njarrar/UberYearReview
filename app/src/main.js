@@ -11,6 +11,7 @@ import { mboxSplitter, decodeBytes } from "./domain/receipts/mime.js";
 import { fromEml, mergeTrips } from "./domain/receipts/parser.js";
 import { clusterPlaces, createPrivacyRedactor } from "./domain/places.js";
 import { createTripStore } from "./domain/stats.js";
+import { toUSD } from "./domain/fx.js";
 import { sampleTrips } from "./domain/sample.js";
 import { extractZipEntries } from "./services/zip.js";
 import { loadCheckpoint, clearCheckpoint } from "./services/checkpoint.js";
@@ -429,7 +430,8 @@ function cancelActiveImports() {
   drawer.setGmailBusy(false);
 }
 
-function applyImportedTrips(importedTrips, sourceLabel, noteText, shouldMerge = false) {
+function applyImportedTrips(rawTrips, sourceLabel, noteText, shouldMerge = false) {
+  const { trips: importedTrips, note: fxNote } = toUSD(rawTrips);
   let finalTrips = importedTrips;
   if (shouldMerge && !isSample && trips.length) {
     finalTrips = clusterPlaces(mergeTripLists(trips, importedTrips));
@@ -447,7 +449,12 @@ function applyImportedTrips(importedTrips, sourceLabel, noteText, shouldMerge = 
 
   const dataNote = document.getElementById("dataNote");
   if (dataNote) {
-    dataNote.textContent = `Showing ${sourceLabel}: ${n0(trips.length)} ${plural(trips.length, "trip", "trips")}. ${noteText || "It lives only in this tab."}`;
+    const done = trips.filter(t => t.status === "completed");
+    const noFare = done.filter(t => !(t.fare > 0)).length;
+    const gaps = !noFare || !done.length ? ""
+      : noFare === done.length ? " Uber's file has no prices for these rides, so we leave money out."
+        : ` We have no price for ${n0(noFare)} of ${n0(done.length)} rides, so money totals count only the rest.`;
+    dataNote.textContent = `Showing ${sourceLabel}: ${n0(trips.length)} ${plural(trips.length, "trip", "trips")}. ${noteText || "It lives only in this tab."}${fxNote ? " " + fxNote : ""}${gaps}`;
   }
 
   renderAll({ resetPlayerIdx: true });

@@ -130,7 +130,10 @@ export function parseCSV(rawText) {
 
 function parseLocaleNum(raw) {
   if (!raw) return NaN;
-  const trimmed = raw.trim();
+  let trimmed = raw.trim();
+  if (!trimmed) return NaN;
+  // Drop currency symbols and codes such as "$12.34" or "AED 45".
+  if (/[^\d\s.,+-]/.test(trimmed)) trimmed = trimmed.replace(/[^\d\s.,+-]+/g, "").trim();
   if (!trimmed) return NaN;
   // Fast path for plain ASCII floats (no commas or interior whitespace).
   if (trimmed.indexOf(",") < 0 && trimmed.indexOf(" ") < 0) {
@@ -315,7 +318,9 @@ export function tripsFromCSV(text) {
     waitFare: col("wait_time_fare_local"),
     longDistFee: col("long_distance_surcharge_local"),
     cancelFee: col("cancellation_fee_local", "cancellation_fee", "cancel_fee_local", "cancel_fee"),
-    cur: col("currency_code", "fare currency", "fare_currency", "currency"),
+    cur: col("currency_code", "fare currency", "fare_currency", "currency", "local_currency", "currency_code_local"),
+    usd: ["fare_amount_usd", "total_fare_usd", "original_fare_usd", "client_upfront_fare_usd"].map(n => col(n)).filter(i => i >= 0),
+    cancelUsd: ["cancellation_fee_usd", "cancel_fee_usd"].map(n => col(n)).filter(i => i >= 0),
     product: col("product_type_name", "product type", "product_type", "product"),
     globalProduct: col("global_product_name", "global_product"),
     city: col("city_name", "city")
@@ -492,44 +497,21 @@ export function tripsFromCSV(text) {
     const fareRaw = C.fare >= 0 ? parseLocaleNum(g(r, C.fare)) : NaN;
     const cancelRaw = C.cancelFee >= 0 ? parseLocaleNum(g(r, C.cancelFee)) : NaN;
 
-    // Resolve completed fare across legacy CSV (fare_amount) and 87-column Uber DSAR
-    // (original_fare_local -> client_upfront_fare_local -> sum of positive local fare components).
+    // Completed fare: fare_amount, else original_fare_local, else client_upfront_fare_local.
+    // The per-mile, per-minute and base columns are rates and parts, not a price, so we never add them up.
     let fare = Number.isFinite(fareRaw) && fareRaw > 0 ? fareRaw : 0;
     if (fare === 0 && status === TRIP_STATUS.COMPLETED) {
       const origRaw = C.origFare >= 0 ? parseLocaleNum(g(r, C.origFare)) : NaN;
       const ufpRaw = !(origRaw > 0) && C.ufpFare >= 0 ? parseLocaleNum(g(r, C.ufpFare)) : NaN;
-      if (origRaw > 0) {
-        fare = origRaw;
-      } else if (ufpRaw > 0) {
-        fare = ufpRaw;
-      } else if (C.baseFare >= 0 || C.perMileFare >= 0 || C.perMinFare >= 0) {
-        let comp = 0;
-        const addPos = colIdx => {
-          if (colIdx < 0) return;
-          const v = parseLocaleNum(g(r, colIdx));
-          if (v > 0) comp += v;
-        };
-        addPos(C.baseFare);
-        addPos(C.surgeFare);
-        addPos(C.minRoundup);
-        addPos(C.perMileFare);
-        addPos(C.perMinFare);
-        addPos(C.svcFee);
-        addPos(C.tollFee);
-        addPos(C.bookFee);
-        addPos(C.waitFare);
-        addPos(C.longDistFee);
-        if (comp > 0) fare = comp;
-      }
-      if (fare > 0 && C.tip >= 0) {
-        const tipRaw = parseLocaleNum(g(r, C.tip));
-        if (tipRaw > 0) {
-          const tipCur = C.tipCur >= 0 ? safeCurrency(g(r, C.tipCur)) : null;
-          if (!tipCur || !rowCurrency || tipCur === rowCurrency) {
-            fare += tipRaw;
-          }
-        }
-      }
+      if (origRaw > 0) fare = origRaw;
+      else if (ufpRaw > 0) fare = ufpRaw;
+    }
+
+    // Uber's own US dollar figure from the day of the ride, when the file has one.
+    let usd = 0;
+    for (const i of (status === TRIP_STATUS.CANCELED ? C.cancelUsd : C.usd)) {
+      const v = parseLocaleNum(g(r, i));
+      if (v > 0) { usd = v; break; }
     }
 
     const cancelFee = status === TRIP_STATUS.CANCELED
@@ -564,6 +546,7 @@ export function tripsFromCSV(text) {
       fare: status === TRIP_STATUS.COMPLETED ? fare : cancelFee,
       cancelFee,
       currency: rowCurrency,
+      usd,
       from,
       to,
       fromSafe: cachedSafe(from),
@@ -584,6 +567,12 @@ export function tripsFromCSV(text) {
     throw new Error("We found Uber columns, but no trips with a readable timestamp.");
   }
 
+  // Uber leaves the currency blank on many rows, even some with a fare: use the one this file uses most.
+  const curCount = new Map();
+  for (const t of out) if (t.currency) curCount.set(t.currency, (curCount.get(t.currency) || 0) + 1);
+  const mainCur = [...curCount.entries()].sort((x, y) => y[1] - x[1])[0]?.[0] || null;
+  if (mainCur) for (const t of out) if (!t.currency && (t.fare > 0 || t.usd > 0)) t.currency = mainCur;
+
   return out.sort((x, y) => x.start.getTime() - y.start.getTime());
 }
 
@@ -601,6 +590,8 @@ function mergeTwoTrips(existing, incoming) {
 
   if (csvBase) {
     const other = csvBase === existing ? incoming : existing;
+    // Keep a fare together with its own currency and US dollar figure.
+    const money = csvBase.fare > 0 || csvBase.usd > 0 || !(other.fare > 0) ? csvBase : other;
     return {
       ...csvBase,
       id: isUuid(csvBase.id) ? csvBase.id : (isUuid(other.id) ? other.id : csvBase.id),
@@ -610,8 +601,12 @@ function mergeTwoTrips(existing, incoming) {
       toSafe: csvBase.toSafe !== "Unknown" ? csvBase.toSafe : other.toSafe,
       city: csvBase.city !== "Unknown" ? csvBase.city : other.city,
       product: csvBase.product !== "Unknown" ? csvBase.product : other.product,
-      fare: csvBase.fare > 0 ? csvBase.fare : other.fare,
-      currency: csvBase.currency || other.currency,
+      fare: money.fare,
+      cancelFee: money.cancelFee,
+      currency: money.currency || other.currency,
+      usd: money.usd || 0,
+      fareLocal: money.fareLocal,
+      currencyLocal: money.currencyLocal,
       miles: csvBase.miles > 0 ? csvBase.miles : other.miles,
       mins: csvBase.mins > 0 ? csvBase.mins : other.mins,
       airport: csvBase.airport || other.airport

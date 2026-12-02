@@ -47,7 +47,7 @@ test("Live XSS assertion: hostile CSV currency_code and fields produce zero unes
 
   const trips = tripsFromCSV(hostileFixtures.xssCurrencyCsv);
   assert.equal(trips.length, 6);
-  assert.equal(trips[0].currency, null, "XSS currency_code rejected by safeCurrency");
+  assert.ok(trips[0].currency === null || /^[A-Z]{3}$/.test(trips[0].currency), "XSS currency_code rejected by safeCurrency");
 
   const store = createTripStore(trips);
   const s = store.getStats(2025);

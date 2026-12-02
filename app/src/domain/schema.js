@@ -95,6 +95,7 @@ export function makeTrip(fields) {
     fare,
     cancelFee,
     currency: typeof fields.currency === "string" && fields.currency ? fields.currency : null,
+    usd: Number.isFinite(fields.usd) && fields.usd > 0 ? Math.round(fields.usd * 100) / 100 : 0,
     from,
     to,
     fromSafe,
