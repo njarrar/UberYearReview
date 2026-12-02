@@ -576,6 +576,65 @@ h2 { font-size: clamp(1.9rem, 4.2vw, 3rem); letter-spacing: -0.025em; }
   .head > * { min-width: 0; max-width: 100%; }
   #dashboard .wrap > * { min-width: 0; }
 }
+
+/* v7: get people to their own rides, and keep the page short on a phone */
+:root { --hdr: 66px; }
+section, main { scroll-margin-top: var(--hdr); }
+.top { position: sticky; top: 0; z-index: 30; border-bottom: 2px solid transparent; transition: border-color .15s; }
+.top .wrap { padding-block: 10px; }
+.past-hero .top { border-bottom-color: var(--pg-ink); }
+label.btn { display: inline-flex; align-items: center; min-height: 44px; cursor: pointer; }
+.hero .row { gap: 14px 22px; }
+.ask { display: grid; gap: 2px; font-weight: 700; font-size: 16px; color: var(--pg-ink); text-decoration: none; padding-block: 4px; }
+.ask span { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 4px; }
+.ask small { font-weight: 400; font-size: 14px; text-decoration: none; display: inline-block; color: oklch(30% 0.03 80); }
+.ask:hover span { text-decoration-thickness: 3px; }
+
+/* one native picker for the year: no clipped pill rows */
+.pick { appearance: none; -webkit-appearance: none; font: 700 15px/1 var(--body); color: var(--pg-ink); min-height: 44px; padding: 0 38px 0 16px; border: 2px solid var(--pg-ink); border-radius: 99px; background: var(--pg-2) url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'><path d='M1 1.5l5 5 5-5' fill='none' stroke='%23141821' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/></svg>") no-repeat right 14px center; cursor: pointer; font-variant-numeric: tabular-nums; }
+.under { margin-top: 26px; gap: 10px; justify-content: center; }
+.under .btn { min-height: 44px; }
+.deck > .count { margin: 0; text-align: center; font: 500 14px/1.3 var(--body); color: oklch(30% 0.03 80); }
+
+/* say plainly when the numbers are made up */
+.sample-tag { position: absolute; z-index: 9; top: -14px; left: -12px; transform: rotate(-6deg); background: var(--pg-2); color: var(--pg-ink); border: 2px solid var(--pg-ink); border-radius: 6px; padding: 5px 10px 4px; font: 800 13px/1 var(--body); letter-spacing: .06em; text-transform: uppercase; box-shadow: 2px 2px 0 var(--pg-ink); pointer-events: none; }
+.range-bar { position: sticky; top: calc(var(--hdr) - 2px); z-index: 20; display: flex; align-items: center; gap: 12px 18px; flex-wrap: wrap; background: var(--pg); padding: 12px 0; margin-block: -12px; box-shadow: 0 1px 0 var(--pg-rule); }
+.range-bar #dashPick { display: none; }
+.sample-chip { font-size: 14px; color: var(--pg-soft); margin-left: auto; }
+.sample-chip label { color: var(--pg-ink); font-weight: 700; text-decoration: underline; text-underline-offset: 3px; cursor: pointer; }
+
+/* switches you can hit with a thumb */
+.toggle { min-height: 44px; }
+.toggle input { width: 20px; height: 20px; }
+
+.step a { color: var(--pg-ink); font-weight: 700; text-underline-offset: 3px; }
+.on-touch { display: none; }
+@media (hover: none) { .on-touch { display: inline; } .on-mouse { display: none; } }
+
+/* drop the file anywhere on the page */
+.drag-veil { position: fixed; inset: 12px; z-index: 80; border: 3px dashed var(--pg-ink); border-radius: 18px; background: oklch(87% 0.165 92 / .92); display: grid; place-content: center; text-align: center; gap: 6px; font: 800 clamp(1.6rem, 4vw, 2.6rem)/1.1 var(--body); color: var(--pg-ink); opacity: 0; pointer-events: none; transition: opacity .12s ease-out; }
+.drag-veil small { font: 500 16px/1.4 var(--body); }
+.dragging .drag-veil { opacity: 1; }
+
+@media (max-width: 640px) {
+  /* the story is the hook: show it on the first screen */
+  .hero .wrap { gap: 18px; padding-block: 12px 40px; }
+  .hero-text { display: contents; }
+  .hero h1 { order: 1; justify-self: start; font-size: clamp(2.2rem, 11vw, 2.8rem); }
+  .hero .deck { order: 2; margin-top: 4px; }
+  .hero .lede { order: 3; justify-self: start; font-size: 17px; }
+  .hero .row { order: 4; justify-self: start; }
+  .hero h1 .u svg { display: none; }
+  .scrawl { font-size: 20px; margin-bottom: 8px; }
+  .range-bar .pills { display: none; }
+  .range-bar #dashPick { display: block; }
+  .sample-chip { margin-left: 0; }
+  /* 13 cards in one swipe row instead of a seven-screen pile */
+  .pile { display: flex; overflow-x: auto; scroll-snap-type: x mandatory; gap: 18px; margin-inline: -16px; padding: 24px 16px 30px; scrollbar-width: none; }
+  .pile::-webkit-scrollbar { display: none; }
+  .pile .snap { flex: 0 0 min(46vw, 200px); scroll-snap-align: center; }
+}
+@media (prefers-reduced-motion: reduce) { .top, .drag-veil { transition: none; } }
 </style>
 </head>
 <body>
@@ -583,7 +642,7 @@ h2 { font-size: clamp(1.9rem, 4.2vw, 3rem); letter-spacing: -0.025em; }
   <div class="wrap">
     <a class="brand" href="#top"><svg viewBox="0 0 34 20" aria-hidden="true"><rect x="1.5" y="3" width="31" height="15" rx="7" fill="none" stroke="currentColor" stroke-width="2.5"/><rect x="15" y="0" width="4" height="3" fill="currentColor"/><line x1="7" y1="10.5" x2="27" y2="10.5" stroke="var(--lane)" stroke-width="2" stroke-dasharray="4 3"/></svg>rearview</a>
     <span class="local">Your data stays in this tab</span>
-    <a class="btn" href="#import">Use my rides</a>
+    <label class="btn" for="file">Add my file</label>
   </div>
 </header>
 
@@ -594,13 +653,14 @@ h2 { font-size: clamp(1.9rem, 4.2vw, 3rem); letter-spacing: -0.025em; }
         <h1>Your year in the <span class="u">back seat.<svg viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 15 C 70 6, 170 4, 296 10 M 30 20 C 110 13, 210 14, 270 17"/></svg></span></h1>
         <p class="lede">Drop in your Uber history. Get 13 cards to post, and a page with every ride you ever took. It all runs in this tab.</p>
         <div class="row">
-          <a class="btn primary" href="#import">Use my rides</a>
-          <a class="btn" href="#pile">See all 13 cards</a>
+          <label class="btn primary" for="file">Add my Uber file</label>
+          <a class="ask" href="https://myprivacy.uber.com/exploreyourdata/download" target="_blank" rel="noopener"><span>No file yet? Ask Uber for it.</span><small>It takes 1 to 3 days, so start now.</small></a>
         </div>
       </div>
       <div class="deck">
         <p class="scrawl" aria-hidden="true">tap the sides to skip, hold to pause<svg viewBox="0 0 90 52"><path d="M4 6 C 30 4, 60 14, 80 42 M 66 40 L 81 44 L 84 29"/></svg></p>
         <div class="player" id="player" tabindex="0" role="region" aria-roledescription="story" aria-label="Recap story. Use the arrow keys to move, space to pause.">
+          <span class="sample-tag" data-sample aria-hidden="true">Sample rides</span>
           <div class="peek a" aria-hidden="true"></div><div class="peek b" aria-hidden="true"></div>
           <div class="pbar" id="pbar" aria-hidden="true"></div>
           <div class="stage" id="stage" aria-live="polite"></div>
@@ -610,11 +670,11 @@ h2 { font-size: clamp(1.9rem, 4.2vw, 3rem); letter-spacing: -0.025em; }
           <div class="quiz" id="quiz" hidden></div>
         </div>
         <div class="under">
+          <select class="pick" id="storyYears" aria-label="Recap year"></select>
           <button class="btn primary" type="button" data-act="ig">Post to story</button>
           <button class="btn" type="button" data-act="save">Save</button>
-          <span class="count" id="count"></span>
         </div>
-        <div class="yearline"><div class="pills one-line" id="storyYears" role="group" aria-label="Recap year"></div></div>
+        <p class="count" id="count"></p>
         <p class="note" id="dataNote">Showing sample data: about 1,150 made-up rides in Seattle, 2016 to 2026.</p>
       </div>
     </div>
@@ -645,7 +705,11 @@ h2 { font-size: clamp(1.9rem, 4.2vw, 3rem); letter-spacing: -0.025em; }
           <h2>Every ride you ever took</h2>
           <p class="lede">Pick a year or all time. Point at any bar or square for the exact value.</p>
         </div>
+      </div>
+      <div class="range-bar">
         <div class="pills" id="dashYears" role="group" aria-label="Dashboard range"></div>
+        <select class="pick" id="dashPick" aria-label="Dashboard range"></select>
+        <span class="sample-chip" data-sample>Made-up rides. <label for="file">Add yours</label></span>
       </div>
       <div class="kpis" id="kpis"></div>
       <div class="dash">
@@ -672,14 +736,14 @@ h2 { font-size: clamp(1.9rem, 4.2vw, 3rem); letter-spacing: -0.025em; }
       </div></div>
       <div class="steps">
         <div class="step"><span class="n">1</span><h3>Ask Uber for your data</h3>
-          <p>Open <code>myprivacy.uber.com/exploreyourdata/download</code> and tap Request. In the app it sits under Account, Settings, Privacy, Privacy Center.</p></div>
+          <p>Open <a href="https://myprivacy.uber.com/exploreyourdata/download" target="_blank" rel="noopener">Uber's Download your data page</a> and tap Request. In the app it sits under Account, Settings, Privacy, Privacy Center.</p></div>
         <div class="step"><span class="n">2</span><h3>Wait for the email</h3>
           <p>Uber emails you when the file is ready, most often in 1 to 3 days. Your rides are in <code>Rider/trips_data-0.csv</code> (older files call it <code>trips_data.csv</code>).</p></div>
         <div class="step"><span class="n">3</span><h3>Drop it here</h3>
           <p>Drop the zip or the CSV. We read it in this tab. You can save the result as a file, and delete everything with one button.</p></div>
       </div>
       <div class="drop" id="drop">
-        <strong>Drop your trips file here</strong>
+        <strong><span class="on-mouse">Drop your trips file here</span><span class="on-touch">Pick your trips file</span></strong>
         <p>This mockup reads the CSV for real, old or new layout, so you can try it with your own file. The full app will also open the zip. Nothing leaves your browser.</p>
         <label class="btn primary" for="file">Choose file</label>
         <input type="file" id="file" accept=".csv,text/csv">
@@ -693,6 +757,7 @@ h2 { font-size: clamp(1.9rem, 4.2vw, 3rem); letter-spacing: -0.025em; }
     </div>
   </section>
 </main>
+<div class="drag-veil" aria-hidden="true">Drop it anywhere.<small>Your file stays in this tab.</small></div>
 
 <footer>
   <div class="wrap">
@@ -1242,16 +1307,24 @@ function pills(el, items, current, onPick) {
   el.innerHTML = items.map(([v, l]) => `<button type="button" class="pill" data-v="${v}" aria-pressed="${String(v) === String(current)}">${l}</button>`).join("");
   el.onclick = e => { const b = e.target.closest(".pill"); if (!b) return; onPick(b.dataset.v === "all" ? "all" : +b.dataset.v); };
 }
+function picker(el, items, current, onPick) {
+  el.innerHTML = items.map(([v, l]) => `<option value="${v}"${String(v) === String(current) ? " selected" : ""}>${l}</option>`).join("");
+  el.onchange = () => onPick(el.value === "all" ? "all" : +el.value);
+}
 function renderAll() {
   placeAlias = new Map();
   const ys = yearsOf(TRIPS);
   if (!ys.includes(storyYear)) storyYear = ys[ys.length - 1];
   if (dashScope !== "all" && !ys.includes(dashScope)) dashScope = ys[ys.length - 1];
-  pills($("#storyYears"), ys.map(y => [y, y]), storyYear, v => { storyYear = dashScope = v; idx = 0; renderAll(); });
-  pills($("#dashYears"), [...ys.map(y => [y, y]), ["all", "All time"]], dashScope, v => { dashScope = v; if (v !== "all") { storyYear = v; idx = 0; } renderAll(); });
-  for (const el of [$("#storyYears"), $("#dashYears")]) { const on = el.querySelector('[aria-pressed="true"]'); if (on && el.scrollWidth > el.clientWidth) el.scrollLeft = on.offsetLeft - el.offsetLeft - el.clientWidth / 2 + on.offsetWidth / 2; }
+  const pickStory = v => { storyYear = dashScope = v; idx = 0; renderAll(); };
+  const pickDash = v => { dashScope = v; if (v !== "all") { storyYear = v; idx = 0; } renderAll(); };
+  const dashItems = [...ys.map(y => [y, y]), ["all", "All time"]];
+  picker($("#storyYears"), [...ys].reverse().map(y => [y, y]), storyYear, pickStory);
+  picker($("#dashPick"), [...dashItems].reverse(), dashScope, pickDash);
+  pills($("#dashYears"), dashItems, dashScope, pickDash);
   buildCards(); buildDash();
   $("#drop .controls").hidden = isSample;
+  document.querySelectorAll("[data-sample]").forEach(n => n.hidden = !isSample);
   $("#moreRecs").onclick = () => { $("#records").classList.add("open"); $("#moreRecs").hidden = true; };
 }
 /* ---------- the player ---------- */
@@ -1344,14 +1417,23 @@ function load(text, name) {
     $("#dataNote").textContent = `Showing your file (${name}): ${t.length.toLocaleString("en-US")} trips. It lives only in this tab.`;
     setStatus(`Loaded ${t.length.toLocaleString("en-US")} trips from ${name}.`);
     renderAll(); location.hash = "top";
-  } catch (err) { setStatus(err.message, true); }
+    toast(`Your ${n0(stats(inScope(t, storyYear))?.rides || t.length)} rides from ${storyYear} are in. The story starts now.`);
+  } catch (err) { setStatus(err.message, true); toast(err.message); }
 }
 function readFile(f) { if (!f) return; if (/\.zip$/i.test(f.name)) { setStatus("This mockup reads the CSV only. Open the zip and drop the trips_data file from the Rider folder.", true); return; } const r = new FileReader(); r.onload = () => load(String(r.result), f.name); r.onerror = () => setStatus("We could not read that file.", true); r.readAsText(f); }
 $("#file").onchange = e => readFile(e.target.files[0]);
+// the whole page takes the file, not just the box at the bottom
 const drop = $("#drop");
-["dragenter", "dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
-["dragleave", "drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
-drop.addEventListener("drop", e => readFile(e.dataTransfer.files[0]));
+let dragDepth = 0;
+const hasFile = e => [...(e.dataTransfer?.types || [])].includes("Files");
+document.addEventListener("dragenter", e => { if (!hasFile(e)) return; e.preventDefault(); dragDepth++; document.body.classList.add("dragging"); drop.classList.add("over"); });
+document.addEventListener("dragover", e => { if (hasFile(e)) e.preventDefault(); });
+document.addEventListener("dragleave", () => { if (--dragDepth <= 0) { dragDepth = 0; document.body.classList.remove("dragging"); drop.classList.remove("over"); } });
+document.addEventListener("drop", e => { if (!hasFile(e)) return; e.preventDefault(); dragDepth = 0; document.body.classList.remove("dragging"); drop.classList.remove("over"); readFile(e.dataTransfer.files[0]); });
+const setHdr = () => document.documentElement.style.setProperty("--hdr", $(".top").offsetHeight + "px");
+setHdr(); addEventListener("resize", setHdr);
+// the bar sticks once the yellow poster scrolls away
+new IntersectionObserver(([en]) => document.body.classList.toggle("past-hero", !en.isIntersecting), { rootMargin: "-60px 0px 0px" }).observe($(".hero"));
 function backToSample(msg) { TRIPS = SAMPLE; isSample = true; storyYear = 2026; dashScope = 2026; $("#dataNote").textContent = "Showing sample data: about 1,150 made-up rides in Seattle, 2016 to 2026."; setStatus(msg); $("#file").value = ""; renderAll(); }
 $("#useSample").onclick = () => backToSample("Back to sample data.");
 $("#wipe").onclick = () => backToSample(isSample ? "Nothing to delete. You are looking at sample data." : "Deleted. Your file is gone from this tab.");
