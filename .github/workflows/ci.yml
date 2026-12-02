@@ -1,0 +1,89 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  privacy-and-hygiene:
+    name: Privacy, CSP, and Safari safety checks
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Block committed PII-risk files
+        run: |
+          BAD_FILES=$(git ls-files | grep -Ei '\.(csv|zip|eml|mbox)$|-stats\.json$' || true)
+          if [ -n "$BAD_FILES" ]; then
+            echo "::error::Committed PII-risk files detected:"
+            echo "$BAD_FILES"
+            exit 1
+          fi
+          echo "No tracked .csv, .zip, .eml, .mbox, or *-stats.json files found."
+
+      - name: Block unapproved external domains in app/
+        run: |
+          PATTERN='fonts\.googleapis\.com|fonts\.gstatic\.com|google-analytics\.com|googletagmanager\.com|analytics\.google\.com|doubleclick\.net|segment\.com|mixpanel\.com|plausible\.io|posthog\.com|hotjar\.com|clarity\.ms|sentry\.io|cdn\.jsdelivr\.net|unpkg\.com|cdnjs\.cloudflare\.com'
+          MATCHES=$(grep -rnEi "$PATTERN" app/ || true)
+          if [ -n "$MATCHES" ]; then
+            echo "::error::Unapproved external domain reference found in app/:"
+            echo "$MATCHES"
+            exit 1
+          fi
+          echo "Zero unapproved external domains found in app/."
+
+      - name: Verify zero RegExp lookbehinds in app/src/
+        run: |
+          if [ -d app/src ]; then
+            MATCHES=$(grep -rnE '\(\?<[=!]' app/src/ || true)
+            if [ -n "$MATCHES" ]; then
+              echo "::error::RegExp lookbehind found in app/src/ (breaks Safari < 16.4):"
+              echo "$MATCHES"
+              exit 1
+            fi
+          fi
+          echo "Zero RegExp lookbehinds found in app/src/."
+
+      - name: Run privacy and CSP hygiene script
+        run: npm run check:privacy
+
+      - name: Verify font fetch script syntax
+        run: node --check scripts/fetch-fonts.mjs && node scripts/fetch-fonts.mjs --dry-run
+
+  test-and-bench:
+    name: Unit tests and benchmarks (Node ${{ matrix.node }})
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        node: ["20", "22"]
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js ${{ matrix.node }}
+        uses: actions/setup-node@v4
+        with:
+          node-version: ${{ matrix.node }}
+
+      - name: Run unit tests (UTC)
+        env:
+          TZ: UTC
+        run: npm test
+
+      - name: Run unit tests (America/Los_Angeles civil-date check)
+        env:
+          TZ: America/Los_Angeles
+        run: npm test
+
+      - name: Run benchmarks
+        run: npm run bench

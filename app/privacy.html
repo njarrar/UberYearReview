@@ -1,0 +1,116 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src-elem 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="no-referrer">
+  <title>Privacy Policy | Rearview</title>
+  <meta name="description" content="How Rearview handles your ride history, files, and optional Gmail receipt data in your browser.">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/legal.css">
+</head>
+<body>
+  <a class="skip-link" href="#main">Skip to content</a>
+
+  <header class="legal-header">
+    <div class="legal-header-inner">
+      <a class="legal-brand" href="./">
+        <img src="assets/logo.svg" width="32" height="32" alt="">
+        <span>rearview</span>
+      </a>
+      <nav class="legal-nav" aria-label="Legal navigation">
+        <a href="./">App</a>
+        <a href="privacy.html" aria-current="page">Privacy</a>
+        <a href="terms.html">Terms</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="legal-main">
+    <h1>Privacy Policy</h1>
+    <p class="legal-meta">Last updated: December 2, 2026</p>
+
+    <div class="legal-box">
+      <p><strong>The short version.</strong> Rearview runs entirely in your browser. Whether you drop an Uber data export, local receipt files, or connect your Gmail account, your ride history is parsed on your own device. We have no backend server, no user database, no analytics, and no tracking cookies. Your mail and trip records are never uploaded to us, sold, or shared with third parties.</p>
+    </div>
+
+    <h2>1. Who Operates Rearview (Data Controller)</h2>
+    <p>Rearview (hosted at <a href="https://rearview.najeeb.net/">https://rearview.najeeb.net/</a>) is an independent, free, open-source web tool operated by <strong>Najeeb Jarrar</strong>, who serves as the Data Controller for this website. Rearview is not made by, affiliated with, or endorsed by Uber Technologies, Inc.</p>
+    <p>Privacy questions or rights requests can be sent to <a href="mailto:rearview@najeeb.net">rearview@najeeb.net</a>.</p>
+
+    <h2>2. Ways You Can Load Your Rides</h2>
+    <ul>
+      <li><strong>Uber data export (<code>.zip</code> or <code>.csv</code>):</strong> You download your personal data archive from Uber and select it in Rearview. The file is unzipped and parsed locally inside your browser tab using a Web Worker. It is never uploaded.</li>
+      <li><strong>Saved email receipt files (<code>.eml</code> or <code>.mbox</code>):</strong> You export Uber receipt emails from your mail client or Google Takeout and select them in Rearview. They are parsed locally in your browser and never uploaded.</li>
+      <li><strong>Optional Gmail receipt import:</strong> You may optionally sign in with Google and grant read-only access to import Uber ride receipts directly from Gmail. This is the only path where Rearview accesses Google user data, and Sections 3 through 6 below explain every detail.</li>
+    </ul>
+
+    <h2>3. What Google User Data Rearview Reads</h2>
+    <p>If you click <strong>Read my Gmail receipts</strong>, Google prompts you to grant the read-only Gmail permission (<code>https://www.googleapis.com/auth/gmail.readonly</code>). With your consent, Rearview:</p>
+    <ul>
+      <li>Runs one fixed Gmail search query targeting Uber ride receipts only (messages from <code>uber.com</code> with ride receipt subjects such as "trip with Uber", "trip receipt", "canceled trip", or "Ride Receipt", excluding Uber Eats).</li>
+      <li>Verifies locally in your browser that each returned message originates from an <code>@uber.com</code> sender and passes Gmail's authentication checks (<code>SPF</code> and <code>DKIM</code>) before parsing.</li>
+      <li>Reads only the matched messages' headers (subject, sender, date) and body content to extract ride metrics: date, pickup and drop-off times, pickup and drop-off labels, distance, duration, ride type, city, currency, and fare or cancellation fee.</li>
+    </ul>
+    <p>Rearview does not search, open, or inspect any other emails in your inbox. It immediately discards driver names, vehicle details, license plates, payment card digits, and unrelated receipt text. It never sends, modifies, drafts, labels, or deletes any email.</p>
+
+    <h2>4. How Your Data Is Used and AI/ML Non-Training Commitment</h2>
+    <p>Your ride data is used for one sole purpose: generating your interactive recap story cards, downloadable card images, and ride dashboard inside your browser.</p>
+    <p><strong>Google Workspace APIs and AI/ML models:</strong> Rearview affirmatively affirms that Google Workspace APIs (including the Gmail API) and any data obtained through them are not used to develop, improve, or train generalized artificial intelligence (AI) or machine learning (ML) models.</p>
+    <p>Your data is never used for targeted advertising, profiling, creditworthiness or lending assessments, data brokering, or human review.</p>
+
+    <h2>5. Where Your Data Lives and Retention</h2>
+    <ul>
+      <li><strong>In-memory processing:</strong> All parsing, statistics, and card rendering happen on your device. Rearview has no backend server or cloud database capable of receiving your trips or emails.</li>
+      <li><strong>No permanent storage:</strong> Loaded rides stay in volatile tab memory and are cleared when you close or reload the tab, or when you click <strong>Delete my data</strong>. Rearview sets zero tracking cookies and does not store your rides in <code>localStorage</code>.</li>
+      <li><strong>Temporary resume checkpoint (interrupted Gmail syncs only):</strong> If a large Gmail import is interrupted mid-way, Rearview may temporarily store local sync progress (the page cursor and already-parsed ride summaries, never your OAuth access token) in your browser's local IndexedDB (<code>rearview-sync-v1</code>) solely so you can resume instead of starting over. This local checkpoint is deleted automatically when the import completes or immediately when you click <strong>Delete my data</strong>.</li>
+      <li><strong>User-initiated sharing and exports:</strong> Nothing leaves your browser unless you explicitly choose to share or download a recap PNG card, a card ZIP archive, a calendar reminder (<code>.ics</code>), or a stats JSON file. By default, Rearview strips street numbers from card labels and offers toggles to hide place names and hide money before you export or share.</li>
+    </ul>
+
+    <h2>6. OAuth Access Token Handling and Revocation</h2>
+    <p>When you authorize Gmail access through Google Identity Services (GIS), Google issues a short-lived read-only access token directly to your browser tab. Rearview holds that token strictly in volatile JavaScript memory, uses it only for the Uber receipt search and message reads described above, and automatically revokes it via Google's revocation endpoint (<code>https://oauth2.googleapis.com/revoke</code>) as soon as the import finishes, errors, or is stopped by you, as well as when the tab closes.</p>
+    <p>You can inspect or revoke Rearview's access at any time in your Google Account settings at <a href="https://myaccount.google.com/connections">https://myaccount.google.com/connections</a>.</p>
+
+    <h2>7. Google API Services User Data Policy (Limited Use)</h2>
+    <p>Rearview's use and transfer to any other app of information received from Google APIs will adhere to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
+
+    <h2>8. Hosting Infrastructure and Third-Party Services</h2>
+    <ul>
+      <li><strong>Cloudflare Pages (Static Hosting):</strong> Rearview's static HTML, CSS, JavaScript, icons, and font files are served from Cloudflare Pages at <code>https://rearview.najeeb.net/</code>. Like any web host and CDN, Cloudflare processes standard HTTP request metadata (such as IP address, request timestamp, and user agent) to deliver the static site and mitigate network abuse. Cloudflare never receives your Uber files, email archives, Gmail messages, or trip statistics.</li>
+      <li><strong>Google Identity Services (GIS) and Gmail API:</strong> If you choose to click the Gmail import button, your browser loads Google's Identity Services client script from <code>https://accounts.google.com/gsi/client</code> and communicates directly with Google's OAuth and Gmail API endpoints. Google's processing is governed by Google's Privacy Policy. If you only use Uber file or local email uploads, Rearview never sends your ride data to Google.</li>
+      <li><strong>Self-hosted fonts and zero trackers:</strong> All web fonts are self-hosted directly on Rearview's own origin. Rearview makes zero requests to external font services, analytics providers, crash trackers, or advertising networks.</li>
+    </ul>
+
+    <h2>9. Your Privacy Rights (GDPR, UK GDPR, and CCPA/CPRA)</h2>
+    <p>Depending on where you live, you may have statutory privacy rights regarding personal data:</p>
+    <ul>
+      <li><strong>EEA and UK residents (GDPR / UK GDPR):</strong> You have the right to access, rectify, erase, restrict, or port your personal data, to object to processing, to withdraw consent at any time, and to lodge a complaint with your local data protection supervisory authority.</li>
+      <li><strong>California residents (CCPA / CPRA):</strong> You have the right to know what personal information is collected, to request deletion or correction, and to be free from discrimination for exercising your rights. Rearview does not sell personal information and does not share personal information for cross-context behavioral advertising.</li>
+    </ul>
+    <p>Because Rearview does not collect or store your ride data on any server, you can exercise deletion and consent withdrawal directly and immediately on your own device by clicking <strong>Delete my data</strong>, closing the browser tab, and (if you used Gmail import) confirming revocation at <a href="https://myaccount.google.com/connections">https://myaccount.google.com/connections</a>. You may also contact the Data Controller at <a href="mailto:rearview@najeeb.net">rearview@najeeb.net</a> with any privacy inquiry or formal request.</p>
+
+    <h2>10. Children's Privacy</h2>
+    <p>Rearview is not intended for children under the age of 13, or under the age of 16 in the European Economic Area and the United Kingdom (or a higher minimum digital consent age where required by local law). We do not knowingly collect personal data from children.</p>
+
+    <h2>11. Changes to This Policy</h2>
+    <p>If we update how Rearview handles data, we will publish the revised policy on this page and update the date at the top before the changes take effect. We will never use Google user data in a materially new way without obtaining your explicit consent first.</p>
+
+    <h2>12. Contact</h2>
+    <p>Data Controller: Najeeb Jarrar<br>
+    Email: <a href="mailto:rearview@najeeb.net">rearview@najeeb.net</a></p>
+  </main>
+
+  <footer class="legal-footer">
+    <div class="legal-footer-links">
+      <a href="./">Home</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms of Use</a>
+      <a href="https://github.com/njarrar/UberYearReview">Source Code</a>
+    </div>
+    <p class="legal-disclaimer">Rearview is an independent fan project. It is not made by, affiliated with, or endorsed by Uber. "Uber" is a trademark of Uber Technologies, Inc.</p>
+  </footer>
+</body>
+</html>

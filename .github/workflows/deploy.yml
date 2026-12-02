@@ -1,0 +1,114 @@
+name: Deploy Rearview (app/ only)
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "app/**"
+      - "package.json"
+      - ".github/workflows/deploy.yml"
+  workflow_dispatch:
+    inputs:
+      target:
+        description: "Deployment target (cloudflare or github-pages)"
+        required: false
+        default: "auto"
+        type: choice
+        options:
+          - auto
+          - cloudflare
+          - github-pages
+
+concurrency:
+  group: rearview-deploy
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    name: Verify app/ before deploy
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      - name: Run privacy and CSP checks
+        run: npm run check:privacy
+
+      - name: Run unit tests
+        run: npm test
+
+      - name: Verify app/ artifact boundary
+        run: |
+          for required in app/index.html app/privacy.html app/terms.html app/_headers app/assets/logo.svg; do
+            if [ ! -f "$required" ]; then
+              echo "::error::Missing required production file: $required"
+              exit 1
+            fi
+          done
+          for forbidden in app/docs app/tests app/research app/mockup app/scripts; do
+            if [ -e "$forbidden" ]; then
+              echo "::error::Forbidden directory found inside app/: $forbidden"
+              exit 1
+            fi
+          done
+          echo "Verified app/ contains only deployable web assets."
+
+  deploy-cloudflare:
+    name: Deploy app/ to Cloudflare Pages
+    needs: verify
+    if: >-
+      (github.event_name == 'workflow_dispatch' && inputs.target == 'cloudflare') ||
+      (github.event_name != 'workflow_dispatch' && vars.DEPLOY_TARGET == 'cloudflare') ||
+      (github.event_name == 'workflow_dispatch' && inputs.target == 'auto' && vars.DEPLOY_TARGET == 'cloudflare')
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      deployments: write
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Deploy app/ directory only via Wrangler
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy app --project-name=rearview --branch=main
+
+  deploy-github-pages:
+    name: Deploy app/ to GitHub Pages
+    needs: verify
+    if: >-
+      (github.event_name == 'workflow_dispatch' && inputs.target == 'github-pages') ||
+      (vars.DEPLOY_TARGET != 'cloudflare' && !(github.event_name == 'workflow_dispatch' && inputs.target == 'cloudflare'))
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup GitHub Pages
+        uses: actions/configure-pages@v5
+
+      - name: Upload app/ directory only (excludes docs/, tests/, research/, mockup/)
+        uses: actions/upload-pages-artifact@v3
+        with:
+          path: app
+
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
