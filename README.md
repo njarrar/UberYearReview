@@ -40,9 +40,11 @@ On a phone, the story comes first and the cards sit in a row you swipe.
 
 1. Open [Uber's Download your data page](https://myprivacy.uber.com/exploreyourdata/download) and tap **Request**. In the app it sits under Account, Settings, Privacy, Privacy Center.
 2. Uber emails you when the file is ready, most often in 1 to 3 days.
-3. Open the zip and drop `Rider/trips_data-0.csv` (older files call it `trips_data.csv`) on the page, or press **Add my file**.
+3. Drop the whole zip on the page, or press **Add my file**. You can also drop just the trips file from the `Rider` folder: `rider_lifetime_trips-0.csv` in new downloads, `trips_data-0.csv` in older ones.
 
-Rearview reads both CSV layouts Uber has used: the old Title Case one with UTC times, and the new snake_case one with local times.
+Rearview reads every CSV layout Uber has used: the old Title Case one with UTC times, the snake_case one with local times, and the lifetime file, which has no single fare column. It skips canceled rides and copes with missing columns. Uber's file has no price or distance for rides before about 2019, so those years count rides and hours but not money.
+
+**Money is in US dollars.** The lifetime file gives each fare in US dollars as Uber worked it out on the day, and Rearview uses that. Where a file has only the local price, Rearview divides by that year's average rate, from a small table in the page (pegged rates for AED, SAR, QAR, JOD, BHD, OMR, HKD and KWD). Rates for 2025 and 2026 are rough. The page says which way each fare was converted.
 
 ### 2. Your Gmail receipts (fastest)
 
@@ -139,7 +141,7 @@ The live site is served from the `gh-pages` branch, which holds a copy of `mocku
 
 ## What's next
 
-See [PLAN.md](PLAN.md). In short: open the zip directly, Uber Eats as an optional card, receipts in more languages, and merging the CSV with recent receipts by trip ID.
+See [PLAN.md](PLAN.md). In short: Uber Eats as an optional card, receipts in more languages, and merging the CSV with recent receipts by trip ID.
 
 ## License
 
