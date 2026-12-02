@@ -15,6 +15,8 @@ The mockup can also pull rides straight from the Uber receipts in your Gmail, in
 
 **Live page:** https://njarrar.github.io/UberYearReview/ (served from the `gh-pages` branch). Press **Read my Gmail receipts** and it works, with no setup: the page has its Google client ID built in.
 
+Getting it through Google's review so anyone can sign in: see [docs/google-verification.md](docs/google-verification.md). The privacy policy, terms and logo it needs are in `mockup/`.
+
 While the Google app is in **Testing**, only Gmail addresses on its test user list can sign in (up to 100). Add people under Google Auth Platform, **Audience**, **Test users**. Opening it to everyone needs Google's review of the Gmail scope.
 
 To host the page somewhere else, make your own client ID with the steps below and open the page with `?gclient=YOUR_CLIENT_ID`.
