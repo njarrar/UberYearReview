@@ -229,7 +229,7 @@ a.btn { text-decoration: none; display: inline-block; }
 .k-notes .hand { font: 700 2em/1 var(--hand); }
 .k-notes ol { margin: 0; padding: 0; list-style: none; display: grid; gap: .3em; counter-reset: f; }
 .k-notes li { font: 500 1.4em/1.2 var(--hand); position: relative; }
-.k-notes li::before { counter-increment: f; content: counter(f) "."; position: absolute; left: -1.1em; color: var(--stamp-red); }
+.k-notes li::before { content: attr(data-n) "."; position: absolute; left: -1.1em; color: var(--stamp-red); }
 
 /* 11 license plate */
 .k-plate { background: linear-gradient(180deg, oklch(42% 0.13 25) 0%, oklch(34% 0.12 25) 48%, oklch(26% 0.09 25) 100%); color: var(--chalk); }
@@ -660,6 +660,45 @@ label.btn { display: inline-flex; align-items: center; min-height: 44px; cursor:
 #ybyTable td, #ybyTable th { padding: 7px 8px; }
 @media (max-width: 980px) { .yby-grid { grid-template-columns: minmax(0, 1fr); } }
 @media (max-width: 640px) { #ybyTable { font-size: 14px; } #ybyTable td, #ybyTable th { padding: 7px 5px; } }
+
+/* v8: click a card to see it big, save it as a picture, or share it */
+.viewer { border: 0; padding: 0; background: none; color: var(--pg-ink); max-width: none; max-height: none; width: 100%; height: 100%; overflow: auto; }
+.viewer::backdrop { background: oklch(97.4% 0.003 100 / .97); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+.viewer[open] { display: grid; place-items: center; }
+.vbox { display: grid; grid-template-columns: auto 330px; gap: 40px; align-items: center; padding: 28px 24px; }
+.vcard { position: relative; height: min(86vh, 860px); aspect-ratio: 9 / 16; border-radius: 22px; box-shadow: 0 30px 60px -24px oklch(19% 0.015 260 / .55), 0 0 0 2px var(--pg-ink); }
+.vcard .card { height: 100%; border-radius: 22px; }
+.vside { display: grid; gap: 16px; align-content: center; min-width: 0; }
+.vside h3 { font-size: 24px; }
+.vside .vcount { font: 500 14px/1 var(--mono); color: var(--pg-soft); margin: 0; }
+.vnav { display: flex; gap: 8px; }
+.vnav .btn { min-width: 48px; min-height: 44px; font-size: 18px; }
+.vacts { display: grid; gap: 8px; }
+.vacts .btn { min-height: 46px; text-align: left; font-size: 16px; border: 2px solid var(--pg-ink); }
+.vacts .btn.primary { background: var(--taxi); color: var(--pg-ink); border-color: var(--pg-ink); }
+.vacts .btn[disabled] { opacity: .55; cursor: progress; }
+.nets { display: grid; gap: 0; border-top: 2px solid var(--pg-ink); }
+.nets > p { margin: 10px 0 2px; font: 700 13px/1 var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+.net { display: grid; grid-template-columns: 96px minmax(0, 1fr); gap: 2px 12px; align-items: baseline; width: 100%; text-align: left; border: 0; border-bottom: 1px solid var(--pg-rule); background: none; padding: 10px 2px; cursor: pointer; }
+.net:hover { background: var(--pg-3); }
+.net b { font-weight: 800; font-size: 15px; text-decoration: underline; text-underline-offset: 3px; }
+.net span { font-size: 13px; line-height: 1.35; color: var(--pg-soft); }
+.vside .fine { margin: 0; font-size: 13px; line-height: 1.45; color: var(--pg-soft); }
+.vclose { position: fixed; top: 14px; right: 16px; z-index: 2; width: 48px; height: 48px; border-radius: 99px; border: 2px solid var(--pg-ink); background: var(--pg-2); font: 400 28px/1 var(--body); cursor: pointer; display: grid; place-items: center; padding: 0 0 2px; }
+.vclose:hover { background: var(--taxi); }
+.snap-host { position: fixed; left: -10000px; top: 0; width: 360px; height: 640px; pointer-events: none; }
+.snap-host .card { height: 640px; border-radius: 0; }
+@media (max-width: 860px) {
+  .viewer[open] { place-items: start center; background: var(--pg); }
+  .vbox { grid-template-columns: minmax(0, 1fr); gap: 22px; padding: 70px 16px 32px; justify-items: center; width: 100%; max-width: 440px; }
+  .vcard { height: auto; width: min(100%, 62vh * 9 / 16); }
+  .vside { width: 100%; }
+  .vclose { position: absolute; }
+}
+/* phones and tablets that can share a file: the share menu has Instagram stories in it */
+.viewer.native #vshare { order: -1; background: var(--taxi); }
+.viewer.native #vsave { background: var(--pg-2); }
+.viewer.native #vnets, .viewer.native #vfine { display: none; }
 </style>
 </head>
 <body>
@@ -714,7 +753,7 @@ label.btn { display: inline-flex; align-items: center; min-height: 44px; cursor:
       <div class="head">
         <div class="head-text">
           <h2>All 13, spread out on the table</h2>
-          <p class="lede">Each one is a thing from a ride: a mirror, a punch card, a receipt, a license plate. Tap a card to play it up top. Each saves at 1080 by 1920, the size of a story.</p>
+          <p class="lede">Each one is a thing from a ride: a mirror, a punch card, a receipt, a license plate. Click a card to see it big, then save it or share it. Each saves at 1080 by 1920, the size of a story.</p>
         </div>
         <button class="btn" type="button" data-act="all">Save all 13</button>
       </div>
@@ -819,6 +858,37 @@ label.btn { display: inline-flex; align-items: center; min-height: 44px; cursor:
 <div id="tip" role="tooltip"></div>
 <div id="toast" role="status"></div>
 
+<dialog class="viewer" id="viewer" aria-labelledby="vname">
+  <button class="vclose" type="button" id="vclose" aria-label="Close">&times;</button>
+  <div class="vbox">
+    <div class="vcard" id="vcard"></div>
+    <div class="vside">
+      <p class="vcount" id="vcount"></p>
+      <h3 id="vname"></h3>
+      <div class="vnav">
+        <button class="btn" type="button" id="vprev" aria-label="Card before">&larr;</button>
+        <button class="btn" type="button" id="vnext" aria-label="Next card">&rarr;</button>
+      </div>
+      <div class="vacts">
+        <button class="btn primary" type="button" id="vsave">Save as image</button>
+        <button class="btn" type="button" id="vcopy">Copy image</button>
+        <button class="btn" type="button" id="vshare" hidden>Share…</button>
+      </div>
+      <div class="nets" id="vnets">
+        <p>Post it on</p>
+        <button class="net" type="button" data-net="ig"><b>Instagram</b><span>Saves the picture and opens Instagram. Click Create, then pick the file.</span></button>
+        <button class="net" type="button" data-net="x"><b>X</b><span>Copies the picture and opens a new post. Paste it in.</span></button>
+        <button class="net" type="button" data-net="fb"><b>Facebook</b><span>Copies the picture and opens Facebook. Start a post and paste it in.</span></button>
+        <button class="net" type="button" data-net="li"><b>LinkedIn</b><span>Copies the picture and opens a new post. Paste it in.</span></button>
+        <button class="net" type="button" data-net="wa"><b>WhatsApp</b><span>Copies the picture and opens WhatsApp Web. Paste it into a chat.</span></button>
+        <button class="net" type="button" data-net="th"><b>Threads</b><span>Copies the picture and opens Threads. Paste it into a new thread.</span></button>
+      </div>
+      <p class="fine" id="vfine">No website can put a picture in your Instagram story for you. Stories post from the phone app, so send the saved picture to your phone first<span id="vmac" hidden> (Share, then AirDrop, does it in one step)</span>. On instagram.com it posts as a regular post, trimmed to 4:5.</p>
+    </div>
+  </div>
+</dialog>
+
+<script src="vendor/modern-screenshot.js"></script>
 <script src="receipts.js"></script>
 <script>
 (() => {
@@ -1241,7 +1311,7 @@ function buildCards() {
     <p class="fine">Uber's file names the ride type, not the car's make or model.</p>${mark}`]);
 
   // 10 lined index card of facts
-  C.push(["k-notes", `<div class="hand">Things we noticed</div><ol>${facts(s, life).slice(0, 5).map((f, i) => `<li style="--i:${i}">${esc(f)}</li>`).join("")}</ol>${mark}`]);
+  C.push(["k-notes", `<div class="hand">Things we noticed</div><ol>${facts(s, life).slice(0, 5).map((f, i) => `<li style="--i:${i}" data-n="${i + 1}">${esc(f)}</li>`).join("")}</ol>${mark}`]);
 
   // 11 vanity license plate
   const [pn, plate, pw] = s.persona[0];
@@ -1269,9 +1339,9 @@ function buildCards() {
     <div class="mrz">${esc(mrz(["R", "REARVIEW", y, s.rides + "RIDES", Math.round(s.miles) + "MI"]))}<br>${esc(mrz([opts.hidePlaces ? "TOP" : "TOP " + s.dests[0].k, plate, "ISSUED " + y]))}</div>
     ${mark}</div>`]);
 
-  CARDS = C;
+  CARDS = C; shots.clear();
   const tilt = [-4, 3, -2, 5, -3, 2, -5, 4, -1, 3, -4, 2, -2], drop = [0, 12, -6, 16, 4, -8, 12, 0, 10, -4, 12, 2, -6];
-  $("#pileGrid").innerHTML = C.map((_, i) => `<div class="snap${i % 4 === 1 ? " tape" : ""}" role="button" tabindex="0" data-i="${i}" style="--r:${tilt[i]}deg;--y:${drop[i]}px" aria-label="Play card ${i + 1}, ${CARD_NAMES[i]}">${cardHTML(i)}</div>`).join("");
+  $("#pileGrid").innerHTML = C.map((_, i) => `<div class="snap${i % 4 === 1 ? " tape" : ""}" role="button" tabindex="0" data-i="${i}" style="--r:${tilt[i]}deg;--y:${drop[i]}px" aria-label="Open card ${i + 1}, ${CARD_NAMES[i]}">${cardHTML(i)}</div>`).join("");
   show(Math.min(idx, C.length - 1));
 }
 const cardHTML = i => { const [cls, inner] = CARDS[i]; return `<article class="card ${cls}${PAPER.has(cls) ? " paper" : ""}"><div class="in">${inner}</div><div class="safe" aria-hidden="true"></div></article>`; };
@@ -1469,7 +1539,7 @@ $("#prev").addEventListener("keydown", e => { if (e.key === "Enter" || e.key ===
 $("#next").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); next(); } });
 new IntersectionObserver(([en]) => { inView = en.isIntersecting; player.classList.toggle("paused", !inView); }, { threshold: 0.5 }).observe(player);
 const pile = $("#pileGrid");
-const openSnap = el => { show(+el.dataset.i); player.scrollIntoView({ behavior: calm.matches ? "auto" : "smooth", block: "center" }); };
+const openSnap = el => openViewer(+el.dataset.i);
 pile.addEventListener("click", e => { const el = e.target.closest(".snap"); if (el) openSnap(el); });
 pile.addEventListener("keydown", e => { const el = e.target.closest(".snap"); if (el && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openSnap(el); } });
 $("#safeToggle").onchange = e => document.body.classList.toggle("show-safe", e.target.checked);
@@ -1477,8 +1547,176 @@ $("#hidePlaces").onchange = e => { opts.hidePlaces = e.target.checked; renderAll
 $("#hideMoney").onchange = e => { opts.hideMoney = e.target.checked; renderAll(); };
 
 let toastT;
-function toast(msg) { const t = $("#toast"); t.textContent = msg; t.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => t.style.opacity = 0, 2800); }
-document.querySelectorAll("[data-act]").forEach(b => b.onclick = () => toast({ ig: "In the real app this opens your phone's share menu with this card attached.", save: "In the real app this saves the card as a 1080 by 1920 picture.", all: "In the real app this saves all 13 cards in one zip." }[b.dataset.act]));
+function toast(msg) { const t = $("#toast"), host = viewer.open ? viewer : document.body; if (t.parentNode !== host) host.appendChild(t); t.textContent = msg; t.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => t.style.opacity = 0, 2800); }
+/* ---------- save and share: each card as a 1080 by 1920 picture ---------- */
+const viewer = $("#viewer"), vcard = $("#vcard");
+const shots = new Map();
+let vIdx = 0;
+const isMac = /Mac/.test(navigator.platform || navigator.userAgent) && !/iPhone|iPad/.test(navigator.userAgent);
+const pasteKey = isMac ? "Cmd+V" : "Ctrl+V";
+const slug = t => t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const fileName = i => `rearview-${storyYear}-${String(i + 1).padStart(2, "0")}-${slug(CARD_NAMES[i])}.png`;
+/* the page loads Google Fonts by link, which the picture maker can't read, so hand it the latin faces */
+let fontCSS;
+const getFontCSS = () => fontCSS || (fontCSS = (async () => {
+  const link = document.querySelector('link[href*="fonts.googleapis.com/css"]');
+  if (!link) return "";
+  try {
+    const t = await (await fetch(link.href)).text();
+    let css = (t.match(/\/\* latin \*\/\s*@font-face\s*\{[^}]*\}/g) || []).join("\n");
+    const urls = [...new Set(css.match(/https:[^)'"]+/g) || [])];
+    const data = await Promise.all(urls.map(async u => {
+      const blob = await (await fetch(u)).blob();
+      return new Promise(ok => { const r = new FileReader(); r.onload = () => ok(r.result); r.readAsDataURL(blob); });
+    }));
+    urls.forEach((u, k) => { css = css.split(u).join(data[k]); });
+    return css;
+  } catch { return ""; }
+})());
+function shot(i) {
+  if (shots.has(i)) return shots.get(i);
+  const p = (async () => {
+    if (!window.modernScreenshot) throw new Error("The picture maker did not load.");
+    await document.fonts.ready;
+    const css = await getFontCSS();
+    const host = document.createElement("div");
+    host.className = "snap-host"; host.setAttribute("aria-hidden", "true");
+    host.innerHTML = cardHTML(i);
+    document.body.appendChild(host);
+    try {
+      const card = host.firstElementChild;
+      return await modernScreenshot.domToBlob(card, { width: 360, height: 640, scale: 3, type: "image/png", font: css ? { cssText: css } : undefined, filter: n => !(n.classList && n.classList.contains("safe")) });
+    } finally { host.remove(); }
+  })();
+  p.catch(() => shots.delete(i));
+  shots.set(i, p);
+  return p;
+}
+function download(blob, name) {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(blob); a.download = name;
+  document.body.appendChild(a); a.click(); a.remove();
+  setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+async function saveCard(i) {
+  try { download(await shot(i), fileName(i)); toast("Saved. Look in your Downloads folder."); }
+  catch { toast("Could not make the picture in this browser. Try Chrome, Edge or Safari."); }
+}
+const canCopy = !!(navigator.clipboard && navigator.clipboard.write && window.ClipboardItem);
+async function copyCard(i) {
+  if (!canCopy) return false;
+  try { await navigator.clipboard.write([new ClipboardItem({ "image/png": shot(i) })]); return true; }
+  catch { return false; }
+}
+const fileFor = async i => new File([await shot(i)], fileName(i), { type: "image/png" });
+const canShareFiles = (() => { try { return !!(navigator.canShare && navigator.canShare({ files: [new File([""], "a.png", { type: "image/png" })] })); } catch { return false; } })();
+async function shareCard(i) {
+  try { await navigator.share({ files: [await fileFor(i)], title: "My Rearview card" }); }
+  catch (e) {
+    if (e && e.name === "AbortError") return;
+    if (e && e.name === "NotAllowedError") toast("The picture is ready now. Click Share again.");
+    else { toast("This browser would not share it, so it saved the picture."); saveCard(i); }
+  }
+}
+const NETS = {
+  ig: ["Instagram", "https://www.instagram.com/"],
+  x: ["X", "https://x.com/compose/post"],
+  fb: ["Facebook", "https://www.facebook.com/"],
+  li: ["LinkedIn", "https://www.linkedin.com/feed/?shareActive=true"],
+  wa: ["WhatsApp", "https://web.whatsapp.com/"],
+  th: ["Threads", "https://www.threads.com/"]
+};
+async function postTo(net, i) {
+  const [name, url] = NETS[net];
+  let msg;
+  if (net === "ig") {
+    try { download(await shot(i), fileName(i)); } catch { return toast("Could not make the picture in this browser."); }
+    msg = "Saved. On Instagram, click Create, then pick the file from Downloads.";
+  } else if (await copyCard(i)) {
+    msg = `Copied. In ${name}, start a post and press ${pasteKey}.`;
+  } else {
+    try { download(await shot(i), fileName(i)); } catch { return toast("Could not make the picture in this browser."); }
+    msg = `This browser can't copy pictures, so it saved it. In ${name}, add the file from Downloads.`;
+  }
+  window.open(url, "_blank", "noopener");
+  toast(msg);
+}
+function paintViewer() {
+  vcard.innerHTML = cardHTML(vIdx);
+  const card = vcard.firstElementChild;
+  card.setAttribute("aria-label", `Card ${vIdx + 1} of ${CARDS.length}, ${CARD_NAMES[vIdx]}`);
+  $("#vcount").textContent = `${vIdx + 1} of ${CARDS.length}`;
+  $("#vname").textContent = CARD_NAMES[vIdx].replace(/^./, c => c.toUpperCase());
+  start(card);
+  const btns = viewer.querySelectorAll(".vacts .btn, .net");
+  btns.forEach(b => b.disabled = true);
+  const done = () => { if (viewer.open) btns.forEach(b => b.disabled = false); };
+  shot(vIdx).then(done, done);
+  shot(Math.min(vIdx + 1, CARDS.length - 1)).catch(() => {});
+}
+function openViewer(i) {
+  vIdx = Math.max(0, Math.min(CARDS.length - 1, i));
+  paintViewer();
+  if (!viewer.open) viewer.showModal();
+  player.classList.add("paused");
+}
+const moveViewer = d => { vIdx = (vIdx + d + CARDS.length) % CARDS.length; paintViewer(); };
+$("#vshare").hidden = !canShareFiles;
+if (canShareFiles && matchMedia("(hover: none)").matches) { viewer.classList.add("native"); $("#vshare").textContent = "Share to Instagram and more"; }
+$("#vcopy").hidden = !canCopy;
+$("#vmac").hidden = !(isMac && canShareFiles);
+$("#vclose").onclick = () => viewer.close();
+$("#vprev").onclick = () => moveViewer(-1);
+$("#vnext").onclick = () => moveViewer(1);
+$("#vsave").onclick = () => saveCard(vIdx);
+$("#vcopy").onclick = async () => toast(await copyCard(vIdx) ? `Copied. Paste it anywhere with ${pasteKey}.` : "This browser would not copy the picture. Use Save as image.");
+$("#vshare").onclick = () => shareCard(vIdx);
+$("#vnets").addEventListener("click", e => { const b = e.target.closest("[data-net]"); if (b) postTo(b.dataset.net, vIdx); });
+viewer.addEventListener("click", e => { if (e.target === viewer || e.target.classList.contains("vbox")) viewer.close(); });
+viewer.addEventListener("keydown", e => {
+  if (e.target.closest("button") && (e.key === "Enter" || e.key === " ")) return;
+  if (e.key === "ArrowRight") { e.preventDefault(); moveViewer(1); }
+  else if (e.key === "ArrowLeft") { e.preventDefault(); moveViewer(-1); }
+});
+viewer.addEventListener("close", () => { const t = $("#toast"); document.body.appendChild(t); if (inView) player.classList.remove("paused"); });
+
+/* the buttons under the story */
+document.querySelector('[data-act="save"]').onclick = () => saveCard(idx);
+document.querySelector('[data-act="ig"]').onclick = () => canShareFiles ? shareCard(idx) : openViewer(idx);
+
+/* save all 13 in one zip: PNGs are packed already, so the zip only stores them */
+const CRC = (() => { const t = new Uint32Array(256); for (let n = 0; n < 256; n++) { let c = n; for (let k = 0; k < 8; k++) c = c & 1 ? 0xEDB88320 ^ (c >>> 1) : c >>> 1; t[n] = c >>> 0; } return t; })();
+const crc32 = b => { let c = ~0; for (let i = 0; i < b.length; i++) c = CRC[(c ^ b[i]) & 255] ^ (c >>> 8); return ~c >>> 0; };
+function zip(files) {
+  const enc = new TextEncoder(), parts = [], dir = [];
+  let off = 0;
+  for (const f of files) {
+    const name = enc.encode(f.name), crc = crc32(f.data), n = f.data.length;
+    const head = new DataView(new ArrayBuffer(30));
+    [[0, 0x04034b50, 4], [4, 20, 2], [8, 0, 2], [10, 0, 2], [12, 0x21, 2], [14, crc, 4], [18, n, 4], [22, n, 4], [26, name.length, 2]].forEach(([o, v, w]) => w === 4 ? head.setUint32(o, v, true) : head.setUint16(o, v, true));
+    const cen = new DataView(new ArrayBuffer(46));
+    [[0, 0x02014b50, 4], [4, 20, 2], [6, 20, 2], [10, 0, 2], [12, 0, 2], [14, 0x21, 2], [16, crc, 4], [20, n, 4], [24, n, 4], [28, name.length, 2], [42, off, 4]].forEach(([o, v, w]) => w === 4 ? cen.setUint32(o, v, true) : cen.setUint16(o, v, true));
+    parts.push(head, name, f.data); dir.push(cen, name);
+    off += 30 + name.length + n;
+  }
+  const size = dir.reduce((s, d) => s + d.byteLength, 0), end = new DataView(new ArrayBuffer(22));
+  [[0, 0x06054b50, 4], [8, files.length, 2], [10, files.length, 2], [12, size, 4], [16, off, 4]].forEach(([o, v, w]) => w === 4 ? end.setUint32(o, v, true) : end.setUint16(o, v, true));
+  return new Blob([...parts, ...dir, end], { type: "application/zip" });
+}
+document.querySelector('[data-act="all"]').onclick = async e => {
+  const b = e.currentTarget; if (b.disabled) return;
+  b.disabled = true; const label = b.textContent;
+  try {
+    const files = [];
+    for (let i = 0; i < CARDS.length; i++) {
+      b.textContent = `Making ${i + 1} of ${CARDS.length}…`;
+      files.push({ name: fileName(i), data: new Uint8Array(await (await shot(i)).arrayBuffer()) });
+    }
+    download(zip(files), `rearview-${storyYear}-cards.zip`);
+    toast(`Saved all ${CARDS.length} cards in one zip. Look in your Downloads folder.`);
+  } catch { toast("Could not make the pictures in this browser. Try Chrome, Edge or Safari."); }
+  finally { b.disabled = false; b.textContent = label; }
+};
 const tip = $("#tip");
 document.addEventListener("pointermove", e => {
   const el = e.target.closest && e.target.closest("[data-tip]");
