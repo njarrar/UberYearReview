@@ -534,6 +534,48 @@ h2 { font-size: clamp(1.9rem, 4.2vw, 3rem); letter-spacing: -0.025em; }
   .pile { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 26px 16px; }
   .pile .snap:nth-child(13) { grid-column: 2 / span 2; }
 }
+
+/* v6: dashboard pass */
+.pills.one-line { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; max-width: 100%; padding: 2px 2px 4px; }
+.pills.one-line::-webkit-scrollbar { display: none; }
+.deck .yearline { max-width: 100%; min-width: 0; }
+.yearline .pills { min-width: 0; max-width: 100%; }
+.deck { min-width: 0; max-width: 100%; }
+.deck .yearline .pills { justify-content: flex-start; }
+.chart text, .legend, .heat { font-family: var(--body); }
+.chart text { font-size: 13px; font-weight: 600; }
+.chart .bar.peak { fill: var(--taxi); stroke: var(--pg-ink); stroke-width: 2; }
+.chart .note path { fill: none; stroke: var(--pg-ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.chart .note text { font: 700 27px var(--hand); fill: var(--pg-ink); }
+:root { --heat-0: oklch(93% 0.004 100); --heat-1: oklch(94% 0.06 95); --heat-2: oklch(88% 0.14 92); --heat-3: oklch(78% 0.17 80); --heat-4: oklch(22% 0.012 260); }
+.kpis { grid-template-columns: 1.35fr 1.35fr 1fr 1fr 1fr; }
+.kpi:nth-child(-n+2) .v { font-size: clamp(2.6rem, 5vw, 3.8rem); }
+.recs { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 30px 40px; }
+.pair { display: grid; gap: 8px; min-width: 0; }
+.pair h4 { margin: 0; font: 700 15px/1.2 var(--body); }
+.pair .ends { display: grid; grid-template-columns: auto minmax(24px, 1fr) auto; align-items: start; gap: 12px; }
+.pair .side { display: grid; gap: 3px; min-width: 0; max-width: 14em; }
+.pair .side.end { text-align: right; justify-items: end; }
+.pair .side .l { font-size: 13px; color: var(--pg-soft); }
+.pair .side .v { font: 800 26px/1.05 var(--body); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pair .side .w { font-size: 13px; line-height: 1.4; color: var(--pg-soft); }
+.pair .rule { align-self: start; margin-top: 34px; height: 10px; border: 2px solid var(--pg-ink); border-top: 0; background: repeating-linear-gradient(90deg, var(--pg-ink) 0 1.5px, transparent 1.5px 12px) bottom / 100% 5px no-repeat; }
+.more-recs { display: none; justify-self: start; }
+@media (max-width: 980px) {
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kpi:nth-child(-n+2) .v { font-size: clamp(2.4rem, 8vw, 3.4rem); }
+  .recs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .kpis .kpi:nth-child(5) { grid-column: 1 / -1; }
+  .recs { grid-template-columns: minmax(0, 1fr); }
+  .recs:not(.open) .pair.more { display: none; }
+  .more-recs { display: inline-flex; }
+  #dashYears, #storyYears { flex-wrap: nowrap; overflow-x: auto; scrollbar-width: none; }
+  .head > * { min-width: 0; max-width: 100%; }
+  #dashboard .wrap > * { min-width: 0; }
+}
 </style>
 </head>
 <body>
@@ -572,7 +614,7 @@ h2 { font-size: clamp(1.9rem, 4.2vw, 3rem); letter-spacing: -0.025em; }
           <button class="btn" type="button" data-act="save">Save</button>
           <span class="count" id="count"></span>
         </div>
-        <div class="yearline"><div class="pills" id="storyYears" role="group" aria-label="Recap year"></div></div>
+        <div class="yearline"><div class="pills one-line" id="storyYears" role="group" aria-label="Recap year"></div></div>
         <p class="note" id="dataNote">Showing sample data: about 1,150 made-up rides in Seattle, 2016 to 2026.</p>
       </div>
     </div>
@@ -613,7 +655,7 @@ h2 { font-size: clamp(1.9rem, 4.2vw, 3rem); letter-spacing: -0.025em; }
           <div class="head"><h3>When you ride</h3><div class="legend" id="heatLegend"></div></div>
           <div class="heat" id="heat"></div>
         </div>
-        <div class="panel wide"><h3>Records</h3><div class="recs" id="records"></div></div>
+        <div class="panel wide"><h3>Records</h3><div class="recs" id="records"></div><button class="btn more-recs" id="moreRecs" type="button">Show 2 more records</button></div>
         <div class="panel w7"><h3>Top places</h3><div class="tbl-wrap"><table id="dests"></table></div></div>
         <div class="panel w5"><h3>Top routes</h3><div class="hbars" id="routes"></div></div>
         <div class="panel w7"><h3>Rhythm</h3><dl class="rhythm" id="rhythm"></dl></div>
@@ -1119,17 +1161,23 @@ const cardHTML = i => { const [cls, inner] = CARDS[i]; return `<article class="c
 
 /* ---------- dashboard ---------- */
 function niceMax(v) { if (v <= 0) return 1; const p = 10 ** Math.floor(Math.log10(v)), f = v / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p; }
-function barChart(vals, labels, fmt, tipLabel, labelEvery = 1, axisFmt = fmt) {
-  const W = 640, H = 230, L = 52, B = 24, T = 10, iw = W - L - 8, ih = H - B - T;
+function barChart(vals, labels, fmt, tipLabel, labelEvery = 1, axisFmt = fmt, note = null) {
+  const W = 640, H = note ? 272 : 230, L = 52, B = 24, T = note ? 52 : 10, iw = W - L - 8, ih = H - B - T;
+  const peak = note ? vals.indexOf(Math.max(...vals)) : -1;
   const max = niceMax(Math.max(...vals)), bw = iw / vals.length, gap = Math.min(6, bw * 0.25);
   let g = "";
   for (let i = 0; i <= 4; i++) { const v = max * i / 4, y = T + ih - ih * i / 4; g += `<line class="grid" x1="${L}" x2="${W - 8}" y1="${y}" y2="${y}"/><text x="${L - 8}" y="${y + 4}" text-anchor="end">${axisFmt(v)}</text>`; }
   vals.forEach((v, i) => {
     const x = L + i * bw + gap / 2, w = bw - gap, bh = (v / max) * ih, y = T + ih - bh, r = Math.min(4, w / 2, bh);
     const d = bh > 0 ? `M${x},${T + ih} V${y + r} Q${x},${y} ${x + r},${y} H${x + w - r} Q${x + w},${y} ${x + w},${y + r} V${T + ih} Z` : "";
-    g += `<g data-tip="${esc(tipLabel(i))}: ${esc(fmt(v))}"><rect class="hit" x="${L + i * bw}" y="${T}" width="${bw}" height="${ih}"/>${d ? `<path class="bar" d="${d}"/>` : ""}</g>`;
+    g += `<g data-tip="${esc(tipLabel(i))}: ${esc(fmt(v))}"><rect class="hit" x="${L + i * bw}" y="${T}" width="${bw}" height="${ih}"/>${d ? `<path class="bar${i === peak ? " peak" : ""}" d="${d}"/>` : ""}</g>`;
     if (i % labelEvery === 0) g += `<text x="${L + i * bw + bw / 2}" y="${H - 6}" text-anchor="middle">${labels[i]}</text>`;
   });
+  if (peak >= 0 && vals[peak] > 0) {
+    const cx = L + peak * bw + bw / 2, top = T + ih - (vals[peak] / max) * ih;
+    const right = cx < L + iw / 2, tx = right ? cx + 26 : cx - 26;
+    g += `<g class="note" aria-hidden="true"><path d="M${tx + (right ? -4 : 4)},${T - 24} Q${cx + (right ? 2 : -2)},${T - 22} ${cx},${top - 6}"/><path d="M${cx - 6},${top - 14} L${cx},${top - 5} L${cx + 6},${top - 13}"/><text x="${tx}" y="${T - 22}" text-anchor="${right ? "start" : "end"}">${esc(note(peak))}</text></g>`;
+  }
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Bar chart">${g}</svg>`;
 }
 const hlab = h => h === 0 ? "12a" : h === 12 ? "12p" : h < 12 ? h + "a" : (h - 12) + "p";
@@ -1143,20 +1191,19 @@ function buildDash() {
   $("#kpis").innerHTML = [
     k("Rides", n0(s.rides), dl(s.rides, prev?.rides)), k("Spent", cash(s.spend, cur), dl(s.spend, prev?.spend, true)),
     k("Miles", n0(s.miles), dl(s.miles, prev?.miles)), k("Hours", n0(s.mins / 60), dl(s.mins, prev?.mins)),
-    k("Per ride", cash(s.avgFare, cur, 2), dl(s.avgFare, prev?.avgFare, true)),
-    k("Canceled", n0(s.canceled), `<span class="d">${pct(s.canceled / (s.rides + s.canceled))} of requests</span>`)
+    k("Per ride", cash(s.avgFare, cur, 2), dl(s.avgFare, prev?.avgFare, true))
   ].join("");
   const mfmt = v => opts.hideMoney ? "••" : money(v, cur);
   const afmt = v => opts.hideMoney ? "" : v >= 1000 ? money(v / 1000, cur, v % 1000 ? 1 : 0) + "k" : money(v, cur);
   if (sc === "all") {
     const ys = Object.keys(s.years).map(Number).sort();
     $("#spendTitle").textContent = "Spend by year";
-    $("#spendChart").innerHTML = barChart(ys.map(y => s.years[y].spend), ys.map(y => "'" + String(y).slice(2)), mfmt, i => `${ys[i]}, ${s.years[ys[i]].rides} rides`, 1, afmt);
+    $("#spendChart").innerHTML = barChart(ys.map(y => s.years[y].spend), ys.map(y => "'" + String(y).slice(2)), mfmt, i => `${ys[i]}, ${s.years[ys[i]].rides} rides`, 1, afmt, i => `${ys[i]} cost the most`);
   } else {
     $("#spendTitle").textContent = "Spend by month";
-    $("#spendChart").innerHTML = barChart(s.months, MON.map(m => m[0]), mfmt, i => `${MON_LONG[i]}, ${s.monthRides[i]} rides`, 1, afmt);
+    $("#spendChart").innerHTML = barChart(s.months, MON.map(m => m[0]), mfmt, i => `${MON_LONG[i]}, ${s.monthRides[i]} rides`, 1, afmt, i => `${MON_LONG[i]} cost the most`);
   }
-  $("#hourChart").innerHTML = barChart(s.hours, s.hours.map((_, h) => hlab(h)), v => `${n0(v)} ${v === 1 ? "ride" : "rides"}`, i => `${time(new Date(2000, 0, 1, i))} to ${time(new Date(2000, 0, 1, i + 1))}`, 6, v => n0(v));
+  $("#hourChart").innerHTML = barChart(s.hours, s.hours.map((_, h) => hlab(h)), v => `${n0(v)} ${v === 1 ? "ride" : "rides"}`, i => `${time(new Date(2000, 0, 1, i))} to ${time(new Date(2000, 0, 1, i + 1))}`, 6, v => n0(v), i => `Your rush hour: ${time(new Date(2000, 0, 1, i))}`);
   const hmax = Math.max(...s.heat.flat(), 1);
   const step = v => v === 0 ? 0 : Math.min(4, 1 + Math.floor((v / hmax) * 3.999));
   let hh = `<span></span>` + Array.from({ length: 24 }, (_, h) => `<span>${h % 6 === 0 ? hlab(h) : ""}</span>`).join("");
@@ -1164,15 +1211,17 @@ function buildDash() {
   $("#heat").innerHTML = hh;
   $("#heatLegend").innerHTML = `Fewer ${[0, 1, 2, 3, 4].map(i => `<i style="background:var(--heat-${i})"></i>`).join("")} More`;
   const rt = t => `${esc(nm(t.from))} → ${esc(nm(t.to))}`;
-  const row = (l, v, t) => t ? `<div class="rec"><span class="l">${l}</span><span class="v">${v}</span><span class="w">${dateY(t.start)}<br>${rt(t)}</span></div>` : "";
+  const side = (l, v, t, end) => t ? `<div class="side${end ? " end" : ""}"><span class="l">${l}</span><span class="v">${v}</span><span class="w">${dateY(t.start)}<br>${rt(t)}</span></div>` : "";
+  const pair = (h, a, b, more) => (a || b) ? `<div class="pair${more ? " more" : ""}"><h4>${h}</h4><div class="ends">${a}<span class="rule" aria-hidden="true"></span>${b}</div></div>` : "";
+  const day = t => `${MON[t.start.getMonth()]} ${t.start.getDate()}`;
+  const sideDay = (l, t, end) => `<div class="side${end ? " end" : ""}"><span class="l">${l}</span><span class="v">${day(t)}</span><span class="w">${t.start.getFullYear()}, ${time(t.start)}<br>${rt(t)}</span></div>`;
   $("#records").innerHTML = [
-    row("Shortest distance", `${n1(s.shortMi.miles)} mi`, s.shortMi), row("Longest distance", `${n1(s.longMi.miles)} mi`, s.longMi),
-    row("Shortest time", `${s.shortMin.mins} min`, s.shortMin), row("Longest time", dur(s.longMin.mins), s.longMin),
-    row("Earliest pickup", time(s.earliest.start), s.earliest), row("Latest pickup", time(s.latest.start), s.latest),
-    row("Priciest ride", cash(s.priciest.fare, cur, 2), s.priciest), row("Cheapest ride", cash(s.cheapest.fare, cur, 2), s.cheapest),
-    s.worstPerMi ? row("Most per mile", opts.hideMoney ? "••" : `${money(s.worstPerMi.fare / s.worstPerMi.miles, cur, 2)}/mi`, s.worstPerMi) : "",
-    s.fastest ? row("Fastest average", `${Math.round(s.fastest.miles / s.fastest.mins * 60)} mph`, s.fastest) : "",
-    row("First ride", time(s.first.start), s.first), row("Most recent ride", time(s.last.start), s.last)
+    pair("Distance", side("Shortest", `${n1(s.shortMi.miles)} mi`, s.shortMi), side("Longest", `${n1(s.longMi.miles)} mi`, s.longMi, 1)),
+    pair("Time in the car", side("Shortest", `${s.shortMin.mins} min`, s.shortMin), side("Longest", dur(s.longMin.mins), s.longMin, 1)),
+    pair("Fare", side("Cheapest", cash(s.cheapest.fare, cur, 2), s.cheapest), side("Priciest", cash(s.priciest.fare, cur, 2), s.priciest, 1)),
+    pair("Pickup time", side("Earliest", time(s.earliest.start), s.earliest), side("Latest", time(s.latest.start), s.latest, 1)),
+    pair("First and last", sideDay("First ride", s.first), sideDay("Most recent", s.last, 1), 1),
+    pair("Odd ones", s.worstPerMi ? side("Most per mile", opts.hideMoney ? "••" : `${money(s.worstPerMi.fare / s.worstPerMi.miles, cur, 2)}/mi`, s.worstPerMi) : "", s.fastest ? side("Fastest", `${Math.round(s.fastest.miles / s.fastest.mins * 60)} mph`, s.fastest, 1) : "", 1)
   ].join("");
   $("#dests").innerHTML = `<tr><th>Place</th><th class="r">Rides</th><th class="r">Spent</th></tr>` + s.dests.slice(0, 8).map(d => `<tr><td>${esc(nm(d.k))}</td><td class="r">${d.n}</td><td class="r">${cash(d.spend, cur)}</td></tr>`).join("");
   const rmax = s.routes[0]?.n || 1;
@@ -1183,7 +1232,8 @@ function buildDash() {
     ["Favorite day", DOW_LONG[s.busyDow]], ["Busiest month", MON_LONG[s.busyMonth]],
     ["Busiest single day", `${s.busyDay.n} rides, ${dateY(s.busyDay.date)}`], ["Longest streak", `${s.streak} days in a row`],
     ["Days with a ride", n0(s.activeDays)], ["Cities", s.cities.map(c => c.k).slice(0, 4).join(", ") + (s.cities.length > 4 ? ` +${s.cities.length - 4}` : "")],
-    ["Rider type", s.persona.map(p => p[0]).join(", ")]
+    ["Rider type", s.persona.map(p => p[0]).join(", ")],
+    ["Canceled", `${n0(s.canceled)}, ${pct(s.canceled / (s.rides + s.canceled))} of requests`]
   ].map(([a, b]) => `<div><dt>${a}</dt><dd>${esc(b)}</dd></div>`).join("");
 }
 
@@ -1197,10 +1247,12 @@ function renderAll() {
   const ys = yearsOf(TRIPS);
   if (!ys.includes(storyYear)) storyYear = ys[ys.length - 1];
   if (dashScope !== "all" && !ys.includes(dashScope)) dashScope = ys[ys.length - 1];
-  pills($("#storyYears"), ys.slice(-5).map(y => [y, y]), storyYear, v => { storyYear = v; idx = 0; renderAll(); });
-  pills($("#dashYears"), [...ys.map(y => [y, y]), ["all", "All time"]], dashScope, v => { dashScope = v; renderAll(); });
+  pills($("#storyYears"), ys.map(y => [y, y]), storyYear, v => { storyYear = dashScope = v; idx = 0; renderAll(); });
+  pills($("#dashYears"), [...ys.map(y => [y, y]), ["all", "All time"]], dashScope, v => { dashScope = v; if (v !== "all") { storyYear = v; idx = 0; } renderAll(); });
+  for (const el of [$("#storyYears"), $("#dashYears")]) { const on = el.querySelector('[aria-pressed="true"]'); if (on && el.scrollWidth > el.clientWidth) el.scrollLeft = on.offsetLeft - el.offsetLeft - el.clientWidth / 2 + on.offsetWidth / 2; }
   buildCards(); buildDash();
   $("#drop .controls").hidden = isSample;
+  $("#moreRecs").onclick = () => { $("#records").classList.add("open"); $("#moreRecs").hidden = true; };
 }
 /* ---------- the player ---------- */
 const player = $("#player"), stage = $("#stage"), pbar = $("#pbar"), quiz = $("#quiz");
