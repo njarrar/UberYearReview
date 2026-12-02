@@ -1545,8 +1545,9 @@ $("#file").onchange = e => readFiles(e.target.files);
 /* ---------- receipts: straight from Gmail ----------
  * Runs only in this tab: Google's sign-in hands the page a short-lived, read-only token,
  * the page asks Gmail for Uber receipts, parses them here, and gives the token back.
- * Set GOOGLE_CLIENT_ID to a Web client ID from Google Cloud (or pass ?gclient=... in the URL). */
-const GOOGLE_CLIENT_ID = new URLSearchParams(location.search).get("gclient") || "";
+ */
+// Web client for https://njarrar.github.io. Not a secret. A ?gclient=... in the URL overrides it (for other hosts).
+const GOOGLE_CLIENT_ID = new URLSearchParams(location.search).get("gclient") || "452895772470-o8fpd2c1ougudkcb3nkqtmui8dn00qub.apps.googleusercontent.com";
 const GMAIL_SCOPE = "https://www.googleapis.com/auth/gmail.readonly";
 const GMAIL_API = "https://gmail.googleapis.com/gmail/v1/users/me/";
 const gstatus = $("#gstatus"), gprog = $("#gprog"), gGo = $("#gmailGo"), gStop = $("#gmailStop");
