@@ -4,6 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Rearview Ride Recap</title>
+<link rel="icon" href="logo.svg" type="image/svg+xml">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Overpass:wght@400;600;800&family=Overpass+Mono:wght@500;700&family=Barlow+Condensed:wght@600;700&family=Doto:wght@800&family=Caveat:wght@500;700&display=swap">
@@ -66,6 +67,11 @@ body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-a
 .brand { display: flex; align-items: center; gap: 10px; font: 800 19px/1 var(--body); text-decoration: none; color: var(--pg-ink); }
 .brand svg { width: 34px; height: 20px; }
 .top .btn { margin-left: auto; }
+.top .btn + .btn { margin-left: 0; }
+.file-in { position: fixed; top: 0; left: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.gpill { font: 600 13px/1.2 var(--body); background: var(--pg-2); border: 2px solid var(--pg-ink); border-radius: 999px; padding: 5px 12px; max-width: 34ch; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.gpill.err { border-color: var(--down, #b3261e); }
+@media (max-width: 640px) { .top .gmail-go { display: none; } .gpill { max-width: 40vw; font-size: 12px; } }
 .local { font: 500 13px/1 var(--mono); color: var(--mint); }
 
 .hero .wrap { padding-block: 28px 72px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 40px 64px; align-items: center; }
@@ -411,6 +417,14 @@ tr:last-child td { border-bottom: 0; }
 .drop input { position: absolute; width: 1px; height: 1px; opacity: 0; }
 .status { font: 500 14px/1.4 var(--mono); color: var(--mint); min-height: 1.4em; }
 .status.err { color: var(--coral); }
+.mail { margin-top: 22px; border: 2px solid var(--pg-ink); border-radius: 14px; padding: 24px 22px; display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 18px 32px; background: var(--pg-2); }
+.mail h3 { margin: 0 0 8px; font: 800 21px/1.2 var(--body); }
+.mail p { margin: 0 0 10px; color: var(--pg-soft); font-size: 15px; }
+.mail .side { display: grid; gap: 10px; align-content: start; justify-items: start; }
+.mail .row { display: flex; gap: 10px; flex-wrap: wrap; }
+.mail progress { width: 100%; height: 8px; accent-color: var(--pg-ink); }
+.mail small { color: var(--pg-soft); font-size: 13px; }
+@media (max-width: 760px) { .mail { grid-template-columns: minmax(0, 1fr); padding: 20px 16px; } }
 
 footer .wrap { padding-block: 32px 48px; color: var(--pg-soft); font-size: 14px; display: grid; gap: 6px; border-top: 1px solid var(--pg-rule); }
 #tip { position: fixed; pointer-events: none; z-index: 50; background: var(--pg-ink); color: var(--pg); font: 500 12px/1.35 var(--mono); padding: 6px 9px; border-radius: 6px; max-width: 260px; opacity: 0; }
@@ -649,10 +663,13 @@ label.btn { display: inline-flex; align-items: center; min-height: 44px; cursor:
 </style>
 </head>
 <body>
+<input type="file" id="file" class="file-in" accept=".csv,text/csv,.eml,message/rfc822,.mbox" multiple aria-label="Choose your Uber file">
 <header class="top">
   <div class="wrap">
     <a class="brand" href="#top"><svg viewBox="0 0 34 20" aria-hidden="true"><rect x="1.5" y="3" width="31" height="15" rx="7" fill="none" stroke="currentColor" stroke-width="2.5"/><rect x="15" y="0" width="4" height="3" fill="currentColor"/><line x1="7" y1="10.5" x2="27" y2="10.5" stroke="var(--lane)" stroke-width="2" stroke-dasharray="4 3"/></svg>rearview</a>
     <span class="local">Your data stays in this tab</span>
+    <span class="gpill" id="gpill" role="status" hidden></span>
+    <button class="btn gmail-go" type="button" data-gmail>Read my Gmail receipts</button>
     <label class="btn" for="file">Add my file</label>
   </div>
 </header>
@@ -666,6 +683,7 @@ label.btn { display: inline-flex; align-items: center; min-height: 44px; cursor:
         <div class="row">
           <label class="btn primary" for="file">Add my Uber file</label>
           <a class="ask" href="https://myprivacy.uber.com/exploreyourdata/download" target="_blank" rel="noopener"><span>No file yet? Ask Uber for it.</span><small>It takes 1 to 3 days, so start now.</small></a>
+          <button class="btn" type="button" data-gmail>Read my Gmail receipts</button>
         </div>
       </div>
       <div class="deck">
@@ -760,14 +778,30 @@ label.btn { display: inline-flex; align-items: center; min-height: 44px; cursor:
       </div>
       <div class="drop" id="drop">
         <strong><span class="on-mouse">Drop your trips file here</span><span class="on-touch">Pick your trips file</span></strong>
-        <p>This mockup reads the CSV for real, old or new layout, so you can try it with your own file. The full app will also open the zip. Nothing leaves your browser.</p>
+        <p>This mockup reads the CSV for real, old or new layout, so you can try it with your own file. It also reads Uber receipt emails saved as .eml or .mbox files. The full app will also open the zip. Nothing leaves your browser.</p>
         <label class="btn primary" for="file">Choose file</label>
-        <input type="file" id="file" accept=".csv,text/csv">
         <div class="status" id="status" role="status"></div>
         <div class="controls">
           <button class="btn" id="useSample" type="button">Back to sample data</button>
           <button class="btn" id="exportJson" type="button">Save my stats</button>
           <button class="btn" id="wipe" type="button">Delete my data</button>
+        </div>
+      </div>
+      <div class="mail" id="gmail">
+        <div>
+          <h3>Can't wait for the file? Use your Uber receipts.</h3>
+          <p>Uber emails you a receipt after every ride. Sign in with Google and this tab looks for those emails only, reads them, then signs out. Your mail never touches a server of ours. There isn't one.</p>
+          <p>Receipts give the day, pickup and drop-off times and places, distance, time in the car, ride type and what you paid. They have no map points, wait times or busy-time prices, so a few cards show less. Rides with no receipt, such as some business trips, will be missing.</p>
+        </div>
+        <div class="side">
+          <div class="row">
+            <button class="btn primary" id="gmailGo" type="button" data-gmail>Read my Gmail receipts</button>
+            <button class="btn" id="gmailStop" type="button" hidden>Stop</button>
+          </div>
+          <small>Asks Google for read-only access, used once, then given back. <a href="privacy.html">How we use Google data</a></small>
+          <progress id="gprog" max="1" value="0" hidden></progress>
+          <div class="status" id="gstatus" role="status"></div>
+          <small>Not on Gmail, or rather not sign in? Save the receipts as .eml files (Apple Mail and Outlook can drag them out), or export one Gmail label with Google Takeout as .mbox, and drop the files above.</small>
         </div>
       </div>
     </div>
@@ -778,12 +812,14 @@ label.btn { display: inline-flex; align-items: center; min-height: 44px; cursor:
 <footer>
   <div class="wrap">
     <span>Rearview is a fan project. It is not made by or linked to Uber.</span>
+    <span><a href="privacy.html">Privacy policy</a> · <a href="terms.html">Terms</a></span>
     <span>Mockup on sample data. Fonts load from Google Fonts here only; the real app ships them with the page.</span>
   </div>
 </footer>
 <div id="tip" role="tooltip"></div>
 <div id="toast" role="status"></div>
 
+<script src="receipts.js"></script>
 <script>
 (() => {
 "use strict";
@@ -1454,19 +1490,161 @@ document.addEventListener("pointermove", e => {
 
 const status = $("#status");
 function setStatus(msg, err) { status.textContent = msg; status.classList.toggle("err", !!err); }
+function useTrips(t, name, note) {
+  TRIPS = t; isSample = false;
+  const ys = yearsOf(t); storyYear = ys[ys.length - 1]; dashScope = storyYear;
+  $("#dataNote").textContent = `Showing ${name}: ${t.length.toLocaleString("en-US")} trips. ${note || "It lives only in this tab."}`;
+  renderAll(); location.hash = "top";
+  toast(`Your ${n0(stats(inScope(t, storyYear))?.rides || t.length)} rides from ${storyYear} are in. The story starts now.`);
+}
 function load(text, name) {
   try {
     const t = tripsFromCSV(text);
-    TRIPS = t; isSample = false;
-    const ys = yearsOf(t); storyYear = ys[ys.length - 1]; dashScope = storyYear;
-    $("#dataNote").textContent = `Showing your file (${name}): ${t.length.toLocaleString("en-US")} trips. It lives only in this tab.`;
     setStatus(`Loaded ${t.length.toLocaleString("en-US")} trips from ${name}.`);
-    renderAll(); location.hash = "top";
-    toast(`Your ${n0(stats(inScope(t, storyYear))?.rides || t.length)} rides from ${storyYear} are in. The story starts now.`);
+    useTrips(t, `your file (${name})`);
   } catch (err) { setStatus(err.message, true); toast(err.message); }
 }
-function readFile(f) { if (!f) return; if (/\.zip$/i.test(f.name)) { setStatus("This mockup reads the CSV only. Open the zip and drop the trips_data file from the Rider folder.", true); return; } const r = new FileReader(); r.onload = () => load(String(r.result), f.name); r.onerror = () => setStatus("We could not read that file.", true); r.readAsText(f); }
-$("#file").onchange = e => readFile(e.target.files[0]);
+
+/* ---------- receipts: .eml and .mbox files ---------- */
+const RR = window.RearviewReceipts;
+const RECEIPT_NOTE = "Made from receipt emails, so there are no map points or wait times. It lives only in this tab.";
+function useReceipts(found, where, setMsg) {
+  const t = RR.mergeTrips(found);
+  const skipped = found.filter(x => !x).length;
+  if (!t.length) { setMsg(`We read ${found.length.toLocaleString("en-US")} Uber emails but found no ride receipts in them.`, true); return false; }
+  setMsg(`Read ${t.length.toLocaleString("en-US")} rides from ${where}.${skipped ? ` Skipped ${skipped === 1 ? "one Uber email that was" : `${skipped.toLocaleString("en-US")} Uber emails that were`} not a ride receipt.` : ""}`);
+  useTrips(t, `${t.length === 1 ? "one ride" : "rides"} from ${where}`, RECEIPT_NOTE);
+  return true;
+}
+const isMbox = (f, head) => /\.mbox$/i.test(f.name) || /^From \S+/.test(head);
+const isEml = (f, head) => /\.eml$/i.test(f.name) || f.type === "message/rfc822" || /^[\w-]+: \S/.test(head);   // first line looks like a mail header, not CSV
+async function readMail(files) {
+  const found = [];
+  let mails = 0;
+  for (const f of files) {
+    const head = await f.slice(0, 400).text();
+    if (isMbox(f, head)) {
+      // stream it: a Takeout export can be gigabytes
+      const sp = RR.mboxSplitter(raw => { mails++; found.push(RR.fromEml(raw)); });
+      const reader = f.stream().pipeThrough(new TextDecoderStream()).getReader();
+      let done = 0;
+      for (;;) {
+        const { value, done: end } = await reader.read(); if (end) break;
+        sp.push(value); done += value.length;
+        setStatus(`Reading ${f.name}: ${Math.min(99, Math.round(done / f.size * 100))}%, ${found.filter(Boolean).length.toLocaleString("en-US")} receipts so far.`);
+      }
+      sp.end();
+    } else { mails++; found.push(RR.fromEml(await f.text())); }
+  }
+  if (!mails) { setStatus("We found no emails from Uber in that file.", true); return; }
+  useReceipts(found, files.length === 1 ? files[0].name : `${files.length} email files`, setStatus);
+}
+async function readFiles(list) {
+  const files = [...(list || [])]; if (!files.length) return;
+  const f = files[0];
+  if (/\.zip$/i.test(f.name)) { setStatus("This mockup reads the CSV only. Open the zip and drop the trips_data file from the Rider folder.", true); return; }
+  try {
+    const head = await f.slice(0, 400).text();
+    if (files.some(x => isMbox(x, "") || /\.eml$/i.test(x.name)) || isMbox(f, head) || isEml(f, head)) return await readMail(files);
+    load(await f.text(), f.name);
+  } catch (err) { setStatus(err.message || "We could not read that file.", true); }
+}
+$("#file").onchange = e => readFiles(e.target.files);
+
+/* ---------- receipts: straight from Gmail ----------
+ * Runs only in this tab: Google's sign-in hands the page a short-lived, read-only token,
+ * the page asks Gmail for Uber receipts, parses them here, and gives the token back.
+ */
+// Web client for https://njarrar.github.io. Not a secret. A ?gclient=... in the URL overrides it (for other hosts).
+const GOOGLE_CLIENT_ID = new URLSearchParams(location.search).get("gclient") || "452895772470-o8fpd2c1ougudkcb3nkqtmui8dn00qub.apps.googleusercontent.com";
+const GMAIL_SCOPE = "https://www.googleapis.com/auth/gmail.readonly";
+const GMAIL_API = "https://gmail.googleapis.com/gmail/v1/users/me/";
+const gstatus = $("#gstatus"), gprog = $("#gprog"), gGo = $("#gmailGo"), gStop = $("#gmailStop");
+const gpill = $("#gpill"), gButtons = document.querySelectorAll("[data-gmail]");
+const setG = (msg, err) => {
+  gstatus.textContent = msg; gstatus.classList.toggle("err", !!err);
+  gpill.textContent = msg; gpill.title = msg; gpill.hidden = !msg; gpill.classList.toggle("err", !!err);   // the sticky bar shows progress wherever you are on the page
+};
+let gAbort = null;
+function loadGis() {
+  if (window.google?.accounts?.oauth2) return Promise.resolve();
+  return new Promise((ok, fail) => {
+    const sc = document.createElement("script"); sc.src = "https://accounts.google.com/gsi/client"; sc.async = true;
+    sc.onload = () => ok(); sc.onerror = () => fail(new Error("Could not load Google sign-in. Check your connection or ad blocker."));
+    document.head.appendChild(sc);
+  });
+}
+function getToken() {
+  return new Promise((ok, fail) => {
+    const client = google.accounts.oauth2.initTokenClient({
+      client_id: GOOGLE_CLIENT_ID, scope: GMAIL_SCOPE,
+      callback: r => r.error ? fail(new Error(r.error_description || r.error)) : ok(r.access_token),
+      error_callback: e => fail(new Error(e.type === "popup_closed" ? "The Google window closed before you chose an account." : e.message || "Google sign-in did not finish."))
+    });
+    client.requestAccessToken();
+  });
+}
+async function gmailGet(token, path, signal, tries = 0) {
+  const r = await fetch(GMAIL_API + path, { headers: { Authorization: `Bearer ${token}` }, signal });
+  if ((r.status === 429 || r.status >= 500 || r.status === 403) && tries < 5) {
+    const body = r.status === 403 ? await r.clone().json().catch(() => ({})) : {};
+    if (r.status !== 403 || /rate|quota/i.test(JSON.stringify(body))) {
+      await new Promise(res => setTimeout(res, 500 * 2 ** tries + Math.random() * 300));
+      return gmailGet(token, path, signal, tries + 1);
+    }
+  }
+  if (!r.ok) throw new Error(r.status === 401 ? "Google sign-in expired. Try again." : `Gmail said no (${r.status}).`);
+  return r.json();
+}
+async function gmailImport() {
+  if (!GOOGLE_CLIENT_ID) { setG("This copy has no Google client ID yet, so it can't ask Gmail. Add one (see README) or drop .eml or .mbox files above.", true); return; }
+  if (!/^https?:$/.test(location.protocol)) { setG("Google sign-in needs the page served over http or https, not opened as a file.", true); return; }
+  gAbort = new AbortController(); const signal = gAbort.signal;
+  gButtons.forEach(b => b.disabled = true); gStop.hidden = false; gprog.hidden = false; gprog.removeAttribute("value");
+  let token = null;
+  try {
+    setG("Waiting for Google sign-in...");
+    await loadGis();
+    token = await getToken();
+    setG("Looking for Uber receipts...");
+    const ids = []; let page = "";
+    do {
+      const r = await gmailGet(token, `messages?maxResults=500&q=${encodeURIComponent(RR.GMAIL_QUERY)}${page ? `&pageToken=${page}` : ""}`, signal);
+      (r.messages || []).forEach(m => ids.push(m.id)); page = r.nextPageToken || "";
+      setG(`Found ${ids.length.toLocaleString("en-US")} receipts so far...`);
+    } while (page);
+    if (!ids.length) { setG("We found no Uber ride receipts in this Gmail account.", true); return; }
+    const found = []; let next = 0, read = 0;
+    gprog.max = ids.length; gprog.value = 0;
+    const worker = async () => {
+      while (next < ids.length && !signal.aborted) {
+        const id = ids[next++];
+        try {
+          const msg = await gmailGet(token, `messages/${id}?format=full&fields=id,internalDate,payload`, signal);
+          const extra = {};
+          for (const aid of RR.pendingBodyParts(msg)) {
+            const a = await gmailGet(token, `messages/${id}/attachments/${aid}`, signal);
+            extra[aid] = RR.decodeBytes(RR.b64Bytes(a.data || ""), "utf-8");
+          }
+          found.push(RR.fromGmailMessage(msg, extra));
+        } catch (err) { if (signal.aborted) return; found.push(null); }
+        gprog.value = ++read;
+        setG(`Read ${read.toLocaleString("en-US")} of ${ids.length.toLocaleString("en-US")} receipts...`);
+      }
+    };
+    await Promise.all(Array.from({ length: 8 }, worker));
+    if (signal.aborted && !found.some(Boolean)) { setG("Stopped. Nothing was kept."); return; }
+    useReceipts(found, signal.aborted ? "the Gmail receipts read before you stopped" : "your Gmail receipts", setG);
+  } catch (err) {
+    setG(signal.aborted ? "Stopped. Nothing was kept." : err.message, !signal.aborted);
+  } finally {
+    if (token) try { google.accounts.oauth2.revoke(token, () => {}); } catch { }
+    gButtons.forEach(b => b.disabled = false); gStop.hidden = true;
+    if (!gstatus.classList.contains("err")) setTimeout(() => { if (!gAbort) gpill.hidden = true; }, 12000); gprog.hidden = true; gAbort = null;
+  }
+}
+gButtons.forEach(b => b.onclick = gmailImport);
+gStop.onclick = () => gAbort && gAbort.abort();
 // the whole page takes the file, not just the box at the bottom
 const drop = $("#drop");
 let dragDepth = 0;
@@ -1474,7 +1652,7 @@ const hasFile = e => [...(e.dataTransfer?.types || [])].includes("Files");
 document.addEventListener("dragenter", e => { if (!hasFile(e)) return; e.preventDefault(); dragDepth++; document.body.classList.add("dragging"); drop.classList.add("over"); });
 document.addEventListener("dragover", e => { if (hasFile(e)) e.preventDefault(); });
 document.addEventListener("dragleave", () => { if (--dragDepth <= 0) { dragDepth = 0; document.body.classList.remove("dragging"); drop.classList.remove("over"); } });
-document.addEventListener("drop", e => { if (!hasFile(e)) return; e.preventDefault(); dragDepth = 0; document.body.classList.remove("dragging"); drop.classList.remove("over"); readFile(e.dataTransfer.files[0]); });
+document.addEventListener("drop", e => { if (!hasFile(e)) return; e.preventDefault(); dragDepth = 0; document.body.classList.remove("dragging"); drop.classList.remove("over"); readFiles(e.dataTransfer.files); });
 const setHdr = () => document.documentElement.style.setProperty("--hdr", $(".top").offsetHeight + "px");
 setHdr(); addEventListener("resize", setHdr);
 // the bar sticks once the yellow poster scrolls away
