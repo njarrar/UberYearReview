@@ -18,6 +18,8 @@ Rearview is a fan project. It is not made by, linked to, or endorsed by Uber.
 
 ![The 13 recap cards laid out on a table](docs/images/pile.jpg)
 
+**Miles or km.** One switch changes every distance on the page and on the saved cards. It starts on km unless your browser says US or UK, and it remembers your pick.
+
 **The dashboard.** Pick a year or all time. Rides, spend, miles, hours and cost per ride, each against the year before. A year-by-year chart and table, top places and routes, rides by hour and weekday, ride types, records and fun facts.
 
 ![The dashboard: totals for 2026 and a year-by-year chart](docs/images/dashboard.jpg)
