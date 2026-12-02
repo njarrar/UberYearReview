@@ -11,7 +11,7 @@ Pages that are ready in `mockup/`:
 | Terms of use | `terms.html` | `https://najeeb.net/rearview/terms.html` |
 | Logo, 120 by 120 | `logo.png` (and `logo.svg`) | upload the file |
 
-The URLs assume the page lives at `najeeb.net/rearview/`. If you pick another path or a subdomain, swap it everywhere below. The pages use `rearview@najeeb.net` as the contact address; set that address up, or change it in `privacy.html` and `terms.html`.
+The page will live at `najeeb.net/rearview/`. The pages use `njarrar+rearview@gmail.com` as the contact address.
 
 ## Step 0. Before you start (needs the domain)
 
@@ -26,7 +26,7 @@ The URLs assume the page lives at `najeeb.net/rearview/`. If you pick another pa
 | Field | Value |
 |---|---|
 | App name | `Rearview` |
-| User support email | your Gmail, or a Google Group you own |
+| User support email | your Gmail (the menu only lists addresses on your account) |
 | App logo | `mockup/logo.png` |
 | Application home page | `https://najeeb.net/rearview/` |
 | Application privacy policy link | `https://najeeb.net/rearview/privacy.html` |
@@ -92,7 +92,6 @@ If Google says an assessment is needed anyway, it is done by an outside lab Goog
 - [ ] `najeeb.net` verified in Search Console and listed as an authorized domain
 - [ ] Home page, privacy policy and terms load on najeeb.net with no sign-in
 - [ ] `https://najeeb.net` is an authorized JavaScript origin on the client
-- [ ] `rearview@najeeb.net` works, or the pages show an address you use
 - [ ] Only `gmail.readonly` is listed under Data Access
 - [ ] Demo video is on YouTube as Unlisted
 - [ ] The page loads fonts from your own domain, not Google Fonts (optional, but it lets the privacy policy drop that paragraph)
