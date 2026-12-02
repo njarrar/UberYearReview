@@ -1,0 +1,864 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Rearview Ride Recap</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700;800&family=DM+Sans:opsz,wght@9..40,400;9..40,500;9..40,700&family=JetBrains+Mono:wght@500;700&display=swap">
+<style>
+/* Layout: one dark "night drive" page. Story cards sit in a sideways rail, the dashboard below reads like an instrument panel. Single dark look by choice. */
+:root {
+  color-scheme: dark;
+  --bg: #0d0e11;
+  --surface: #16181d;
+  --surface-2: #1e2128;
+  --line: #2b2f38;
+  --fg: #f3f4f6;
+  --muted: #9aa0ad;
+  --signal: #ffd23f;      /* road-line yellow, the one accent */
+  --signal-ink: #16130a;
+  --k-ink: #0d0e11;
+  --k-paper: #fbfaf7;
+  --k-yellow: #ffd23f;
+  --k-blue: #3b5bff;
+  --k-coral: #ff6a4d;
+  --k-mint: #33d69f;
+  --k-violet: #8b5cf6;
+  --k-pink: #ff4f93;
+  --k-night: #111a3a;
+  --heat-0: #1e2128;
+  --display: "Unbounded", "Arial Black", system-ui, sans-serif;
+  --body: "DM Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace;
+}
+* { box-sizing: border-box; }
+html { background: var(--bg); }
+body {
+  margin: 0; background: var(--bg); color: var(--fg);
+  font: 400 16px/1.55 var(--body);
+  -webkit-font-smoothing: antialiased;
+}
+.wrap {
+  max-width: 1180px; margin: 0 auto;
+  padding-left: max(16px, env(safe-area-inset-left, 0px));
+  padding-right: max(16px, env(safe-area-inset-right, 0px));
+}
+a { color: var(--signal); }
+button { font: inherit; color: inherit; }
+:focus-visible { outline: 2px solid var(--signal); outline-offset: 2px; }
+h1, h2, h3 { font-family: var(--display); line-height: 1.1; text-wrap: balance; margin: 0; }
+h2 { font-size: clamp(1.5rem, 3.2vw, 2.2rem); font-weight: 700; letter-spacing: -0.01em; }
+.eyebrow { font: 500 12px/1 var(--mono); letter-spacing: .12em; text-transform: uppercase; color: var(--signal); }
+.lede { color: var(--muted); max-width: 62ch; margin: 0; }
+.num { font-variant-numeric: tabular-nums; }
+
+/* top bar */
+.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: rgba(13,14,17,.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--line); }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
+.top .wrap { display: flex; align-items: center; gap: 16px; padding-block: 12px; flex-wrap: wrap; }
+.brand { display: flex; align-items: center; gap: 10px; font: 800 18px/1 var(--display); letter-spacing: -0.02em; text-decoration: none; color: var(--fg); }
+.mirror { width: 30px; height: 18px; border-radius: 9px; border: 2px solid var(--fg); position: relative; overflow: hidden; }
+.mirror::after { content: ""; position: absolute; left: 4px; right: 4px; top: 50%; height: 2px; margin-top: -1px; background: repeating-linear-gradient(90deg, var(--signal) 0 4px, transparent 4px 7px); }
+.top nav { display: flex; gap: 4px; margin-left: auto; flex-wrap: wrap; }
+.top nav a { color: var(--muted); text-decoration: none; font-size: 14px; padding: 6px 10px; border-radius: 8px; }
+.top nav a:hover { color: var(--fg); background: var(--surface); }
+.badge { display: inline-flex; align-items: center; gap: 6px; font: 500 12px/1 var(--mono); color: var(--k-mint); border: 1px solid rgba(51,214,159,.4); padding: 6px 10px; border-radius: 99px; }
+.badge::before { content: ""; width: 7px; height: 7px; border-radius: 50%; background: var(--k-mint); }
+
+/* hero */
+.hero .wrap { padding-block: 56px 32px; display: grid; gap: 20px; }
+.hero h1 { font-size: clamp(2.2rem, 6.4vw, 4.6rem); font-weight: 800; letter-spacing: -0.03em; max-width: 14ch; }
+.hero h1 em { font-style: normal; color: var(--signal); }
+.road { height: 6px; background: repeating-linear-gradient(90deg, var(--signal) 0 38px, transparent 38px 64px); opacity: .9; animation: drive 2.4s linear infinite; border-radius: 3px; max-width: 420px; }
+@keyframes drive { to { background-position: 64px 0; } }
+.sample-note { font: 500 13px/1.4 var(--mono); color: var(--muted); border-left: 3px solid var(--signal); padding-left: 12px; }
+
+section.block { border-top: 1px solid var(--line); }
+section.block > .wrap { padding-block: 48px; display: grid; gap: 24px; }
+.head { display: flex; justify-content: space-between; align-items: end; gap: 16px; flex-wrap: wrap; }
+.head > div:first-child { display: grid; gap: 10px; min-width: 0; }
+
+/* pills */
+.pills { display: flex; gap: 6px; flex-wrap: wrap; }
+.pill { border: 1px solid var(--line); background: var(--surface); padding: 6px 12px; border-radius: 99px; font: 500 13px/1.2 var(--mono); cursor: pointer; color: var(--muted); }
+.pill[aria-pressed="true"] { background: var(--signal); color: var(--signal-ink); border-color: var(--signal); }
+.pill:hover { color: var(--fg); }
+.pill[aria-pressed="true"]:hover { color: var(--signal-ink); }
+
+/* story rail */
+.rail-shell { display: grid; gap: 14px; min-width: 0; }
+.rail { display: flex; gap: 18px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 2px 18px; scrollbar-width: thin; min-width: 0; }
+.rail > * { scroll-snap-align: center; flex: 0 0 auto; }
+.controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
+.btn { border: 1px solid var(--line); background: var(--surface); padding: 9px 14px; border-radius: 10px; cursor: pointer; font-weight: 500; font-size: 14px; }
+.btn:hover { background: var(--surface-2); }
+.btn.primary { background: var(--signal); color: var(--signal-ink); border-color: var(--signal); font-weight: 700; }
+.toggle { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--muted); cursor: pointer; }
+.toggle input { accent-color: var(--signal); width: 16px; height: 16px; }
+
+/* the 9:16 story card */
+.card {
+  width: min(300px, 76vw); aspect-ratio: 9 / 16; max-width: 100%;
+  border-radius: 22px; position: relative; overflow: hidden;
+  container-type: inline-size; box-shadow: 0 18px 40px rgba(0,0,0,.45);
+}
+.card .in { position: absolute; inset: 0; display: flex; flex-direction: column; padding: 7cqw 7cqw 6cqw; }
+.card .bars { display: flex; gap: 1.2cqw; margin-bottom: 6cqw; }
+.card .bars i { flex: 1; height: 1cqw; min-height: 2px; border-radius: 1cqw; background: currentColor; opacity: .25; }
+.card .bars i.on { opacity: .95; }
+.card .body { flex: 1; display: flex; flex-direction: column; gap: 3.4cqw; min-height: 0; }
+.card .kicker { font: 500 3.6cqw/1.2 var(--mono); letter-spacing: .08em; text-transform: uppercase; opacity: .8; }
+.card .huge { font: 800 25cqw/0.9 var(--display); letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.card .big { font: 800 13cqw/0.95 var(--display); letter-spacing: -0.03em; }
+.card .mid { font: 700 7.2cqw/1.08 var(--display); letter-spacing: -0.01em; }
+.card .txt { font: 500 4.6cqw/1.35 var(--body); }
+.card .small { font: 500 3.7cqw/1.35 var(--body); opacity: .85; }
+.card .foot { display: flex; justify-content: space-between; align-items: center; font: 700 3.4cqw/1 var(--display); letter-spacing: -0.01em; margin-top: 4cqw; }
+.card .foot span:last-child { font: 500 3.2cqw/1 var(--mono); opacity: .75; }
+.card .spacer { flex: 1; }
+.card ol, .card ul { list-style: none; margin: 0; padding: 0; display: grid; gap: 2.4cqw; }
+.card li { display: grid; grid-template-columns: 7cqw 1fr auto; align-items: baseline; gap: 2cqw; font: 500 4.4cqw/1.2 var(--body); }
+.card li b { font: 700 4.4cqw/1 var(--mono); }
+.card li .ct { font: 700 4.2cqw/1 var(--mono); opacity: .85; }
+.card .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 3cqw; }
+.card .tile { border-radius: 4cqw; padding: 3.6cqw; background: rgba(255,255,255,.14); display: grid; gap: 1.4cqw; align-content: start; min-width: 0; }
+.card.light .tile { background: rgba(13,14,17,.08); }
+.card .tile .v { font: 800 7cqw/1 var(--display); letter-spacing: -0.02em; }
+.card .tile .l { font: 500 3.3cqw/1.25 var(--body); opacity: .85; }
+.odo { display: flex; gap: 1.2cqw; }
+.odo span { font: 700 11cqw/1 var(--mono); padding: 1.6cqw 1.4cqw; border-radius: 1.8cqw; background: var(--k-ink); color: var(--k-paper); }
+.odo span.tenth { background: var(--k-paper); color: var(--k-ink); }
+.card.c-ink { background: var(--k-ink); color: var(--k-paper); border: 1px solid var(--line); }
+.card.c-yellow { background: var(--k-yellow); color: var(--k-ink); }
+.card.c-blue { background: var(--k-blue); color: var(--k-paper); }
+.card.c-coral { background: var(--k-coral); color: var(--k-ink); }
+.card.c-mint { background: var(--k-mint); color: var(--k-ink); }
+.card.c-violet { background: var(--k-violet); color: var(--k-paper); }
+.card.c-pink { background: var(--k-pink); color: var(--k-ink); }
+.card.c-night { background: radial-gradient(120% 80% at 80% 0%, #2a3a8a 0%, var(--k-night) 60%); color: var(--k-paper); }
+.card .lane { height: 1.4cqw; background: repeating-linear-gradient(90deg, currentColor 0 8cqw, transparent 8cqw 13cqw); opacity: .5; border-radius: 1cqw; }
+.card svg { display: block; width: 100%; height: auto; }
+/* Instagram safe zones: top ~14% and bottom ~20% get covered by the app's UI */
+.safe { position: absolute; inset: 0; pointer-events: none; display: none; }
+.safe::before, .safe::after { content: ""; position: absolute; left: 0; right: 0; background: repeating-linear-gradient(45deg, rgba(255,0,80,.28) 0 6px, rgba(255,0,80,.1) 6px 12px); }
+.safe::before { top: 0; height: 13%; }
+.safe::after { bottom: 0; height: 18%; }
+.show-safe .safe { display: block; }
+
+/* share sheet */
+.share { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 24px; align-items: start; }
+.panel { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 20px; display: grid; gap: 14px; min-width: 0; align-content: start; }
+.panel h3 { font-size: 16px; font-weight: 700; }
+.panel p { margin: 0; color: var(--muted); font-size: 14px; }
+.share-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+.share-actions button { display: grid; gap: 8px; justify-items: center; text-align: center; padding: 14px 8px; border-radius: 12px; border: 1px solid var(--line); background: var(--surface-2); cursor: pointer; font-size: 13px; }
+.share-actions button:hover { border-color: var(--signal); }
+.share-actions .ic { width: 40px; height: 40px; border-radius: 12px; display: grid; place-items: center; font: 800 15px/1 var(--display); }
+.ic.ig { background: linear-gradient(45deg, #feda75, #fa7e1e, #d62976, #962fbf, #4f5bd5); color: #fff; }
+.ic.dl { background: var(--signal); color: var(--signal-ink); }
+.ic.mv { background: var(--k-blue); color: #fff; }
+.flow { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; counter-reset: s; }
+.flow li { display: grid; grid-template-columns: 28px 1fr; gap: 10px; font-size: 14px; color: var(--muted); }
+.flow li::before { counter-increment: s; content: counter(s); width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--surface-2); color: var(--fg); font: 700 12px/1 var(--mono); }
+.flow b { color: var(--fg); font-weight: 500; }
+
+/* dashboard */
+.kpis { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 12px; }
+.kpi { background: var(--surface); border: 1px solid var(--line); border-radius: 14px; padding: 14px 16px; display: grid; gap: 6px; min-width: 0; }
+.kpi .l { font: 500 12px/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); }
+.kpi .v { font: 700 clamp(1.3rem, 2.4vw, 1.75rem)/1 var(--display); letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.kpi .d { font: 500 12px/1.2 var(--mono); color: var(--muted); }
+.kpi .d.up { color: var(--k-mint); }
+.kpi .d.down { color: var(--k-coral); }
+.dash { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 12px; }
+.dash > .panel { grid-column: span 6; }
+.dash > .panel.wide { grid-column: span 12; }
+.dash > .panel.w7 { grid-column: span 7; }
+.dash > .panel.w5 { grid-column: span 5; }
+.chart svg { width: 100%; height: auto; display: block; }
+.chart text { fill: var(--muted); font: 500 11px var(--mono); }
+.chart .grid { stroke: var(--line); stroke-width: 1; }
+.chart .bar { fill: var(--signal); }
+.chart .hit { fill: transparent; cursor: default; }
+.chart .hit:hover + .bar, .chart g:hover .bar { fill: #ffe27a; }
+.heat { display: grid; grid-template-columns: 34px repeat(24, minmax(0, 1fr)); gap: 2px; font: 500 10px/1 var(--mono); color: var(--muted); }
+.heat .c { height: 20px; border-radius: 3px; background: var(--heat-0); }
+.heat .lab { display: flex; align-items: center; }
+.heat .hl { text-align: center; }
+.legend { display: flex; align-items: center; gap: 6px; font: 500 11px/1 var(--mono); color: var(--muted); }
+.legend i { width: 14px; height: 14px; border-radius: 3px; display: inline-block; }
+.tbl-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; font-size: 14px; }
+th { text-align: left; font: 500 11px/1.2 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); padding: 8px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+td { padding: 9px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+td.r, th.r { text-align: right; font-variant-numeric: tabular-nums; }
+td .sub { display: block; color: var(--muted); font-size: 12px; }
+tr:last-child td { border-bottom: 0; }
+.hbar { display: grid; grid-template-columns: 90px minmax(0, 1fr) 70px; gap: 10px; align-items: center; font-size: 14px; }
+.hbar .track { height: 10px; background: var(--surface-2); border-radius: 5px; overflow: hidden; }
+.hbar .fill { height: 100%; background: var(--signal); border-radius: 5px; }
+.hbar .n { text-align: right; font: 500 13px/1 var(--mono); color: var(--muted); }
+.hbars { display: grid; gap: 10px; }
+
+/* import */
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
+.step { background: var(--surface); border: 1px solid var(--line); border-radius: 16px; padding: 20px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.step .n { font: 800 28px/1 var(--display); color: var(--signal); }
+.step h3 { font-size: 17px; font-weight: 700; }
+.step p { margin: 0; color: var(--muted); font-size: 14px; }
+.step code { font: 500 12.5px var(--mono); background: var(--surface-2); padding: 2px 6px; border-radius: 5px; color: var(--fg); word-break: break-word; }
+.drop { border: 2px dashed var(--line); border-radius: 18px; padding: 28px 20px; display: grid; gap: 10px; justify-items: center; text-align: center; background: var(--surface); }
+.drop.over { border-color: var(--signal); background: #1c1a12; }
+.drop strong { font: 700 18px/1.2 var(--display); }
+.drop p { margin: 0; color: var(--muted); font-size: 14px; max-width: 54ch; }
+.drop label { cursor: pointer; }
+.drop input { position: absolute; width: 1px; height: 1px; opacity: 0; }
+.status { font: 500 13px/1.4 var(--mono); color: var(--k-mint); min-height: 1.4em; }
+.status.err { color: var(--k-coral); }
+
+footer .wrap { padding-block: 32px 48px; color: var(--muted); font-size: 13px; display: grid; gap: 6px; border-top: 1px solid var(--line); }
+
+#tip { position: fixed; pointer-events: none; z-index: 50; background: var(--fg); color: var(--bg); font: 500 12px/1.35 var(--mono); padding: 6px 9px; border-radius: 7px; max-width: 260px; opacity: 0; transition: opacity .1s; }
+#toast { position: fixed; left: 50%; bottom: calc(20px + env(safe-area-inset-bottom, 0px)); transform: translateX(-50%); background: var(--surface-2); border: 1px solid var(--line); padding: 10px 16px; border-radius: 10px; font-size: 14px; z-index: 60; opacity: 0; transition: opacity .2s; pointer-events: none; max-width: calc(100vw - 32px); }
+
+@media (max-width: 980px) {
+  .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .dash > .panel, .dash > .panel.w7, .dash > .panel.w5 { grid-column: span 12; }
+  .share { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+  .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .steps { grid-template-columns: minmax(0, 1fr); }
+  .top nav { display: none; }
+  .heat { grid-template-columns: 26px repeat(24, minmax(0, 1fr)); gap: 1px; }
+  .hbar { grid-template-columns: 70px minmax(0, 1fr) 56px; }
+}
+@media (prefers-reduced-motion: reduce) { .road { animation: none; } * { scroll-behavior: auto !important; } }
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap">
+    <a class="brand" href="#top"><span class="mirror" aria-hidden="true"></span>rearview</a>
+    <span class="badge">Your data stays in this tab</span>
+    <nav aria-label="Sections">
+      <a href="#story">Recap</a>
+      <a href="#share">Share</a>
+      <a href="#dashboard">Dashboard</a>
+      <a href="#import">Get your data</a>
+    </nav>
+  </div>
+</header>
+
+<main id="top">
+  <section class="hero">
+    <div class="wrap">
+      <span class="eyebrow">Mockup, v0.1</span>
+      <h1>Your year in the <em>back seat.</em></h1>
+      <div class="road" aria-hidden="true"></div>
+      <p class="lede">Drop in your Uber trip history and get a story you can post, plus a dashboard of every ride you ever took. We do all the math in your browser. Nothing gets uploaded.</p>
+      <p class="sample-note" id="dataNote">Showing sample data: 1,150-ish made-up rides in Seattle, 2016 to 2026. Load your own file in "Get your data" below.</p>
+    </div>
+  </section>
+
+  <section class="block" id="story">
+    <div class="wrap">
+      <div class="head">
+        <div>
+          <span class="eyebrow">The recap</span>
+          <h2>Twelve cards, made to post</h2>
+          <p class="lede">Each card is 1080 by 1920, the size of an Instagram or TikTok story. Tap through, or swipe the rail.</p>
+        </div>
+        <div class="pills" id="storyYears" role="group" aria-label="Recap year"></div>
+      </div>
+      <div class="rail-shell">
+        <div class="rail" id="rail" tabindex="0" aria-label="Recap cards"></div>
+        <div class="controls">
+          <button class="btn" id="prev" aria-label="Previous card">&larr; Prev</button>
+          <button class="btn" id="next" aria-label="Next card">Next &rarr;</button>
+          <label class="toggle"><input type="checkbox" id="safeToggle"> Show Instagram safe zones</label>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="share">
+    <div class="wrap">
+      <div class="head">
+        <div>
+          <span class="eyebrow">Share</span>
+          <h2>One tap to your story</h2>
+          <p class="lede">Each card turns into a PNG on your phone. On mobile we open the share sheet so Instagram, WhatsApp and the rest show up. On desktop you get a download.</p>
+        </div>
+      </div>
+      <div class="share">
+        <div class="panel">
+          <h3>Share this card</h3>
+          <div class="share-actions">
+            <button type="button" data-act="ig"><span class="ic ig">IG</span>Instagram story</button>
+            <button type="button" data-act="save"><span class="ic dl">&darr;</span>Save image</button>
+            <button type="button" data-act="all"><span class="ic mv">12</span>All cards (zip)</button>
+          </div>
+          <h3>Before you post</h3>
+          <label class="toggle"><input type="checkbox" id="hidePlaces"> Hide place names (shows "Spot 1", "Spot 2")</label>
+          <label class="toggle"><input type="checkbox" id="hideMoney"> Hide money</label>
+          <p>Cards never show street addresses, maps or exact times by default. Toggles apply to the cards above right away.</p>
+        </div>
+        <div class="panel">
+          <h3>How sharing works</h3>
+          <ol class="flow">
+            <li><span><b>We draw the card to an image</b> in the browser at 1080 by 1920.</span></li>
+            <li><span><b>Phone:</b> the system share sheet opens with the image attached. Pick Instagram, then Story.</span></li>
+            <li><span><b>Desktop:</b> the PNG downloads. Every card at once comes as a zip.</span></li>
+            <li><span><b>No link to your data exists.</b> The image is the only thing that leaves your device, and only when you tap share.</span></li>
+          </ol>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="dashboard">
+    <div class="wrap">
+      <div class="head">
+        <div>
+          <span class="eyebrow">Dashboard</span>
+          <h2>Every ride, every number</h2>
+          <p class="lede">Pick a year or look at all time. Hover any bar or cell for the exact value.</p>
+        </div>
+        <div class="pills" id="dashYears" role="group" aria-label="Dashboard range"></div>
+      </div>
+      <div class="kpis" id="kpis"></div>
+      <div class="dash">
+        <div class="panel w7 chart"><h3 id="spendTitle">Spend by month</h3><div id="spendChart"></div></div>
+        <div class="panel w5 chart"><h3>Rides by hour of pickup</h3><div id="hourChart"></div></div>
+        <div class="panel wide">
+          <div class="head"><h3>When you ride</h3>
+            <div class="legend" id="heatLegend"></div></div>
+          <div class="heat" id="heat"></div>
+        </div>
+        <div class="panel w7"><h3>Records</h3><div class="tbl-wrap"><table id="records"></table></div></div>
+        <div class="panel w5"><h3>Top destinations</h3><div class="tbl-wrap"><table id="dests"></table></div></div>
+        <div class="panel"><h3>Top routes</h3><div class="tbl-wrap"><table id="routes"></table></div></div>
+        <div class="panel"><h3>Ride types</h3><div class="hbars" id="products"></div>
+          <h3>Rhythm</h3><div class="tbl-wrap"><table id="rhythm"></table></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="block" id="import">
+    <div class="wrap">
+      <div class="head">
+        <div>
+          <span class="eyebrow">Get your data</span>
+          <h2>Three steps, about two minutes of work</h2>
+          <p class="lede">Uber has no public API that gives riders their own history any more. The reliable path is Uber's own "Download your data" tool. Then you hand the file to this page.</p>
+        </div>
+      </div>
+      <div class="steps">
+        <div class="step"><span class="n">1</span><h3>Ask Uber for your data</h3>
+          <p>Open <code>myprivacy.uber.com/exploreyourdata/download</code> and tap Request. In the app it lives under Account, Settings, Privacy, Privacy Center.</p></div>
+        <div class="step"><span class="n">2</span><h3>Wait for the email</h3>
+          <p>Uber emails you when the file is ready, most often in 1 to 3 days. The zip holds your rides in <code>Rider/trips_data-0.csv</code> (older exports call it <code>trips_data.csv</code>).</p></div>
+        <div class="step"><span class="n">3</span><h3>Drop it here</h3>
+          <p>Drop the zip or the CSV. We read it in this tab. You can save the result as a file and delete everything with one button.</p></div>
+      </div>
+      <div class="drop" id="drop">
+        <strong>Drop your trips file here</strong>
+        <p>This mockup reads the CSV for real, old or new format, so you can test with your own file. The full app will also open the zip. Nothing leaves your browser.</p>
+        <label class="btn primary" for="file">Choose file</label>
+        <input type="file" id="file" accept=".csv,text/csv">
+        <div class="status" id="status" role="status"></div>
+        <div class="controls">
+          <button class="btn" id="useSample" type="button">Back to sample data</button>
+          <button class="btn" id="exportJson" type="button">Export my stats (JSON)</button>
+          <button class="btn" id="wipe" type="button">Delete my data</button>
+        </div>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer>
+  <div class="wrap">
+    <span>Rearview is a fan project. It is not made by or linked to Uber.</span>
+    <span>Mockup built with sample data. Fonts load from Google Fonts in this mockup only; the real app will ship them with the page.</span>
+  </div>
+</footer>
+<div id="tip" role="tooltip"></div>
+<div id="toast" role="status"></div>
+
+<script>
+(() => {
+"use strict";
+const $ = (s, r = document) => r.querySelector(s);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+
+/* ---------- sample data ---------- */
+function rng(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+const R = rng(20261202);
+const rand = (a, b) => a + R() * (b - a);
+const pick = a => a[Math.floor(R() * a.length)];
+function wpick(pairs) { let t = pairs.reduce((s, p) => s + p[1], 0), r = R() * t; for (const p of pairs) { if ((r -= p[1]) <= 0) return p[0]; } return pairs[0][0]; }
+
+const P = {
+  home: { label: "Home", lat: 47.6205, lng: -122.3212 },
+  office: { label: "Office", lat: 47.6262, lng: -122.3378 },
+  airport: { label: "SEA Airport", lat: 47.4502, lng: -122.3088 },
+  gym: { label: "Climbing gym", lat: 47.6510, lng: -122.3505 },
+  mom: { label: "Mom's place", lat: 47.6687, lng: -122.3847 },
+  belltown: { label: "Belltown", lat: 47.6150, lng: -122.3470 },
+  pioneer: { label: "Pioneer Square", lat: 47.6015, lng: -122.3343 },
+  queenanne: { label: "Queen Anne", lat: 47.6370, lng: -122.3570 },
+  georgetown: { label: "Georgetown", lat: 47.5480, lng: -122.3220 },
+  columbia: { label: "Columbia City", lat: 47.5590, lng: -122.2860 },
+  stadium: { label: "The stadium", lat: 47.5952, lng: -122.3316 },
+  friend: { label: "Sam's in Bellevue", lat: 47.6101, lng: -122.2015 },
+  pike: { label: "Pike Place", lat: 47.6097, lng: -122.3422 },
+  market: { label: "Corner market", lat: 47.6232, lng: -122.3190 },
+  ballard: { label: "Ballard", lat: 47.6687, lng: -122.3760 }
+};
+const AWAY = [
+  ["San Francisco", ["Hotel, Union Square", "Mission dinner", "SFO"]],
+  ["New York", ["Hotel, Midtown", "Brooklyn bar", "JFK"]],
+  ["Chicago", ["Hotel, The Loop", "Wrigleyville", "O'Hare"]],
+  ["Austin", ["Hotel, Downtown", "South Congress", "AUS"]],
+  ["Los Angeles", ["Hotel, Silver Lake", "Santa Monica", "LAX"]]
+];
+function hav(a, b) { const r = x => x * Math.PI / 180, dLat = r(b.lat - a.lat), dLng = r(b.lng - a.lng); const h = Math.sin(dLat / 2) ** 2 + Math.cos(r(a.lat)) * Math.cos(r(b.lat)) * Math.sin(dLng / 2) ** 2; return 3958.8 * 2 * Math.asin(Math.sqrt(h)); }
+
+function sampleTrips() {
+  const counts = { 2016: 38, 2017: 64, 2018: 96, 2019: 131, 2020: 41, 2021: 72, 2022: 118, 2023: 139, 2024: 151, 2025: 164, 2026: 142 };
+  const limit = new Date(2026, 11, 2, 9, 0);
+  const trips = [];
+  for (const [ys, n] of Object.entries(counts)) {
+    const year = +ys, span = year === 2026 ? 335 : 365;
+    for (let i = 0; i < n; i++) {
+      const d = new Date(year, 0, 1 + Math.floor(R() * span));
+      const kind = wpick([["am", 21], ["pm", 19], ["out", 13], ["back", 13], ["airOut", 3], ["airIn", 3], ["errand", 21], ["hop", 2.5], ["away", 4.5]]);
+      const dow = d.getDay();
+      if ((kind === "am" || kind === "pm") && (dow === 0 || dow === 6)) d.setDate(d.getDate() + (dow === 0 ? 1 : 2));
+      if ((kind === "out" || kind === "back") && R() < 0.7) { const tg = R() < 0.5 ? 5 : 6; d.setDate(d.getDate() + ((tg - dow + 7) % 7)); }
+      let from, to, h, city = "Seattle";
+      switch (kind) {
+        case "am": from = P.home; to = P.office; h = rand(7.6, 9.6); break;
+        case "pm": from = P.office; to = P.home; h = rand(16.8, 19.5); break;
+        case "out": from = P.home; to = pick([P.belltown, P.pioneer, P.queenanne, P.georgetown, P.stadium, P.ballard]); h = rand(18.5, 22); break;
+        case "back": from = pick([P.belltown, P.pioneer, P.queenanne, P.ballard, P.stadium]); to = P.home; h = rand(22.3, 26.7); break;
+        case "airOut": from = P.home; to = P.airport; h = rand(4.6, 7.4); break;
+        case "airIn": from = P.airport; to = P.home; h = rand(13, 23.5); break;
+        case "errand": from = R() < 0.7 ? P.home : P.office; to = pick([P.gym, P.gym, P.mom, P.friend, P.pike, P.queenanne, P.columbia, P.ballard]); h = rand(9.5, 21); break;
+        case "hop": from = P.home; to = P.market; h = rand(11, 20); break;
+        case "away": { const [c, spots] = pick(AWAY); city = c; const a = R() < 0.5; from = { label: a ? spots[2] : spots[0], lat: 0, lng: 0 }; to = { label: a ? spots[0] : spots[1], lat: 0, lng: 0 }; h = rand(9, 23); break; }
+      }
+      const start = new Date(d.getFullYear(), d.getMonth(), d.getDate()); start.setMinutes(Math.round(h * 60));
+      if (start > limit) start.setDate(start.getDate() - 9);
+      let miles = kind === "away" ? (from.label.length % 3 === 0 ? rand(12, 21) : rand(1.2, 7)) : hav(from, to) * 1.35 + rand(0.05, 0.4);
+      if (kind === "away" && /SFO|JFK|O'Hare|AUS|LAX/.test(from.label)) miles = rand(9, 24);
+      miles = Math.round(miles * 100) / 100;
+      const hr = start.getHours();
+      const speed = (hr >= 7 && hr < 10) || (hr >= 16 && hr < 19) ? rand(10, 16) : (hr >= 22 || hr < 5) ? rand(22, 30) : rand(15, 22);
+      const mins = Math.round(miles / speed * 60 + rand(2, 6));
+      const air = /Airport|SFO|JFK|O'Hare|AUS|LAX/.test(from.label + to.label);
+      const product = air ? wpick([["UberX", 35], ["Comfort", 35], ["UberXL", 25], ["Black", 5]]) : wpick([["UberX", 70], ["Comfort", 13], ["UberXL", 6], ["Black", 3], ["Green", 8]]);
+      const mult = { UberX: 1, Comfort: 1.3, UberXL: 1.65, Black: 2.4, Green: 1.05 }[product];
+      const night = hr >= 22 || hr < 4;
+      const surge = night && R() < 0.35 ? rand(1.2, 1.9) : R() < 0.1 ? rand(1.1, 1.5) : 1;
+      let fare = Math.max(8, (2.55 + 1.5 * miles + 0.32 * mins + 3) * mult * surge * (1 + 0.035 * (year - 2016)) + (air ? 5 : 0));
+      let status = "completed";
+      if (R() < 0.03) { status = "canceled"; fare = R() < 0.5 ? 5 : 0; }
+      const end = new Date(start.getTime() + mins * 60000);
+      trips.push({ start, end, from: from.label, to: to.label, miles, mins, fare: Math.round(fare * 100) / 100, currency: "USD", product, city, status });
+    }
+  }
+  return trips.sort((a, b) => a.start - b.start);
+}
+
+/* ---------- CSV import (real) ---------- */
+function parseCSV(text) {
+  const rows = []; let row = [], f = "", q = false;
+  for (let i = 0; i < text.length; i++) {
+    const c = text[i];
+    if (q) { if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c; }
+    else if (c === '"') q = true;
+    else if (c === ",") { row.push(f); f = ""; }
+    else if (c === "\n" || c === "\r") { if (c === "\r" && text[i + 1] === "\n") i++; row.push(f); rows.push(row); row = []; f = ""; }
+    else f += c;
+  }
+  if (f || row.length) { row.push(f); rows.push(row); }
+  return rows.filter(r => r.some(x => x.trim()));
+}
+function parseTime(s, local) {
+  s = (s || "").trim(); if (!s || /^1970-01-01/.test(s)) return null;
+  s = s.replace(/ UTC$/, "").replace(" ", "T").replace(/ ?\+0000$/, "Z");
+  if (local) s = s.replace(/(\.\d+)?(Z|[+-]\d\d:?\d\d)$/, "");          // wall-clock time where the ride happened
+  else if (!/(Z|[+-]\d\d:?\d\d)$/.test(s) && /T/.test(s)) s += "Z";        // old exports are UTC
+  const d = new Date(s); return isNaN(d) ? null : d;
+}
+/* Handles both export layouts: old Title Case headers ("Begin Trip Time") and new snake_case ("begintrip_timestamp_local"). */
+function tripsFromCSV(text) {
+  const rows = parseCSV(text); if (rows.length < 2) throw new Error("The file has no rows.");
+  const head = rows[0].map(h => h.trim().toLowerCase());
+  const col = (...names) => { for (const n of names) { const i = head.indexOf(n); if (i >= 0) return i; } return -1; };
+  const C = {
+    status: col("status", "trip or order status"), done: col("is_completed"),
+    beginL: col("begintrip_timestamp_local"), begin: col("begintrip_timestamp_utc", "begin trip time"),
+    reqL: col("request_timestamp_local"), req: col("request_timestamp_utc", "request time"),
+    dropL: col("dropoff_timestamp_local"), drop: col("dropoff_timestamp_utc", "dropoff time"),
+    secs: col("trip_duration_seconds"),
+    bLat: col("begintrip_lat", "begin trip lat"), bLng: col("begintrip_lng", "begin trip lng"),
+    dLat: col("dropoff_lat", "dropoff lat"), dLng: col("dropoff_lng", "dropoff lng"),
+    bAddr: col("begintrip_address", "begin trip address"), dAddr: col("dropoff_address", "dropoff address"),
+    miles: col("trip_distance_miles", "distance (miles)"), fare: col("fare_amount", "fare amount"),
+    cur: col("currency_code", "fare currency"), product: col("product_type_name", "product type"), city: col("city_name", "city")
+  };
+  if (C.beginL < 0 && C.begin < 0 && C.reqL < 0 && C.req < 0) throw new Error("This does not look like an Uber trips file. We could not find a trip time column.");
+  const place = (addr, lat, lng) => {
+    const a = (addr || "").split(",")[0].trim();
+    if (a) return a;
+    const la = parseFloat(lat), ln = parseFloat(lng);
+    return isFinite(la) && isFinite(ln) && (la || ln) ? `${la.toFixed(3)}, ${ln.toFixed(3)}` : "Unknown";
+  };
+  const g = (r, i) => i >= 0 ? (r[i] || "").trim() : "";
+  const out = [];
+  for (const r of rows.slice(1)) {
+    const start = parseTime(g(r, C.beginL), true) || parseTime(g(r, C.begin)) || parseTime(g(r, C.reqL), true) || parseTime(g(r, C.req));
+    if (!start) continue;
+    const end = parseTime(g(r, C.dropL), true) || parseTime(g(r, C.drop));
+    const secs = parseFloat(g(r, C.secs));
+    const mins = secs > 0 ? Math.round(secs / 60) : end && end > start ? Math.round((end - start) / 60000) : 0;
+    const st = g(r, C.status).toLowerCase(), dn = g(r, C.done).toLowerCase();
+    const ok = dn ? dn === "true" || dn === "1" : !st || st.includes("complet");
+    out.push({
+      start, end, mins,
+      from: place(g(r, C.bAddr), g(r, C.bLat), g(r, C.bLng)),
+      to: place(g(r, C.dAddr), g(r, C.dLat), g(r, C.dLng)),
+      miles: parseFloat(g(r, C.miles)) || 0, fare: parseFloat(g(r, C.fare)) || 0,
+      currency: g(r, C.cur) || "USD", product: (g(r, C.product) || "Unknown").replace(/^uber/i, "Uber"), city: g(r, C.city) || "Unknown",
+      status: ok ? "completed" : "canceled"
+    });
+  }
+  if (!out.length) throw new Error("We found the columns but no trips with a readable time.");
+  return out.sort((a, b) => a.start - b.start);
+}
+
+/* ---------- stats ---------- */
+const DOW = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+const DOW_LONG = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const MON = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+const MON_LONG = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
+// A "day" starts at 4 AM, so a 1:30 AM ride counts as late, not early.
+const clockKey = d => ((d.getHours() * 60 + d.getMinutes()) - 240 + 1440) % 1440;
+const dayNum = d => Math.floor(Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 864e5);
+
+function stats(all) {
+  const done = all.filter(t => t.status === "completed");
+  if (!done.length) return null;
+  const curCount = {}; done.forEach(t => curCount[t.currency] = (curCount[t.currency] || 0) + 1);
+  const currency = Object.entries(curCount).sort((a, b) => b[1] - a[1])[0][0];
+  const paid = done.filter(t => t.currency === currency);
+  const s = { rides: done.length, canceled: all.length - done.length, currency };
+  s.spend = paid.reduce((a, t) => a + t.fare, 0);
+  s.miles = done.reduce((a, t) => a + t.miles, 0);
+  s.mins = done.reduce((a, t) => a + t.mins, 0);
+  s.avgFare = s.spend / (paid.length || 1);
+  const by = (key) => { const m = new Map(); done.forEach(t => { const k = key(t); const o = m.get(k) || { k, n: 0, spend: 0, miles: 0 }; o.n++; o.spend += t.currency === currency ? t.fare : 0; o.miles += t.miles; m.set(k, o); }); return [...m.values()].sort((a, b) => b.n - a.n || b.spend - a.spend); };
+  s.dests = by(t => t.to);
+  s.routes = by(t => `${t.from} → ${t.to}`);
+  s.products = by(t => t.product);
+  s.cities = by(t => t.city);
+  s.places = new Set(done.flatMap(t => [t.from, t.to])).size;
+  s.hours = Array(24).fill(0); s.heat = Array.from({ length: 7 }, () => Array(24).fill(0));
+  s.months = Array(12).fill(0); s.monthRides = Array(12).fill(0); s.dow = Array(7).fill(0);
+  s.years = {};
+  done.forEach(t => {
+    const h = t.start.getHours(), w = t.start.getDay(), m = t.start.getMonth(), y = t.start.getFullYear();
+    s.hours[h]++; s.heat[w][h]++; s.dow[w]++; s.monthRides[m]++;
+    if (t.currency === currency) s.months[m] += t.fare;
+    const yo = s.years[y] || (s.years[y] = { rides: 0, spend: 0, miles: 0 }); yo.rides++; yo.miles += t.miles; if (t.currency === currency) yo.spend += t.fare;
+  });
+  const ext = (arr, f, cmp) => arr.reduce((b, t) => (b === null || cmp(f(t), f(b))) ? t : b, null);
+  const withMiles = done.filter(t => t.miles > 0), withMins = done.filter(t => t.mins > 0), withFare = paid.filter(t => t.fare > 0);
+  s.shortMi = ext(withMiles, t => t.miles, (a, b) => a < b); s.longMi = ext(withMiles, t => t.miles, (a, b) => a > b);
+  s.shortMin = ext(withMins, t => t.mins, (a, b) => a < b); s.longMin = ext(withMins, t => t.mins, (a, b) => a > b);
+  s.earliest = ext(done, t => clockKey(t.start), (a, b) => a < b); s.latest = ext(done, t => clockKey(t.start), (a, b) => a > b);
+  s.priciest = ext(withFare, t => t.fare, (a, b) => a > b); s.cheapest = ext(withFare, t => t.fare, (a, b) => a < b);
+  const perMi = withFare.filter(t => t.miles >= 0.5);
+  s.worstPerMi = ext(perMi, t => t.fare / t.miles, (a, b) => a > b);
+  s.fastest = ext(done.filter(t => t.mins >= 3 && t.miles > 0), t => t.miles / t.mins, (a, b) => a > b);
+  const days = new Map(); done.forEach(t => { const k = dayNum(t.start); days.set(k, (days.get(k) || 0) + 1); });
+  const keys = [...days.keys()].sort((a, b) => a - b);
+  let best = 1, run = 1, bestEnd = keys[0];
+  for (let i = 1; i < keys.length; i++) { run = keys[i] === keys[i - 1] + 1 ? run + 1 : 1; if (run > best) { best = run; bestEnd = keys[i]; } }
+  s.streak = best; s.streakEnd = new Date(bestEnd * 864e5);
+  const busy = [...days.entries()].sort((a, b) => b[1] - a[1])[0]; s.busyDay = { date: new Date(busy[0] * 864e5), n: busy[1] };
+  s.activeDays = days.size;
+  s.busyMonth = s.monthRides.indexOf(Math.max(...s.monthRides));
+  s.busyDow = s.dow.indexOf(Math.max(...s.dow));
+  s.first = done[0]; s.last = done[done.length - 1];
+  const night = done.filter(t => { const h = t.start.getHours(); return h >= 22 || h < 4; }).length / done.length;
+  const early = done.filter(t => { const h = t.start.getHours(); return h >= 4 && h < 7; }).length / done.length;
+  const airport = done.filter(t => /airport|sfo|jfk|o'hare|aus\b|lax|intl/i.test(t.to + " " + t.from)).length;
+  const weekend = (s.dow[0] + s.dow[5] + s.dow[6]) / done.length;
+  s.share = { night, early, airport, weekend, topRoute: s.routes[0].n / done.length };
+  s.persona = persona(s);
+  return s;
+}
+function persona(s) {
+  const x = s.share, P = [];
+  if (x.night > 0.22) P.push(["Night Owl", `${pct(x.night)} of your rides started after 10 PM.`]);
+  if (x.airport >= 8) P.push(["Jet Setter", `${x.airport} rides to or from an airport.`]);
+  if (x.topRoute > 0.25) P.push(["Creature of Habit", `${pct(x.topRoute)} of rides were one route: ${s.routes[0].k}.`]);
+  if (x.early > 0.12) P.push(["Early Bird", `${pct(x.early)} of rides started before 7 AM.`]);
+  if (s.places >= 14) P.push(["City Explorer", `You rode between ${s.places} different places.`]);
+  if (x.weekend > 0.5) P.push(["Weekend Warrior", `${pct(x.weekend)} of rides fell on Fri, Sat or Sun.`]);
+  if (!P.length) P.push(["Steady Rider", `${s.rides} rides, no drama.`]);
+  return P;
+}
+
+/* ---------- format ---------- */
+const pct = v => Math.round(v * 100) + "%";
+const n0 = v => Math.round(v).toLocaleString("en-US");
+const n1 = v => (Math.round(v * 10) / 10).toLocaleString("en-US", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const money = (v, cur, dp) => { try { return v.toLocaleString("en-US", { style: "currency", currency: cur || "USD", minimumFractionDigits: dp ?? 0, maximumFractionDigits: dp ?? 0 }); } catch { return (cur || "") + " " + n0(v); } };
+const time = d => d.toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+const date = d => `${MON[d.getMonth()]} ${d.getDate()}`;
+const dateY = d => `${MON[d.getMonth()]} ${d.getDate()}, ${d.getFullYear()}`;
+const dur = m => m >= 60 ? `${Math.floor(m / 60)} h ${m % 60} min` : `${m} min`;
+
+const opts = { hidePlaces: false, hideMoney: false };
+let placeAlias = new Map();
+function nm(label) {
+  if (!opts.hidePlaces || label === "Home") return label;
+  if (!placeAlias.has(label)) placeAlias.set(label, `Spot ${placeAlias.size + 1}`);
+  return placeAlias.get(label);
+}
+const $$ = (v, cur, dp) => opts.hideMoney ? "$••" : money(v, cur, dp);
+
+const MILE_REFS = [[26.2, "a marathon"], [174, "Seattle to Portland"], [382, "LA to San Francisco"], [790, "New York to Chicago"], [1135, "Seattle to Los Angeles"], [2790, "New York to LA"], [24901, "the way around the Earth"]];
+function mileRef(mi) { let r = MILE_REFS[0]; for (const x of MILE_REFS) if (mi >= x[0]) r = x; const k = mi / r[0]; return k < 1.15 ? `About the drive from ${r[1]}.` : `That's ${n1(k)}x ${r[1]}.`.replace("x a marathon", "x a marathon, on wheels"); }
+
+/* ---------- state ---------- */
+let TRIPS = sampleTrips();
+let isSample = true;
+let storyYear, dashScope;
+const yearsOf = trips => [...new Set(trips.filter(t => t.status === "completed").map(t => t.start.getFullYear()))].sort();
+const inScope = (trips, sc) => sc === "all" ? trips : trips.filter(t => t.start.getFullYear() === sc);
+
+/* ---------- cards ---------- */
+const COLORS = ["c-night", "c-yellow", "c-blue", "c-coral", "c-mint", "c-ink", "c-violet", "c-yellow", "c-pink", "c-blue", "c-night", "c-mint"];
+function card(i, total, color, inner, year) {
+  const light = /yellow|coral|mint|pink/.test(color) ? " light" : "";
+  return `<article class="card ${color}${light}" aria-label="Card ${i + 1} of ${total}">
+    <div class="in"><div class="bars" aria-hidden="true">${Array.from({ length: total }, (_, j) => `<i class="${j <= i ? "on" : ""}"></i>`).join("")}</div>
+    <div class="body">${inner}</div>
+    <div class="foot"><span>rearview</span><span>${year}</span></div></div>
+    <div class="safe" aria-hidden="true"></div></article>`;
+}
+function clockSVG(hours, ink) {
+  const max = Math.max(...hours, 1), cx = 100, cy = 100, r0 = 34, r1 = 92;
+  let bars = "";
+  for (let h = 0; h < 24; h++) {
+    const a = (h / 24) * Math.PI * 2 - Math.PI / 2, a2 = a + (Math.PI * 2 / 24) * 0.72;
+    const len = r0 + (r1 - r0) * Math.max(0.04, hours[h] / max);
+    const p = (r, an) => `${(cx + r * Math.cos(an)).toFixed(1)},${(cy + r * Math.sin(an)).toFixed(1)}`;
+    bars += `<path d="M${p(r0, a)} L${p(len, a)} A${len} ${len} 0 0 1 ${p(len, a2)} L${p(r0, a2)} A${r0} ${r0} 0 0 0 ${p(r0, a)}Z" fill="${ink}" opacity="${0.35 + 0.65 * hours[h] / max}"/>`;
+  }
+  const lab = (t, an) => `<text x="${cx + 26 * Math.cos(an)}" y="${cy + 26 * Math.sin(an) + 3}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="8" font-weight="700" fill="${ink}">${t}</text>`;
+  return `<svg viewBox="0 0 200 200" role="img" aria-label="Rides by hour on a 24 hour clock">${bars}${lab("12a", -Math.PI / 2)}${lab("6a", 0)}${lab("12p", Math.PI / 2)}${lab("6p", Math.PI)}</svg>`;
+}
+function sparkYears(years, ink) {
+  const ys = Object.keys(years).map(Number).sort(), vals = ys.map(y => years[y].rides), max = Math.max(...vals, 1);
+  const w = 200, h = 70, bw = w / ys.length;
+  return `<svg viewBox="0 0 ${w} ${h + 14}" role="img" aria-label="Rides per year">${ys.map((y, i) => { const bh = Math.max(2, (vals[i] / max) * h); return `<rect x="${i * bw + 2}" y="${h - bh}" width="${bw - 4}" height="${bh}" rx="2" fill="${ink}"/><text x="${i * bw + bw / 2}" y="${h + 11}" text-anchor="middle" font-family="JetBrains Mono, monospace" font-size="7" fill="${ink}" opacity=".8">'${String(y).slice(2)}</text>`; }).join("")}</svg>`;
+}
+
+function buildCards() {
+  const y = storyYear, s = stats(inScope(TRIPS, y)), life = stats(TRIPS);
+  const rail = $("#rail");
+  if (!s) { rail.innerHTML = `<p class="lede">No completed rides in ${y}.</p>`; return; }
+  const prev = stats(inScope(TRIPS, y - 1));
+  const cur = s.currency, ink = "#0d0e11", paper = "#fbfaf7";
+  const delta = prev ? (s.rides - prev.rides) / prev.rides : null;
+  const daysIn = y === new Date().getFullYear() && isSample ? 336 : 365;
+  const odo = String(Math.round(s.miles * 10)).padStart(5, "0");
+  const T = [];
+  T.push(`<span class="kicker">Your ${y} in rides</span><div class="big">${y}<br>in the back seat.</div><div class="lane"></div><div class="spacer"></div><p class="txt">You let someone else drive ${n0(s.rides)} times this year. Let's look in the rearview.</p><p class="small">Tap to start</p>`);
+  T.push(`<span class="kicker">Rides</span><div class="huge">${n0(s.rides)}</div><p class="mid">rides in ${y}</p><div class="spacer"></div><p class="txt">That's one every ${n1(daysIn / s.rides)} days.</p>${delta !== null ? `<p class="small">${delta >= 0 ? "Up" : "Down"} ${pct(Math.abs(delta))} from ${y - 1}.</p>` : ""}`);
+  T.push(`<span class="kicker">Distance</span><p class="mid">The meter read</p><div class="odo" aria-label="${n1(s.miles)} miles">${odo.slice(0, -1).split("").map(c => `<span>${c}</span>`).join("")}<span class="tenth">${odo.slice(-1)}</span></div><p class="mid">miles</p><div class="spacer"></div><p class="txt">${mileRef(s.miles)}</p><p class="small">Average ride: ${n1(s.miles / s.rides)} miles.</p>`);
+  const hrs = s.mins / 60;
+  T.push(`<span class="kicker">Time</span><div class="huge">${n0(hrs)}</div><p class="mid">hours in the back seat</p><div class="spacer"></div><p class="txt">Enough time to watch ${n0(hrs / 2)} movies. Or one very long podcast.</p><p class="small">Average ride: ${Math.round(s.mins / s.rides)} minutes.</p>`);
+  T.push(`<span class="kicker">Where you went</span><p class="big">Your top 5</p><ol>${s.dests.slice(0, 5).map((d, i) => `<li><b>${i + 1}</b><span>${esc(nm(d.k))}</span><span class="ct">${d.n}</span></li>`).join("")}</ol><div class="spacer"></div><p class="txt">${esc(nm(s.dests[0].k))} got ${pct(s.dests[0].n / s.rides)} of your drop-offs.</p>`);
+  T.push(`<span class="kicker">Around the clock</span>${clockSVG(s.hours, paper)}<div class="grid2"><div class="tile"><span class="l">Earliest pickup</span><span class="v">${time(s.earliest.start)}</span><span class="l">${date(s.earliest.start)}, to ${esc(nm(s.earliest.to))}</span></div><div class="tile"><span class="l">Latest pickup</span><span class="v">${time(s.latest.start)}</span><span class="l">${date(s.latest.start)}, to ${esc(nm(s.latest.to))}</span></div></div>`);
+  T.push(`<span class="kicker">Extremes</span><p class="mid">Shortest and longest</p><div class="grid2">
+    <div class="tile"><span class="l">Shortest</span><span class="v">${n1(s.shortMi.miles)} mi</span><span class="l">to ${esc(nm(s.shortMi.to))}. You could have walked.</span></div>
+    <div class="tile"><span class="l">Longest</span><span class="v">${n1(s.longMi.miles)} mi</span><span class="l">${esc(nm(s.longMi.from))} to ${esc(nm(s.longMi.to))}</span></div>
+    <div class="tile"><span class="l">Quickest</span><span class="v">${s.shortMin.mins} min</span><span class="l">${date(s.shortMin.start)}</span></div>
+    <div class="tile"><span class="l">Slowest</span><span class="v">${s.longMin.mins} min</span><span class="l">${n1(s.longMin.miles)} mi, ${date(s.longMin.start)}</span></div></div>`);
+  T.push(`<span class="kicker">Money</span><p class="mid">You spent</p><div class="big num">${$$(s.spend, cur)}</div><div class="spacer"></div><div class="grid2"><div class="tile"><span class="l">Per ride</span><span class="v">${$$(s.avgFare, cur)}</span></div><div class="tile"><span class="l">Priciest</span><span class="v">${$$(s.priciest.fare, cur)}</span><span class="l">${date(s.priciest.start)}</span></div></div><p class="small">Biggest month: ${MON_LONG[s.months.indexOf(Math.max(...s.months))]}.</p>`);
+  T.push(`<span class="kicker">Your rhythm</span><p class="mid">Favorite day</p><div class="big">${DOW_LONG[s.busyDow]}</div><div class="spacer"></div><div class="grid2"><div class="tile"><span class="l">Busiest month</span><span class="v">${MON[s.busyMonth]}</span></div><div class="tile"><span class="l">Longest streak</span><span class="v">${s.streak} days</span></div><div class="tile"><span class="l">Busiest day</span><span class="v">${s.busyDay.n} rides</span><span class="l">${date(s.busyDay.date)}</span></div><div class="tile"><span class="l">Days with a ride</span><span class="v">${s.activeDays}</span></div></div>`);
+  const [pn, pw] = s.persona[0];
+  T.push(`<span class="kicker">Your rider type</span><p class="mid">You are a</p><div class="big">${pn}.</div><p class="txt">${esc(opts.hidePlaces ? pw.replace(/: .*$/, ".") : pw)}</p><div class="spacer"></div>${s.persona.slice(1, 3).map(p => `<div class="tile"><span class="l">Also a bit of a</span><span class="v">${p[0]}</span></div>`).join("")}`);
+  T.push(`<span class="kicker">Lifetime</span><p class="mid">Since ${life.first.start.getFullYear()}</p><div class="big">${n0(life.rides)} rides</div>${sparkYears(life.years, paper)}<div class="spacer"></div><div class="grid2"><div class="tile"><span class="l">Miles</span><span class="v">${n0(life.miles)}</span></div><div class="tile"><span class="l">Spent</span><span class="v">${$$(life.spend, life.currency)}</span></div></div><p class="small">First ride: ${dateY(life.first.start)}.</p>`);
+  T.push(`<span class="kicker">Your ${y} on one card</span><p class="mid">${pn}</p><div class="grid2">
+    <div class="tile"><span class="l">Rides</span><span class="v">${n0(s.rides)}</span></div>
+    <div class="tile"><span class="l">Miles</span><span class="v">${n0(s.miles)}</span></div>
+    <div class="tile"><span class="l">Hours</span><span class="v">${n0(hrs)}</span></div>
+    <div class="tile"><span class="l">Spent</span><span class="v">${$$(s.spend, cur)}</span></div></div>
+    <p class="txt">Top spot: ${esc(nm(s.dests[0].k))}</p><p class="txt">Favorite day: ${DOW_LONG[s.busyDow]}</p><div class="spacer"></div><p class="small">Make yours. Your data stays on your phone.</p>`);
+  rail.innerHTML = T.map((t, i) => card(i, T.length, COLORS[i % COLORS.length], t, y)).join("");
+}
+
+/* ---------- dashboard ---------- */
+function niceMax(v) { if (v <= 0) return 1; const p = 10 ** Math.floor(Math.log10(v)), f = v / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p; }
+function barChart(vals, labels, fmt, tipLabel, labelEvery = 1) {
+  const W = 640, H = 230, L = 52, B = 24, T = 10, iw = W - L - 8, ih = H - B - T;
+  const max = niceMax(Math.max(...vals)), bw = iw / vals.length, gap = Math.min(6, bw * 0.25);
+  let g = "";
+  for (let i = 0; i <= 4; i++) { const v = max * i / 4, y = T + ih - ih * i / 4; g += `<line class="grid" x1="${L}" x2="${W - 8}" y1="${y}" y2="${y}"/><text x="${L - 8}" y="${y + 4}" text-anchor="end">${fmt(v, true)}</text>`; }
+  vals.forEach((v, i) => {
+    const x = L + i * bw + gap / 2, w = bw - gap, bh = (v / max) * ih, y = T + ih - bh, r = Math.min(4, w / 2, bh);
+    const d = bh > 0 ? `M${x},${T + ih} V${y + r} Q${x},${y} ${x + r},${y} H${x + w - r} Q${x + w},${y} ${x + w},${y + r} V${T + ih} Z` : "";
+    g += `<g data-tip="${esc(tipLabel(i))}: ${esc(fmt(v))}"><rect class="hit" x="${L + i * bw}" y="${T}" width="${bw}" height="${ih}"/>${d ? `<path class="bar" d="${d}"/>` : ""}</g>`;
+    if (i % labelEvery === 0) g += `<text x="${L + i * bw + bw / 2}" y="${H - 6}" text-anchor="middle">${labels[i]}</text>`;
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Bar chart">${g}</svg>`;
+}
+const HEAT = ["#1e2128", "#3a3420", "#6b5a1e", "#a8861f", "#ffd23f"];
+function buildDash() {
+  const sc = dashScope, s = stats(inScope(TRIPS, sc));
+  if (!s) return;
+  const cur = s.currency;
+  const prev = sc === "all" ? null : stats(inScope(TRIPS, sc - 1));
+  const dl = (a, b, inv) => { if (!prev) return `<span class="d">${sc === "all" ? `${Object.keys(s.years).length} years` : "first year"}</span>`; const d = (a - b) / b; const up = d >= 0; return `<span class="d ${up !== !!inv ? "up" : "down"}">${up ? "+" : "−"}${pct(Math.abs(d))} vs ${sc - 1}</span>`; };
+  const k = (l, v, d) => `<div class="kpi"><span class="l">${l}</span><span class="v">${v}</span>${d}</div>`;
+  $("#kpis").innerHTML = [
+    k("Rides", n0(s.rides), dl(s.rides, prev?.rides)),
+    k("Spent", $$(s.spend, cur), dl(s.spend, prev?.spend, true)),
+    k("Miles", n0(s.miles), dl(s.miles, prev?.miles)),
+    k("Hours", n0(s.mins / 60), dl(s.mins, prev?.mins)),
+    k("Per ride", $$(s.avgFare, cur, 2), dl(s.avgFare, prev?.avgFare, true)),
+    k("Canceled", n0(s.canceled), `<span class="d">${pct(s.canceled / (s.rides + s.canceled))} of requests</span>`)
+  ].join("");
+  const mfmt = (v, axis) => opts.hideMoney ? "••" : axis && v >= 1000 ? money(v / 1000, cur, v % 1000 ? 1 : 0) + "k" : money(v, cur);
+  if (sc === "all") {
+    const ys = Object.keys(s.years).map(Number).sort();
+    $("#spendTitle").textContent = "Spend by year";
+    $("#spendChart").innerHTML = barChart(ys.map(y => s.years[y].spend), ys.map(y => "'" + String(y).slice(2)), mfmt, i => `${ys[i]}, ${s.years[ys[i]].rides} rides`);
+  } else {
+    $("#spendTitle").textContent = "Spend by month";
+    $("#spendChart").innerHTML = barChart(s.months, MON.map(m => m[0]), mfmt, i => `${MON_LONG[i]}, ${s.monthRides[i]} rides`);
+  }
+  $("#hourChart").innerHTML = barChart(s.hours, s.hours.map((_, h) => h === 0 ? "12a" : h === 12 ? "12p" : h < 12 ? h + "a" : (h - 12) + "p"), (v) => n0(v) + (v === 1 ? " ride" : " rides"), i => `${time(new Date(2000, 0, 1, i))} to ${time(new Date(2000, 0, 1, i + 1))}`, 6).replace(/ rides<\/text>/g, "</text>").replace(/ ride<\/text>/g, "</text>");
+  // heatmap
+  const hmax = Math.max(...s.heat.flat(), 1);
+  const step = v => v === 0 ? 0 : Math.min(4, 1 + Math.floor((v / hmax) * 3.999));
+  let hh = `<span></span>` + Array.from({ length: 24 }, (_, h) => `<span class="hl">${h % 6 === 0 ? (h === 0 ? "12a" : h === 12 ? "12p" : h < 12 ? h + "a" : (h - 12) + "p") : ""}</span>`).join("");
+  [1, 2, 3, 4, 5, 6, 0].forEach(w => { hh += `<span class="lab">${DOW[w]}</span>` + s.heat[w].map((v, h) => `<span class="c" style="background:${HEAT[step(v)]}" data-tip="${DOW_LONG[w]}, ${time(new Date(2000, 0, 1, h))}: ${v} ride${v === 1 ? "" : "s"}"></span>`).join(""); });
+  $("#heat").innerHTML = hh;
+  $("#heatLegend").innerHTML = `Fewer ${HEAT.map(c => `<i style="background:${c}"></i>`).join("")} More`;
+  // records
+  const rt = t => `${esc(nm(t.from))} → ${esc(nm(t.to))}`;
+  const row = (l, v, t) => t ? `<tr><td>${l}</td><td class="r">${v}</td><td>${dateY(t.start)}<span class="sub">${rt(t)}</span></td></tr>` : "";
+  $("#records").innerHTML = `<tr><th>Record</th><th class="r">Value</th><th>When and where</th></tr>` + [
+    row("Shortest distance", `${n1(s.shortMi.miles)} mi`, s.shortMi),
+    row("Longest distance", `${n1(s.longMi.miles)} mi`, s.longMi),
+    row("Shortest time", `${s.shortMin.mins} min`, s.shortMin),
+    row("Longest time", dur(s.longMin.mins), s.longMin),
+    row("Earliest pickup", time(s.earliest.start), s.earliest),
+    row("Latest pickup", time(s.latest.start), s.latest),
+    row("Priciest ride", $$(s.priciest.fare, cur, 2), s.priciest),
+    row("Cheapest ride", $$(s.cheapest.fare, cur, 2), s.cheapest),
+    s.worstPerMi ? row("Most per mile", opts.hideMoney ? "••" : `${money(s.worstPerMi.fare / s.worstPerMi.miles, cur, 2)}/mi`, s.worstPerMi) : "",
+    s.fastest ? row("Fastest average", `${Math.round(s.fastest.miles / s.fastest.mins * 60)} mph`, s.fastest) : "",
+    row("First ride", time(s.first.start), s.first),
+    row("Most recent ride", time(s.last.start), s.last)
+  ].join("");
+  $("#dests").innerHTML = `<tr><th>Place</th><th class="r">Rides</th><th class="r">Spent</th></tr>` + s.dests.slice(0, 8).map(d => `<tr><td>${esc(nm(d.k))}</td><td class="r">${d.n}</td><td class="r">${$$(d.spend, cur)}</td></tr>`).join("");
+  $("#routes").innerHTML = `<tr><th>Route</th><th class="r">Rides</th><th class="r">Avg mi</th></tr>` + s.routes.slice(0, 6).map(d => { const [a, b] = d.k.split(" → "); return `<tr><td>${esc(nm(a))} → ${esc(nm(b))}</td><td class="r">${d.n}</td><td class="r">${n1(d.miles / d.n)}</td></tr>`; }).join("");
+  const pmax = s.products[0].n;
+  $("#products").innerHTML = s.products.slice(0, 6).map(p => `<div class="hbar" data-tip="${esc(p.k)}: ${p.n} rides, ${esc($$(p.spend, cur))}"><span>${esc(p.k)}</span><span class="track"><span class="fill" style="display:block;width:${(p.n / pmax) * 100}%"></span></span><span class="n">${pct(p.n / s.rides)}</span></div>`).join("");
+  $("#rhythm").innerHTML = [
+    ["Favorite day", DOW_LONG[s.busyDow]], ["Busiest month", MON_LONG[s.busyMonth]],
+    ["Busiest single day", `${s.busyDay.n} rides, ${dateY(s.busyDay.date)}`], ["Longest streak", `${s.streak} days in a row`],
+    ["Days with a ride", n0(s.activeDays)], ["Cities", s.cities.map(c => c.k).slice(0, 4).join(", ") + (s.cities.length > 4 ? ` +${s.cities.length - 4}` : "")],
+    ["Rider type", s.persona.map(p => p[0]).join(", ")]
+  ].map(([a, b]) => `<tr><td>${a}</td><td class="r">${esc(b)}</td></tr>`).join("");
+}
+
+/* ---------- pills ---------- */
+function pills(el, items, current, onPick) {
+  el.innerHTML = items.map(([v, l]) => `<button type="button" class="pill" data-v="${v}" aria-pressed="${String(v) === String(current)}">${l}</button>`).join("");
+  el.onclick = e => { const b = e.target.closest(".pill"); if (!b) return; const v = b.dataset.v === "all" ? "all" : +b.dataset.v; onPick(v); };
+}
+function renderAll() {
+  placeAlias = new Map();
+  const ys = yearsOf(TRIPS);
+  if (!ys.includes(storyYear)) storyYear = ys[ys.length - 1];
+  if (dashScope !== "all" && !ys.includes(dashScope)) dashScope = ys[ys.length - 1];
+  pills($("#storyYears"), ys.slice(-5).map(y => [y, y]), storyYear, v => { storyYear = v; renderAll(); });
+  pills($("#dashYears"), [...ys.map(y => [y, y]), ["all", "All time"]], dashScope, v => { dashScope = v; renderAll(); });
+  buildCards(); buildDash();
+}
+
+/* ---------- interactions ---------- */
+const rail = $("#rail");
+const cardStep = () => { const c = rail.querySelector(".card"); return c ? c.getBoundingClientRect().width + 18 : 300; };
+$("#prev").onclick = () => rail.scrollBy({ left: -cardStep(), behavior: "smooth" });
+$("#next").onclick = () => rail.scrollBy({ left: cardStep(), behavior: "smooth" });
+rail.addEventListener("keydown", e => { if (e.key === "ArrowRight") { e.preventDefault(); $("#next").click(); } if (e.key === "ArrowLeft") { e.preventDefault(); $("#prev").click(); } });
+rail.addEventListener("click", e => { const c = e.target.closest(".card"); if (!c) return; const r = c.getBoundingClientRect(); (e.clientX - r.left < r.width / 3 ? $("#prev") : $("#next")).click(); });
+$("#safeToggle").onchange = e => rail.classList.toggle("show-safe", e.target.checked);
+$("#hidePlaces").onchange = e => { opts.hidePlaces = e.target.checked; renderAll(); };
+$("#hideMoney").onchange = e => { opts.hideMoney = e.target.checked; renderAll(); };
+
+let toastT;
+function toast(msg) { const t = $("#toast"); t.textContent = msg; t.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => t.style.opacity = 0, 2600); }
+document.querySelectorAll(".share-actions button").forEach(b => b.onclick = () => toast({ ig: "Mockup: on a phone this opens the share sheet with the card attached.", save: "Mockup: this saves the card as a 1080 x 1920 PNG.", all: "Mockup: this saves all 12 cards in one zip." }[b.dataset.act]));
+
+const tip = $("#tip");
+document.addEventListener("pointermove", e => {
+  const el = e.target.closest && e.target.closest("[data-tip]");
+  if (!el) { tip.style.opacity = 0; return; }
+  tip.textContent = el.dataset.tip; tip.style.opacity = 1;
+  const x = Math.min(e.clientX + 14, window.innerWidth - tip.offsetWidth - 8), y = e.clientY - tip.offsetHeight - 12;
+  tip.style.left = x + "px"; tip.style.top = (y < 8 ? e.clientY + 18 : y) + "px";
+});
+
+/* import */
+const status = $("#status");
+function setStatus(msg, err) { status.textContent = msg; status.classList.toggle("err", !!err); }
+function load(text, name) {
+  try {
+    const t = tripsFromCSV(text);
+    TRIPS = t; isSample = false;
+    const ys = yearsOf(t); storyYear = ys[ys.length - 1]; dashScope = storyYear;
+    $("#dataNote").textContent = `Showing your file (${name}): ${t.length.toLocaleString("en-US")} trips. It lives only in this tab.`;
+    setStatus(`Loaded ${t.length.toLocaleString("en-US")} trips from ${name}.`);
+    renderAll(); location.hash = "story";
+  } catch (err) { setStatus(err.message, true); }
+}
+function readFile(f) { if (!f) return; if (/\.zip$/i.test(f.name)) { setStatus("This mockup reads the CSV only. Open the zip and drop the trips_data CSV from the Rider folder.", true); return; } const r = new FileReader(); r.onload = () => load(String(r.result), f.name); r.onerror = () => setStatus("We could not read that file.", true); r.readAsText(f); }
+$("#file").onchange = e => readFile(e.target.files[0]);
+const drop = $("#drop");
+["dragenter", "dragover"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.add("over"); }));
+["dragleave", "drop"].forEach(ev => drop.addEventListener(ev, e => { e.preventDefault(); drop.classList.remove("over"); }));
+drop.addEventListener("drop", e => readFile(e.dataTransfer.files[0]));
+function backToSample(msg) { TRIPS = sampleTrips2(); isSample = true; storyYear = 2026; dashScope = 2026; $("#dataNote").textContent = "Showing sample data: 1,150-ish made-up rides in Seattle, 2016 to 2026. Load your own file in \"Get your data\" below."; setStatus(msg); $("#file").value = ""; renderAll(); }
+const SAMPLE = TRIPS; const sampleTrips2 = () => SAMPLE;
+$("#useSample").onclick = () => backToSample("Back to sample data.");
+$("#wipe").onclick = () => backToSample(isSample ? "Nothing to delete. You are looking at sample data." : "Deleted. Your file is gone from this tab.");
+$("#exportJson").onclick = () => {
+  const s = stats(TRIPS); if (!s) return;
+  const out = { rides: s.rides, spend: Math.round(s.spend), currency: s.currency, miles: Math.round(s.miles), hours: Math.round(s.mins / 60), years: s.years, topPlaces: s.dests.slice(0, 10).map(d => ({ place: d.k, rides: d.n })) };
+  try { const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 2)], { type: "application/json" })); a.download = "rearview-stats.json"; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 1000); } catch { }
+  toast("Stats file built. If your browser blocks downloads here, open the mockup from the repo.");
+};
+
+storyYear = 2026; dashScope = 2026;
+renderAll();
+})();
+</script>
+</body>
+</html>
