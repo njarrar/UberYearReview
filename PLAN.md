@@ -104,6 +104,18 @@ The v2 page still felt machine made: a row of cards in a scroll box, then a stac
 - **Fewer boxes.** The dashboard drops its panels for plain rules and big numbers. Short handwritten notes point at what to do.
 - **Light page, not a dark app.** The page is printed paper with black ink and one taxi yellow. The top of the page is a yellow poster, buttons look like stickers with a hard ink edge, and yellow works as a highlighter on key words and numbers. Dark stays only inside the cards that are dark in real life (mirror, dashboard gauges, the departure board).
 
+### v7: get people to their own rides
+
+A first visit has no file, and Uber takes 1 to 3 days to send one. v6 hid that step at the very bottom of an 8,800 px phone page, behind three "Use my rides" buttons that only scrolled down. v7 fixes the path:
+
+- **Start the wait on the first screen.** The hero offers "Add my Uber file" (opens the file picker) and a real link to Uber's Download your data page, with "It takes 1 to 3 days, so start now." Step 1 in the guide is a link too, not code you can't tap.
+- **One action, always in reach.** The top bar sticks and holds "Add my file". You can drop the file anywhere on the page, not just in the box at the bottom.
+- **Say when the numbers are made up.** A "Sample rides" tag sits on the player, and the dashboard says "Made-up rides. Add yours" until you load a file. Loading one shows a short note and starts your story.
+- **On a phone, the story comes first.** The player sits right under the headline, and the 13 cards move from a seven-screen pile into one row you swipe. The phone page is 21% shorter.
+- **A native year picker.** The year pills under the player were cut off at the edge. A native select replaces them there, and on the phone dashboard, where it sticks to the top so you always know which year you are looking at.
+- **Year by year.** A new panel at the top of the dashboard compares every year side by side: a bar chart you can switch between rides, spend, miles, hours, per ride and days with a ride, plus a table with each year's change from the year before and an All time total. Tap a year to see that year across the page. The All time view stays in the year picker.
+- **Thumb-sized controls.** Switches, pickers and buttons are at least 44 px tall.
+
 ### Can we show the car make and model?
 
 No. We checked: Uber's data export lists the **ride type** (UberX, Comfort, UberXL, Black, Green) but not the car's make, model or plate. Uber's help pages say the app shows the car only during the ride, and we found no source that says receipts or the export keep it. So the garage card draws a car shape per ride type, and says plainly that Uber's file does not name the car. If a later export or receipt adds it, the card can show real models.
