@@ -102,6 +102,7 @@ The v2 page still felt machine made: a row of cards in a scroll box, then a stac
 - **Cards laid out like prints on a table.** All 13 sit in a loose pile, tilted, some with tape. Tap one to play it in the player. The privacy switches sit right next to them.
 - **Paper feels like paper.** A light grain on the punch card, receipt, notes, logbook and passport.
 - **Fewer boxes.** The dashboard drops its panels for plain rules and big numbers. Short handwritten notes point at what to do.
+- **Light page, not a dark app.** The page is printed paper with black ink and one taxi yellow. The top of the page is a yellow poster, buttons look like stickers with a hard ink edge, and yellow works as a highlighter on key words and numbers. Dark stays only inside the cards that are dark in real life (mirror, dashboard gauges, the departure board).
 
 ### Can we show the car make and model?
 
