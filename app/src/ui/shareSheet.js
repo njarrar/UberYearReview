@@ -24,6 +24,10 @@ export function createShareSheet(ctx) {
   const shareNativeBtn = document.getElementById("shareNativeBtn");
   const downloadBtn = document.getElementById("shareDownloadBtn");
   const copyBtn = document.getElementById("shareCopyBtn");
+  const prevBtn = document.getElementById("sharePrevBtn");
+  const nextBtn = document.getElementById("shareNextBtn");
+  const countEl = document.getElementById("shareCount");
+  const netsEl = document.getElementById("shareNets");
 
   let activeCardIndex = 0;
   let preRenderedFile = null;
@@ -45,6 +49,15 @@ export function createShareSheet(ctx) {
     }
     previewStage.innerHTML = renderCardHtml(card);
     previewStage.classList.toggle("show-safe", Boolean(ctx.opts.showSafe));
+    if (countEl) countEl.textContent = `${activeCardIndex + 1} of ${ctx.cards.length}`;
+  }
+
+  function move(step) {
+    const total = ctx.cards?.length || 0;
+    if (!total) return;
+    activeCardIndex = (activeCardIndex + step + total) % total;
+    renderPreview();
+    preRenderPng();
   }
 
   function renderRenameInputs() {
@@ -251,6 +264,56 @@ export function createShareSheet(ctx) {
     }
   };
 
+  // Post it on: copy (or save) the picture, then open the site in a new tab.
+  const NETS = {
+    ig: ["Instagram", "https://www.instagram.com/"],
+    x: ["X", "https://x.com/compose/post"],
+    fb: ["Facebook", "https://www.facebook.com/"],
+    li: ["LinkedIn", "https://www.linkedin.com/feed/?shareActive=true"],
+    wa: ["WhatsApp", "https://web.whatsapp.com/"],
+    th: ["Threads", "https://www.threads.com/"]
+  };
+  const pasteKey = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent || "") ? "Cmd+V" : "Ctrl+V";
+  const onNet = async e => {
+    const btn = e.target.closest("button.net[data-net]");
+    if (!btn || !NETS[btn.dataset.net]) return;
+    const [name, url] = NETS[btn.dataset.net];
+    // Open the tab now, while the click still counts, so pop-up blockers let it through.
+    const tab = window.open("about:blank", "_blank");
+    let msg;
+    try {
+      if (btn.dataset.net !== "ig" && await copyCardPng(activeCardIndex, { ...ctx, preRenderedFile })) {
+        msg = `Copied. In ${name}, start a post and press ${pasteKey}.`;
+      } else {
+        await downloadCardPng(activeCardIndex, { ...ctx, preRenderedFile });
+        msg = btn.dataset.net === "ig"
+          ? "Saved. On Instagram, click Create, then pick the file from Downloads."
+          : `This browser can't copy pictures, so it saved it. In ${name}, add the file from Downloads.`;
+      }
+    } catch {
+      if (tab) tab.close();
+      ctx.toast("Could not make the picture in this browser.");
+      return;
+    }
+    if (tab) {
+      tab.opener = null;
+      tab.location.href = url;
+    } else {
+      window.open(url, "_blank", "noopener");
+    }
+    ctx.toast(msg);
+  };
+
+  if (prevBtn) prevBtn.addEventListener("click", () => move(-1));
+  if (nextBtn) nextBtn.addEventListener("click", () => move(1));
+  if (netsEl) netsEl.addEventListener("click", onNet);
+  if (dialog) {
+    dialog.addEventListener("keydown", e => {
+      if (e.target.closest("input")) return;
+      if (e.key === "ArrowLeft") move(-1);
+      else if (e.key === "ArrowRight") move(1);
+    });
+  }
   if (shareNativeBtn) shareNativeBtn.addEventListener("click", onShareNative);
   if (downloadBtn) downloadBtn.addEventListener("click", onDownload);
   if (copyBtn) copyBtn.addEventListener("click", onCopy);

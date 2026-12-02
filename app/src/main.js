@@ -912,15 +912,13 @@ if (safeToggleEl) {
 
 // Pile click & keyboard selection
 const pileGridEl = document.getElementById("pileGrid");
-const playerWrapEl = document.getElementById("player");
 if (pileGridEl) {
   const openSnap = snap => {
     const i = Number(snap.dataset.i);
     if (!Number.isFinite(i)) return;
+    // Show the card big, ready to save or share.
     player.show(i, 0, true);
-    if (playerWrapEl && typeof playerWrapEl.scrollIntoView === "function") {
-      playerWrapEl.scrollIntoView({ behavior: calmMq.matches ? "auto" : "smooth", block: "center" });
-    }
+    shareSheet.open(i);
   };
   pileGridEl.addEventListener("click", e => {
     const snap = e.target.closest(".snap[data-i]");

@@ -1882,6 +1882,55 @@
     flex-wrap: wrap;
   }
 
+  .share-nav {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    margin-top: 10px;
+  }
+
+  .share-count {
+    font-family: var(--mono);
+    font-size: 0.8125rem;
+    color: var(--pg-soft);
+    min-width: 5.5em;
+    text-align: center;
+  }
+
+  .share-nets {
+    display: grid;
+    gap: 6px;
+  }
+
+  .share-nets h3 {
+    font-size: 0.875rem;
+    margin: 4px 0 2px;
+  }
+
+  .share-nets .net {
+    display: grid;
+    gap: 2px;
+    text-align: left;
+    padding: 8px 12px;
+    min-height: 44px;
+    border: 1.5px solid var(--pg-rule);
+    border-radius: 8px;
+    background: var(--pg-2);
+    color: var(--pg-ink);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .share-nets .net:hover {
+    border-color: var(--pg-ink);
+  }
+
+  .share-nets .net span {
+    font-size: 0.75rem;
+    color: var(--pg-soft);
+  }
+
   /* =========================================================================
    * GLOBAL OVERLAYS (#dragVeil, #tip, #toast)
    * ========================================================================= */

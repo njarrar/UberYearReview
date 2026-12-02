@@ -362,6 +362,11 @@
     <div class="sheet-body share-grid">
       <div class="share-preview-col">
         <div class="share-preview-stage" id="sharePreviewStage"></div>
+        <div class="share-nav">
+          <button type="button" class="btn small" id="sharePrevBtn" aria-label="Card before">&larr;</button>
+          <span class="share-count" id="shareCount" aria-live="polite"></span>
+          <button type="button" class="btn small" id="shareNextBtn" aria-label="Next card">&rarr;</button>
+        </div>
       </div>
 
       <div class="share-controls-col">
@@ -381,6 +386,17 @@
           <button type="button" class="btn primary" id="shareNativeBtn">Share card</button>
           <button type="button" class="btn" id="shareDownloadBtn">Download PNG (1080x1920)</button>
           <button type="button" class="btn" id="shareCopyBtn">Copy image</button>
+        </div>
+
+        <div class="share-nets" id="shareNets">
+          <h3>Post it on</h3>
+          <button class="net" type="button" data-net="ig"><b>Instagram</b><span>Saves the picture and opens Instagram. Click Create, then pick the file.</span></button>
+          <button class="net" type="button" data-net="x"><b>X</b><span>Copies the picture and opens a new post. Paste it in.</span></button>
+          <button class="net" type="button" data-net="fb"><b>Facebook</b><span>Copies the picture and opens Facebook. Start a post and paste it in.</span></button>
+          <button class="net" type="button" data-net="li"><b>LinkedIn</b><span>Copies the picture and opens a new post. Paste it in.</span></button>
+          <button class="net" type="button" data-net="wa"><b>WhatsApp</b><span>Copies the picture and opens WhatsApp Web. Paste it into a chat.</span></button>
+          <button class="net" type="button" data-net="th"><b>Threads</b><span>Copies the picture and opens Threads. Paste it into a new thread.</span></button>
+          <p class="share-rename-note">No website can put a picture in your Instagram story for you. Stories post from the phone app, so send the saved picture to your phone first.</p>
         </div>
       </div>
     </div>
