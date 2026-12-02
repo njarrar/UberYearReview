@@ -13,7 +13,11 @@ Status: research and design. Nothing to install yet.
 
 The mockup can also pull rides straight from the Uber receipts in your Gmail, in the tab, with a read-only token it gives back when done. See [research/04-email-receipts.md](research/04-email-receipts.md) for why this way and what receipts hold.
 
-**Live page:** https://njarrar.github.io/UberYearReview/ (served from the `gh-pages` branch). Dropping a CSV, .eml or .mbox file works there as is. The Gmail button needs a Google client ID, which you make once:
+**Live page:** https://njarrar.github.io/UberYearReview/ (served from the `gh-pages` branch). Press **Read my Gmail receipts** and it works, with no setup: the page has its Google client ID built in.
+
+While the Google app is in **Testing**, only Gmail addresses on its test user list can sign in (up to 100). Add people under Google Auth Platform, **Audience**, **Test users**. Opening it to everyone needs Google's review of the Gmail scope.
+
+To host the page somewhere else, make your own client ID with the steps below and open the page with `?gclient=YOUR_CLIENT_ID`.
 
 ### 1. Make a Google Cloud project
 
@@ -37,7 +41,7 @@ The mockup can also pull rides straight from the Uber receipts in your Gmail, in
 
 ### 4. Try it
 
-1. Open `https://njarrar.github.io/UberYearReview/?gclient=YOUR_CLIENT_ID`.
+1. Open the page (with `?gclient=YOUR_CLIENT_ID` if you made your own).
 2. Scroll to **Can't wait for the file?** and press **Read my Gmail receipts**.
 3. Pick your account. Google warns **Google hasn't verified this app**; that is expected in Testing. Press **Continue**, allow read access, then **Continue** again.
 4. Wait while it reads. A few thousand receipts take a few minutes. The story and dashboard then switch to your rides. The page gives the access back when it finishes.
