@@ -14,7 +14,7 @@ Rearview is a fan project. It is not made by, linked to, or endorsed by Uber.
 
 **The recap.** 13 story cards, each sized 1080 by 1920 for Instagram, TikTok or WhatsApp. Each card is a real object from a ride: a rearview mirror, a punch card with a hole for every day you rode, an odometer, a split-flap board, highway exit signs for your top places, a departure board for your earliest and latest pickups, a tape measure, a receipt, a license plate and a passport. Tap the sides to skip, hold to pause. Hide place names or money before you share.
 
-**Save and share.** Click any card to see it big. From there you can save it as a 1080 by 1920 PNG, copy it, or share it. Where the browser has a share menu for files (phones, Safari, Edge, Chrome on Windows), Share sends the picture straight to an app, and on a phone that menu includes Instagram stories. Elsewhere each site button copies or saves the picture and opens the site: Instagram, X, Facebook, LinkedIn, WhatsApp Web or Threads. No website can post to an Instagram story for you, so on a computer the card has to reach your phone first (AirDrop works on a Mac). **Save all 13** gives you one zip. The pictures are made in the tab; nothing is uploaded.
+**Save and share.** Click any card to see it big, and step through the others with the arrows. From there you can save it as a 1080 by 1920 PNG, copy it, or share it. Where the browser has a share menu for files (phones, Safari, Edge, Chrome on Windows), Share sends the picture straight to an app, and on a phone that menu includes Instagram stories. Elsewhere each site button copies or saves the picture and opens the site: Instagram, X, Facebook, LinkedIn, WhatsApp Web or Threads. No website can post to an Instagram story for you, so on a computer the card has to reach your phone first (AirDrop works on a Mac). **Save all 13** gives you one zip. The pictures are made in the tab; nothing is uploaded.
 
 ![The 13 recap cards laid out on a table](docs/images/pile.jpg)
 
@@ -66,34 +66,34 @@ Not on Gmail, or don't want to sign in? Save the receipts as files and drop them
 ## Privacy
 
 - All reading and math happens in your browser tab. Rearview has no back end and no database.
-- Nothing is saved: your rides live in the tab's memory and are gone when you close it or press **Delete my data**.
-- Gmail access is read-only, used for one search, kept only in memory, and revoked when the import ends. Rearview never sends, changes or deletes mail.
+- Your rides live in the tab's memory and are gone when you close it or press **Clear my data**. The only thing kept in the browser is your miles or km choice. If a Gmail import stops part way, the rides read so far are kept in the browser so you can pick up where you left off; that copy is deleted when the import ends, after 48 hours, or when you press **Clear my data**.
+- Google's sign-in script loads only when you point at or click a Gmail button. Gmail access is read-only, used for one search, kept only in memory, and revoked when the import ends. Rearview never sends, changes or deletes mail.
 - No analytics, no tracking, no ads.
-- You can hide place names and money on the cards before you share them.
+- You can hide place names and money on the cards before you share them, and street numbers are hidden by default.
 
-Full details: [privacy policy](mockup/privacy.html) and [terms](mockup/terms.html).
+Full details: [privacy policy](app/privacy.html) and [terms](app/terms.html).
 
 ## Run it yourself
 
-There's nothing to install. The app is plain HTML and JavaScript.
+There's nothing to build. The app is plain HTML, CSS and JavaScript modules in `app/`, with no runtime packages. You need Node 20 or later for the dev server and tests.
 
 ```sh
 git clone https://github.com/njarrar/UberYearReview.git
-cd UberYearReview/mockup
-python3 -m http.server 8000
+cd UberYearReview
+npm run serve
 ```
 
-Open http://localhost:8000. The page starts on sample data (about 1,150 made-up rides in Seattle, 2016 to 2026) until you add your own.
-
-File drops work even if you open `index.html` straight from disk. The Gmail button needs the page served over http or https.
+Open http://127.0.0.1:8000. The dev server sends the same security headers as `app/_headers`. The page starts on sample data until you add your own. Any static server pointed at `app/` works too, but the page needs http or https: browsers don't load JavaScript modules from a file opened straight from disk.
 
 ### Tests
 
 ```sh
-node mockup/test/receipts.test.js
+npm test               # parsing, money, stats, zip and security tests
+npm run check:privacy  # no trackers, no outside fonts or scripts, no inline scripts
+npm run bench          # speed checks on big files
 ```
 
-This runs every receipt layout through all three ways in (.eml, .mbox, Gmail API), plus the money formats. The test receipts in `mockup/test/fixtures.js` copy the structure of real ones with made-up details.
+The test receipts in `tests/fixtures.js` copy the structure of real ones with made-up details.
 
 ## Google setup
 
@@ -102,9 +102,9 @@ The live page has its Google client ID built in, so the Gmail button just works 
 1. In [Google Cloud Console](https://console.cloud.google.com/), make a project and enable the **Gmail API** (APIs & Services, Library).
 2. **Google Auth Platform**, **Get started**: app name `Rearview`, audience **External**. Under **Audience**, add your Gmail as a test user. Under **Data Access**, add `https://www.googleapis.com/auth/gmail.readonly`.
 3. **Clients**, **Create client**, type **Web application**. Under **Authorized JavaScript origins**, add your site's origin (for example `http://localhost:8000` or `https://example.com`, no path, no slash at the end). Copy the Client ID.
-4. Open the page with `?gclient=YOUR_CLIENT_ID`, or set `GOOGLE_CLIENT_ID` in `mockup/index.html`.
+4. Set `PROD_CLIENT_ID` in `app/src/services/gmail.js`. On localhost you can also open the page with `?gclient=YOUR_CLIENT_ID` to try another client without editing the file.
 
-The client ID is not a secret, so it's safe in a URL or in the page.
+The client ID is not a secret, so it's safe in the page.
 
 If it fails: **origin_mismatch** means the origin doesn't match the page's address exactly (a new origin can take a few minutes to start working). **access_denied** means your Gmail isn't a test user. If nothing pops up, allow pop-ups for the page.
 
@@ -113,31 +113,31 @@ If it fails: **origin_mismatch** means the origin doesn't match the page's addre
 `gmail.readonly` is a restricted scope, so Google must review the app before anyone outside the test list can sign in. Everything the review needs is ready:
 
 - [docs/google-verification.md](docs/google-verification.md): step-by-step, with the branding fields, ready-to-paste answers on why the scope is needed, a demo video shot list, how to submit, and a message asking Google to confirm the security assessment doesn't apply (Rearview has no server).
-- `mockup/privacy.html`, `mockup/terms.html`, `mockup/logo.png`: the privacy policy (with Google's Limited Use wording), terms and 120 by 120 logo.
+- `app/privacy.html`, `app/terms.html`, `app/assets/logo.png`: the privacy policy (with Google's Limited Use wording), terms and 120 by 120 logo.
 
 ## Project layout
 
 ```
-mockup/
-  index.html        the app: recap story, cards, dashboard, import
-  receipts.js       reads Uber receipt emails (Gmail API, .eml, .mbox)
-  vendor/           modern-screenshot (MIT), turns a card into a PNG
-  privacy.html      privacy policy
-  terms.html        terms of use
-  logo.svg, .png    app logo
-  test/             receipt fixtures and the Node test
+app/                    everything the site serves
+  index.html            the page
+  privacy.html, terms.html
+  _headers              security headers for hosts that read this file
+  src/domain/           reading CSVs and receipts, money, time zones, places, stats
+  src/services/         zip reader, Gmail import, card pictures and downloads
+  src/workers/          reads big files off the main thread
+  src/ui/               cards, dashboard, story player, import panel, share view
+  styles/               page and card styles
+  fonts/, assets/       self-hosted fonts (SIL Open Font License) and the logo
+tests/                  Node tests and speed checks
+scripts/fetch-fonts.mjs refreshes the font files
 docs/
   google-verification.md   getting through Google's review
   images/                  screenshots for this file
-research/
-  01-getting-uber-data.md        every way to get your Uber history
-  02-shareable-recap-design.md   what makes a recap fun to share
-  03-privacy-first-tech.md       keeping data in the browser
-  04-email-receipts.md           reading rides from receipts
-PLAN.md             the plan for the full app
+research/               notes on Uber data, sharing, privacy and receipts
+PLAN.md                 the plan for the full app
 ```
 
-The live site is served from the `gh-pages` branch, which holds a copy of `mockup/`.
+The live site is served from the `gh-pages` branch, which holds a copy of `app/`. The deploy workflow in `.github/workflows/deploy.yml` runs only when started by hand.
 
 ## What's next
 

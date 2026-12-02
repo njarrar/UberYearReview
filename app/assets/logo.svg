@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" role="img" aria-label="Rearview logo">
+  <defs>
+    <clipPath id="glass-clip">
+      <path d="M 30 45.5 L 90 45.5 Q 99.5 45.5 98 55 L 94.5 79.5 Q 93 88.5 83.5 88.5 L 36.5 88.5 Q 27 88.5 25.5 79.5 L 22 55 Q 20.5 45.5 30 45.5 Z"/>
+    </clipPath>
+  </defs>
+  <rect x="2" y="2" width="116" height="116" rx="25" fill="#F5C83B" stroke="#111318" stroke-width="4"/>
+  <rect x="49" y="21" width="22" height="8" rx="4" fill="#111318"/>
+  <rect x="55.5" y="27" width="9" height="16" fill="#111318"/>
+  <path d="M 28 39 L 92 39 Q 107 39 105 54 L 101 81 Q 99 95 85 95 L 35 95 Q 21 95 19 81 L 15 54 Q 13 39 28 39 Z" fill="#111318"/>
+  <rect x="54" y="93" width="12" height="5" rx="2.5" fill="#111318"/>
+  <path d="M 30 45.5 L 90 45.5 Q 99.5 45.5 98 55 L 94.5 79.5 Q 93 88.5 83.5 88.5 L 36.5 88.5 Q 27 88.5 25.5 79.5 L 22 55 Q 20.5 45.5 30 45.5 Z" fill="#1D2430"/>
+  <g clip-path="url(#glass-clip)">
+    <polygon points="48,56 72,56 94,90 26,90" fill="#141922"/>
+    <line x1="20" y1="56" x2="100" y2="56" stroke="#FFFFFF" stroke-opacity="0.08" stroke-width="1"/>
+    <line x1="48" y1="56" x2="29" y2="89" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="1.5"/>
+    <line x1="72" y1="56" x2="91" y2="89" stroke="#FFFFFF" stroke-opacity="0.16" stroke-width="1.5"/>
+    <polygon points="59.1,57.5 60.9,57.5 61.3,62 58.7,62" fill="#F5C83B"/>
+    <polygon points="58.4,65.5 61.6,65.5 62.3,72.5 57.7,72.5" fill="#F5C83B"/>
+    <polygon points="57.3,76.5 62.7,76.5 63.8,86.5 56.2,86.5" fill="#F5C83B"/>
+    <polygon points="24,44 42,44 27,90 16,90" fill="#FFFFFF" fill-opacity="0.085"/>
+    <polygon points="46,44 51,44 36,90 31,90" fill="#FFFFFF" fill-opacity="0.045"/>
+    <line x1="30" y1="46.5" x2="90" y2="46.5" stroke="#FFFFFF" stroke-opacity="0.14" stroke-width="1.2" stroke-linecap="round"/>
+  </g>
+</svg>

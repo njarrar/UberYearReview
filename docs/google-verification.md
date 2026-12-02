@@ -2,7 +2,7 @@
 
 Rearview asks for `gmail.readonly`, a restricted scope. Until Google reviews the app, only test users (up to 100) can sign in. This file holds everything to paste into Google Cloud, in order.
 
-Pages that are ready in `mockup/`:
+Pages that are ready in `app/`:
 
 | Page | File | URL once on najeeb.net |
 |---|---|---|
@@ -15,7 +15,7 @@ The page will live at `najeeb.net/rearview/`. The pages use `njarrar+rearview@gm
 
 ## Step 0. Before you start (needs the domain)
 
-1. Put the files from `mockup/` on najeeb.net.
+1. Put the files from `app/` on najeeb.net (the whole folder, including `src/`, `styles/`, `fonts/` and `assets/`).
 2. In [Google Search Console](https://search.google.com/search-console), add `najeeb.net` as a Domain property and verify it with the DNS record it gives you. Use the same Google account that owns the Cloud project.
 3. In Google Cloud, **Google Auth Platform**, **Clients**, open `Rearview web`. Under **Authorized JavaScript origins**, add `https://najeeb.net`. Keep `https://njarrar.github.io` while you test.
 
@@ -27,7 +27,7 @@ The page will live at `najeeb.net/rearview/`. The pages use `njarrar+rearview@gm
 |---|---|
 | App name | `Rearview` |
 | User support email | your Gmail (the menu only lists addresses on your account) |
-| App logo | `mockup/logo.png` |
+| App logo | `app/assets/logo.png` |
 | Application home page | `https://najeeb.net/rearview/` |
 | Application privacy policy link | `https://najeeb.net/rearview/privacy.html` |
 | Application terms of service link | `https://najeeb.net/rearview/terms.html` |
@@ -62,7 +62,7 @@ Google wants an unlisted YouTube video, about 2 to 4 minutes, that shows the ful
 4. Allow access. Show the progress in the top bar ("Read 120 of 2,800 receipts...").
 5. Show the result: the recap cards and the dashboard built from the receipts. Say that this is the only thing the data is used for.
 6. Open the browser's developer tools, **Network** tab, and run the import once more (or show the requests from step 4). Show that the only calls carrying mail go to `gmail.googleapis.com`, and that there are no calls to any Rearview server. This is the proof that data stays in the browser.
-7. Show that the access is gone: open `https://myaccount.google.com/connections` and show Rearview is not listed (the page revokes the token when it finishes). Or press **Delete my data** on the page.
+7. Show that the access is gone: open `https://myaccount.google.com/connections` and show Rearview is not listed (the page revokes the token when it finishes). Or press **Clear my data** on the page.
 
 Optional voice-over, one line per shot, is fine. No music needed.
 
