@@ -58,21 +58,29 @@ h2 { font-size: clamp(1.6rem, 3.4vw, 2.3rem); letter-spacing: -0.015em; }
 h3 { font-size: 17px; }
 .lede { color: var(--muted); max-width: 60ch; margin: 0; }
 
-.top { position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20; background: oklch(19% 0.012 260 / .94); border-bottom: 1px solid var(--line); }
+/* paper grain: one noise tile, used on paper cards and, very faint, on the page */
+:root { --grain: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='180' height='180'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 .6 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>"); }
+body::after { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 90; background: var(--grain); opacity: .18; mix-blend-mode: overlay; }
 body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--asphalt); }
-.top .wrap { display: flex; align-items: center; gap: 18px; padding-block: 12px; flex-wrap: wrap; }
+
+.top .wrap { display: flex; align-items: center; gap: 18px; padding-block: 16px; }
 .brand { display: flex; align-items: center; gap: 10px; font: 800 19px/1 var(--body); text-decoration: none; color: var(--chalk); }
 .brand svg { width: 34px; height: 20px; }
-.top nav { display: flex; gap: 2px; margin-left: auto; flex-wrap: wrap; }
-.top nav a { color: var(--muted); text-decoration: none; font-size: 15px; padding: 6px 10px; border-radius: 6px; white-space: nowrap; }
-.top nav a:hover { color: var(--chalk); background: var(--asphalt-2); }
+.top .btn { margin-left: auto; }
 .local { font: 500 13px/1 var(--mono); color: var(--mint); }
 
-.hero .wrap { padding-block: 56px 40px; display: grid; gap: 18px; }
-.hero h1 { font-size: clamp(2.4rem, 7vw, 5rem); letter-spacing: -0.03em; max-width: 13ch; }
-.hero h1 span { color: var(--lane); }
-.lanes { height: 5px; max-width: 360px; background: repeating-linear-gradient(90deg, var(--lane) 0 40px, transparent 40px 66px); }
-.note { font: 500 14px/1.5 var(--mono); color: var(--muted); }
+.hero .wrap { padding-block: 28px 72px; display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 40px 64px; align-items: center; }
+.hero-text { display: grid; gap: 22px; justify-items: start; min-width: 0; }
+.hero h1 { font-size: clamp(2.7rem, 6.4vw, 5.4rem); letter-spacing: -0.035em; line-height: 1.02; max-width: 10ch; overflow-wrap: anywhere; }
+.hero h1 .u { position: relative; white-space: nowrap; color: var(--lane); }
+.hero h1 .u svg { position: absolute; left: -2%; right: -2%; bottom: -.16em; width: 104%; height: .28em; overflow: visible; }
+.hero h1 .u path { fill: none; stroke: var(--lane); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 1; stroke-dashoffset: 0; }
+.hero .lede { font-size: 18px; max-width: 40ch; color: oklch(84% 0.012 260); }
+.hero .row { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; }
+.yearline { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; font: 500 14px/1 var(--mono); color: var(--muted); }
+.note { font: 500 13px/1.5 var(--mono); color: var(--muted); margin: 0; }
+.scrawl { font: 700 25px/1.05 var(--hand); color: var(--lane); transform: rotate(-6deg); margin: 0; position: absolute; left: -170px; top: 40%; width: 150px; text-align: right; }
+.scrawl svg { display: block; width: 90px; height: 52px; margin: 6px 0 0 auto; fill: none; stroke: var(--lane); stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
 
 section.block { border-top: 1px solid var(--line); }
 section.block > .wrap { padding-block: 52px; display: grid; gap: 26px; }
@@ -84,22 +92,19 @@ section.block > .wrap { padding-block: 52px; display: grid; gap: 26px; }
 .pill:hover { color: var(--chalk); }
 .pill[aria-pressed="true"] { background: var(--lane); color: var(--lane-ink); border-color: var(--lane); }
 
-.rail { display: flex; gap: 20px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 4px 2px 20px; min-width: 0; }
-.rail > * { scroll-snap-align: center; flex: 0 0 auto; }
 .controls { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .btn { border: 1px solid var(--line); background: var(--asphalt-2); padding: 9px 14px; border-radius: 8px; cursor: pointer; font-weight: 600; font-size: 15px; white-space: nowrap; }
 .btn:hover { background: var(--asphalt-3); }
+a.btn { text-decoration: none; display: inline-block; }
 .btn:active { transform: translateY(1px); }
 .btn.primary { background: var(--lane); color: var(--lane-ink); border-color: var(--lane); }
 .toggle { display: inline-flex; align-items: center; gap: 8px; font-size: 15px; color: var(--muted); cursor: pointer; }
 .toggle input { accent-color: var(--lane); width: 16px; height: 16px; }
 
 /* ---------- story cards: base ---------- */
-.card { width: min(320px, 78vw); aspect-ratio: 9 / 16; max-width: 100%; border-radius: 18px; position: relative; overflow: hidden; container-type: inline-size; }
+.card { width: 100%; aspect-ratio: 9 / 16; border-radius: 18px; position: relative; overflow: hidden; container-type: inline-size; }
 .card .in { position: absolute; inset: 0; padding: 2.1em 1.4em 1.2em; display: flex; flex-direction: column; gap: .9em; font: 400 4.44cqw/1.35 var(--body); }
-.card .bars { position: absolute; top: .8em; left: 1.4em; right: 1.4em; display: flex; gap: .25em; z-index: 2; }
-.card .bars i { flex: 1; height: .18em; border-radius: .1em; background: currentColor; opacity: .25; }
-.card .bars i.on { opacity: .9; }
+.card.paper::after { content: ""; position: absolute; inset: 0; pointer-events: none; background: var(--grain); opacity: .32; mix-blend-mode: multiply; }
 .card .mark { margin-top: auto; display: flex; justify-content: space-between; font: 800 .72em/1 var(--body); opacity: .8; }
 .card .mark span:last-child { font-family: var(--mono); font-weight: 500; }
 .card .t { font: 800 1.55em/1.05 var(--body); letter-spacing: -0.01em; }
@@ -191,7 +196,7 @@ section.block > .wrap { padding-block: 52px; display: grid; gap: 26px; }
 
 /* 8 receipt */
 .k-receipt { background: oklch(28% 0.02 255); color: var(--ink); }
-.k-receipt .paper { background: var(--paper); padding: 1em .9em 1.6em; transform: rotate(-1.6deg); font: 500 .74em/1.5 var(--mono); --s: .9em; -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / var(--s) 100%; mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / var(--s) 100%; margin-top: .3em; }
+.k-receipt .paper { background: var(--paper); padding: 1em .9em 1.6em; transform: rotate(-1.6deg); font: 500 .9em/1.6 var(--mono); --s: .9em; -webkit-mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / var(--s) 100%; mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / var(--s) 100%; margin-top: .3em; }
 .k-receipt .ctr { text-align: center; }
 .k-receipt .l { display: flex; justify-content: space-between; gap: .5em; }
 .k-receipt .l span:first-child { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
@@ -243,7 +248,6 @@ section.block > .wrap { padding-block: 52px; display: grid; gap: 26px; }
 /* 13 passport */
 .k-pass { background: oklch(95% 0.012 120); color: var(--ink); }
 .k-pass .in { padding: 0; gap: 0; }
-.k-pass .bars { color: var(--ink); }
 .k-pass .map { position: relative; padding: 2.2em 1.1em .6em; background-color: oklch(93% 0.02 170); background-image: repeating-radial-gradient(circle at 18% 120%, transparent 0 .45em, oklch(70% 0.06 200 / .22) .45em calc(.45em + 1px)), repeating-radial-gradient(circle at 90% -20%, transparent 0 .6em, oklch(70% 0.08 320 / .16) .6em calc(.6em + 1px)); border-bottom: 1px solid oklch(80% 0.02 170); }
 .k-pass .map path.r { fill: none; stroke: var(--needle); stroke-linecap: round; }
 .k-pass .map circle { fill: var(--stamp-red); stroke: oklch(98% 0 0); stroke-width: .8; }
@@ -259,28 +263,108 @@ section.block > .wrap { padding-block: 52px; display: grid; gap: 26px; }
 .k-pass .stats span { font: 800 1.6em/1.1 var(--body); }
 .k-pass .mrz { font: 500 .64em/1.4 var(--mono); margin-top: auto; letter-spacing: .03em; overflow: hidden; white-space: nowrap; }
 
-/* ---------- share ---------- */
-.share { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 24px; align-items: start; }
-.panel { background: var(--asphalt-2); border: 1px solid var(--line); border-radius: 12px; padding: 20px; display: grid; gap: 14px; min-width: 0; align-content: start; }
-.panel p { margin: 0; color: var(--muted); font-size: 15px; }
-.share-actions { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
-.share-actions button { display: grid; gap: 8px; justify-items: center; text-align: center; padding: 14px 8px; border-radius: 10px; border: 1px solid var(--line); background: var(--asphalt-3); cursor: pointer; font-size: 14px; }
-.share-actions button:hover { border-color: var(--lane); }
-.share-actions .ic { width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; font: 800 15px/1 var(--body); background: var(--asphalt); border: 1px solid var(--line); }
-.steps-list { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; counter-reset: s; }
-.steps-list li { display: grid; grid-template-columns: 28px 1fr; gap: 10px; font-size: 15px; color: var(--muted); }
-.steps-list li::before { counter-increment: s; content: counter(s); width: 24px; height: 24px; border-radius: 50%; display: grid; place-items: center; background: var(--asphalt-3); color: var(--chalk); font: 700 12px/1 var(--mono); }
-.steps-list b { color: var(--chalk); font-weight: 600; }
+/* ---------- the player: a phone-sized story, like Instagram plays it ---------- */
+.deck { position: relative; width: min(340px, 84vw); display: grid; gap: 14px; }
+.player { position: relative; transform: rotate(1.5deg); border-radius: 20px; box-shadow: 0 30px 60px -20px oklch(5% 0.02 260 / .8), 0 0 0 1px oklch(40% 0.01 260 / .5); outline: none; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+.player:focus-visible { box-shadow: 0 0 0 3px var(--lane); }
+.peek { position: absolute; inset: 0; border-radius: 18px; z-index: -1; }
+.peek.a { background: var(--manila); transform: rotate(-7deg) translate(-16px, 10px); }
+.peek.b { background: var(--sign); transform: rotate(5deg) translate(18px, 16px); }
+.stage { position: relative; border-radius: 18px; overflow: hidden; background: var(--asphalt-2); }
+.pbar { position: absolute; z-index: 6; top: 9px; left: 12px; right: 12px; display: flex; gap: 3px; pointer-events: none; color: var(--chalk); mix-blend-mode: difference; }
+.pbar i { flex: 1; height: 3px; border-radius: 2px; background: oklch(100% 0 0 / .32); overflow: hidden; }
+.pbar b { display: block; height: 100%; width: 0; background: currentColor; }
+.pbar i.done b { width: 100%; }
+.pbar i.run b { animation: fill 6s linear forwards; }
+.player.paused .pbar i.run b, .player.held .pbar i.run b { animation-play-state: paused; }
+@keyframes fill { to { width: 100%; } }
+.tap { position: absolute; z-index: 5; top: 0; bottom: 0; border: 0; background: none; cursor: pointer; padding: 0; }
+.tap.l { left: 0; width: 34%; }
+.tap.r { right: 0; width: 66%; }
+.tap:focus-visible { outline: 2px solid var(--lane); outline-offset: -4px; border-radius: 18px; }
+.held-tag { position: absolute; z-index: 7; left: 50%; top: 50%; transform: translate(-50%, -50%); font: 700 13px/1 var(--mono); letter-spacing: .1em; background: oklch(10% 0 0 / .7); padding: 8px 12px; border-radius: 99px; opacity: 0; transition: opacity .15s; pointer-events: none; }
+.player.held .held-tag { opacity: 1; }
+.under { margin-top: 26px; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.under .count { font: 500 13px/1 var(--mono); color: var(--muted); margin-left: auto; white-space: nowrap; }
+
+/* guess-the-number, shown once per year before the ride count */
+.quiz { position: absolute; z-index: 8; inset: 0; border-radius: 18px; background: var(--manila); color: var(--ink); display: grid; align-content: center; gap: 18px; padding: 28px 24px; text-align: left; }
+.quiz[hidden] { display: none; }
+.quiz .q { font: 700 34px/1 var(--hand); margin: 0; }
+.quiz .opts { display: grid; gap: 10px; }
+.quiz button { font: 700 30px/1 var(--cond); padding: 12px 16px; border-radius: 12px; border: 2px solid var(--ink); background: var(--paper); color: var(--ink); cursor: pointer; text-align: left; }
+.quiz button:hover { background: var(--lane); }
+.quiz button.right { background: var(--mint); }
+.quiz button.wrong { text-decoration: line-through; opacity: .5; }
+.quiz .verdict { font: 700 28px/1.05 var(--hand); color: var(--stamp-red); margin: 0; min-height: 1.1em; }
+.quiz .skip { font: 500 13px/1 var(--mono); border: 0; background: none; padding: 0; text-decoration: underline; opacity: .7; justify-self: start; }
+
+/* ---------- the pile: all 13 laid on the table like prints ---------- */
+.pile { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(176px, 40vw), 1fr)); gap: 34px 22px; padding: 10px 6px 20px; }
+.snap { position: relative; transform: rotate(var(--r)) translateY(var(--y)); transition: transform .25s cubic-bezier(.3, .7, .3, 1.3), box-shadow .25s; border-radius: 18px; cursor: pointer; box-shadow: 0 14px 28px -14px oklch(5% 0.02 260 / .9); outline: none; }
+.snap:hover, .snap:focus-visible { transform: rotate(0deg) translateY(-6px) scale(1.04); z-index: 3; box-shadow: 0 22px 40px -16px oklch(5% 0.02 260 / .95); }
+.snap:focus-visible { box-shadow: 0 0 0 3px var(--lane); }
+.snap.tape::before { content: ""; position: absolute; z-index: 4; top: -10px; left: 50%; width: 70px; height: 22px; margin-left: -35px; transform: rotate(-4deg); background: oklch(92% 0.03 95 / .75); box-shadow: 0 1px 2px oklch(0% 0 0 / .2); }
+.snap.now { box-shadow: 0 0 0 3px var(--lane), 0 14px 28px -14px oklch(5% 0.02 260 / .9); }
+.switches { display: flex; gap: 10px 22px; flex-wrap: wrap; align-items: center; }
+
+/* ---------- card motion: each object does the thing it does in real life ---------- */
+.k-odo .drum span { overflow: hidden; }
+.k-odo .drum em { display: block; font-style: normal; }
+.k-pass .map path.r { stroke-dasharray: 1; stroke-dashoffset: 0; }
+@media (prefers-reduced-motion: no-preference) {
+  .hero h1 .u path { animation: draw 1s .5s cubic-bezier(.6, 0, .3, 1) backwards; }
+  .play.k-cover .tree { animation: swing 2.4s cubic-bezier(.3, .6, .4, 1) both; }
+  .play.k-cover .glass::before { animation: shine 1.6s .3s ease-out both; }
+  .play.k-punch .grid i.p { animation: pop .28s cubic-bezier(.3, 1.6, .5, 1) backwards; animation-delay: calc(var(--d) * 4ms); }
+  .play.k-odo .gauge .needle { animation: sweep 1.6s .2s cubic-bezier(.25, 1.4, .4, 1) backwards; }
+  .play.k-odo .drum em { animation: roll 1.1s cubic-bezier(.2, .8, .2, 1) backwards; animation-delay: calc(var(--i) * 110ms); }
+  .play.k-flip .tiles span { animation: flip .45s cubic-bezier(.3, 0, .2, 1) backwards; animation-delay: calc(var(--i) * 160ms + 200ms); }
+  .play.k-exit .sign { animation: drop .6s cubic-bezier(.3, 1.5, .5, 1) backwards; animation-delay: calc(var(--i) * 220ms + 150ms); }
+  .play.k-board .matrix i.on { animation: lite .3s ease-out backwards; animation-delay: calc(var(--c) * 45ms + 300ms); }
+  .play.k-board .dot span:first-child { animation: blink .9s steps(2) 2 backwards; }
+  .play.k-tape .tape { animation: unroll .9s cubic-bezier(.2, .8, .2, 1) backwards; }
+  .play.k-tape .pin { animation: drop .5s cubic-bezier(.3, 1.6, .5, 1) backwards .8s; }
+  .play.k-receipt .paper { animation: print 1.8s steps(18) backwards .2s; }
+  .play.k-garage .car path, .play.k-garage .car circle { stroke-dasharray: 600; animation: trace 1.8s ease-out backwards; }
+  .play.k-notes li { animation: write .7s ease-out backwards; animation-delay: calc(var(--i) * 550ms + 300ms); }
+  .play.k-plate .plate { animation: bolt-on .7s cubic-bezier(.3, 1.5, .5, 1) backwards .2s; }
+  .play.k-plate .tag { animation: stamp .4s cubic-bezier(.3, 1.6, .5, 1) backwards 1s; }
+  .play.k-log .stamp { animation: stamp .35s cubic-bezier(.3, 1.6, .5, 1) backwards .9s; }
+  .play.k-pass .map path.r { animation: route 1.6s ease-out backwards; }
+  .play.k-pass .stamps span { animation: stamp .35s cubic-bezier(.3, 1.6, .5, 1) backwards; animation-delay: calc(var(--i) * 180ms + 900ms); }
+}
+@keyframes draw { from { stroke-dashoffset: 1; } }
+@keyframes swing { 0% { transform: rotate(28deg); } 30% { transform: rotate(-20deg); } 55% { transform: rotate(10deg); } 78% { transform: rotate(-11deg); } 100% { transform: rotate(-7deg); } }
+@keyframes shine { from { transform: translateX(-80%); } to { transform: translateX(80%); } }
+@keyframes pop { from { transform: scale(0); } }
+@keyframes sweep { from { transform: rotate(var(--from)); } }
+@keyframes roll { from { transform: translateY(-260%); } }
+@keyframes flip { from { transform: perspective(4em) rotateX(-90deg); } }
+@keyframes drop { from { transform: translateY(-60%) rotate(-4deg); opacity: 0; } }
+@keyframes lite { from { background: var(--amber-off); box-shadow: none; } }
+@keyframes blink { 50% { opacity: .2; } }
+@keyframes unroll { from { clip-path: inset(0 100% 0 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes print { from { clip-path: inset(0 0 100% 0); } to { clip-path: inset(0 0 0 0); } }
+@keyframes trace { from { stroke-dashoffset: 600; } to { stroke-dashoffset: 0; } }
+@keyframes write { from { clip-path: inset(-.2em 100% -.2em -2em); } to { clip-path: inset(-.2em 0 -.2em -2em); } }
+@keyframes bolt-on { from { transform: translateY(50%) rotate(-8deg); opacity: 0; } }
+@keyframes stamp { from { transform: scale(2.4) rotate(-14deg); opacity: 0; } }
+@keyframes route { from { stroke-dashoffset: 1; } }
 
 /* ---------- dashboard ---------- */
-.kpis { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 1px; background: var(--line); border: 1px solid var(--line); border-radius: 12px; overflow: hidden; }
-.kpi { background: var(--asphalt-2); padding: 14px 16px; display: grid; gap: 4px; min-width: 0; }
-.kpi .l { font-size: 14px; color: var(--muted); }
-.kpi .v { font: 700 clamp(1.4rem, 2.5vw, 1.9rem)/1.05 var(--cond); font-variant-numeric: tabular-nums; }
+.panel { display: grid; gap: 14px; min-width: 0; align-content: start; border-top: 2px solid var(--chalk); padding-top: 14px; }
+.panel p { margin: 0; color: var(--muted); font-size: 15px; }
+.kpis { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 22px 24px; }
+.kpi { display: grid; gap: 2px; min-width: 0; align-content: start; }
+.kpi .l { font-size: 14px; color: var(--muted); order: 2; }
+.kpi .d { order: 3; }
+.kpi .v { font: 700 clamp(2rem, 3.6vw, 3rem)/1 var(--cond); font-variant-numeric: tabular-nums; }
+.kpi:first-child .v { color: var(--lane); }
 .kpi .d { font: 500 12px/1.2 var(--mono); color: var(--muted); }
 .kpi .d.up { color: var(--mint); }
 .kpi .d.down { color: var(--coral); }
-.dash { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 12px; }
+.dash { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); gap: 40px 36px; }
 .dash > .panel { grid-column: span 6; }
 .dash > .panel.wide { grid-column: span 12; }
 .dash > .panel.w7 { grid-column: span 7; }
@@ -310,11 +394,11 @@ tr:last-child td { border-bottom: 0; }
 .hbar .fill { display: block; height: 100%; background: var(--lane); border-radius: 5px; }
 .hbar .n { text-align: right; font: 500 13px/1 var(--mono); color: var(--muted); }
 .facts { margin: 0; padding: 0; list-style: none; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
-.facts li { background: var(--asphalt-3); border-radius: 10px; padding: 14px 16px; font-size: 15px; line-height: 1.45; }
+.facts li { border-left: 3px solid var(--lane); padding: 2px 0 2px 14px; font-size: 16px; line-height: 1.45; }
 
 /* ---------- import ---------- */
-.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px; }
-.step { background: var(--asphalt-2); border: 1px solid var(--line); border-radius: 12px; padding: 20px; display: grid; gap: 10px; align-content: start; min-width: 0; }
+.steps { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 28px; }
+.step { border-top: 2px solid var(--chalk); padding-top: 14px; display: grid; gap: 10px; align-content: start; min-width: 0; }
 .step .n { font: 700 34px/1 var(--cond); color: var(--lane); }
 .step p { margin: 0; color: var(--muted); font-size: 15px; }
 .step code { font: 500 13px var(--mono); background: var(--asphalt-3); padding: 2px 6px; border-radius: 4px; color: var(--chalk); overflow-wrap: anywhere; }
@@ -334,12 +418,15 @@ footer .wrap { padding-block: 32px 48px; color: var(--muted); font-size: 14px; d
 @media (max-width: 980px) {
   .kpis { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .dash > .panel, .dash > .panel.w7, .dash > .panel.w5 { grid-column: span 12; }
-  .share { grid-template-columns: minmax(0, 1fr); }
+  .hero .wrap { grid-template-columns: minmax(0, 1fr); justify-items: center; }
+  .hero-text { justify-self: stretch; }
+  .scrawl { position: static; width: auto; text-align: left; transform: rotate(-3deg); font-size: 22px; justify-self: start; }
+  .scrawl svg { display: none; }
 }
 @media (max-width: 640px) {
   .kpis { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .steps, .facts { grid-template-columns: minmax(0, 1fr); }
-  .top nav { display: none; }
+  .local { display: none; }
   .heat { grid-template-columns: 26px repeat(24, minmax(0, 1fr)); gap: 1px; }
   .heat .c { height: 14px; }
   .hbar { grid-template-columns: 70px minmax(0, 1fr) 50px; }
@@ -351,80 +438,66 @@ footer .wrap { padding-block: 32px 48px; color: var(--muted); font-size: 14px; d
   <div class="wrap">
     <a class="brand" href="#top"><svg viewBox="0 0 34 20" aria-hidden="true"><rect x="1.5" y="3" width="31" height="15" rx="7" fill="none" stroke="currentColor" stroke-width="2.5"/><rect x="15" y="0" width="4" height="3" fill="currentColor"/><line x1="7" y1="10.5" x2="27" y2="10.5" stroke="var(--lane)" stroke-width="2" stroke-dasharray="4 3"/></svg>rearview</a>
     <span class="local">Your data stays in this tab</span>
-    <nav aria-label="Sections">
-      <a href="#story">Recap</a>
-      <a href="#share">Share</a>
-      <a href="#dashboard">Dashboard</a>
-      <a href="#import">Get your data</a>
-    </nav>
+    <a class="btn" href="#import">Use my rides</a>
   </div>
 </header>
 
 <main id="top">
   <section class="hero">
     <div class="wrap">
-      <h1>Your year from the <span>back seat.</span></h1>
-      <div class="lanes" aria-hidden="true"></div>
-      <p class="lede">Drop in your Uber trip history. You get thirteen cards to post and a dashboard of every ride you ever took. All the math runs in your browser, and nothing gets uploaded.</p>
-      <p class="note" id="dataNote">Showing sample data: about 1,150 made-up rides in Seattle, 2016 to 2026.</p>
+      <div class="hero-text">
+        <h1>Your year in the <span class="u">back seat.<svg viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 15 C 70 6, 170 4, 296 10 M 30 20 C 110 13, 210 14, 270 17"/></svg></span></h1>
+        <p class="lede">Drop in your Uber history. Get 13 cards to post, and a page with every ride you ever took. It all runs in this tab.</p>
+        <div class="row">
+          <a class="btn primary" href="#import">Use my rides</a>
+          <a class="btn" href="#pile">See all 13 cards</a>
+        </div>
+        <div class="yearline">Recap year <div class="pills" id="storyYears" role="group" aria-label="Recap year"></div></div>
+        <p class="note" id="dataNote">Showing sample data: about 1,150 made-up rides in Seattle, 2016 to 2026.</p>
+      </div>
+      <div class="deck">
+        <p class="scrawl" aria-hidden="true">tap the sides to skip, hold to pause<svg viewBox="0 0 90 52"><path d="M4 6 C 30 4, 60 14, 80 42 M 66 40 L 81 44 L 84 29"/></svg></p>
+        <div class="player" id="player" tabindex="0" role="region" aria-roledescription="story" aria-label="Recap story. Use the arrow keys to move, space to pause.">
+          <div class="peek a" aria-hidden="true"></div><div class="peek b" aria-hidden="true"></div>
+          <div class="pbar" id="pbar" aria-hidden="true"></div>
+          <div class="stage" id="stage" aria-live="polite"></div>
+          <button class="tap l" type="button" id="prev" aria-label="Back one card"></button>
+          <button class="tap r" type="button" id="next" aria-label="Next card"></button>
+          <span class="held-tag" aria-hidden="true">PAUSED</span>
+          <div class="quiz" id="quiz" hidden></div>
+        </div>
+        <div class="under">
+          <button class="btn primary" type="button" data-act="ig">Post to story</button>
+          <button class="btn" type="button" data-act="save">Save</button>
+          <span class="count" id="count"></span>
+        </div>
+      </div>
     </div>
   </section>
 
-  <section class="block" id="story">
+  <section class="block" id="pile">
     <div class="wrap">
       <div class="head">
         <div class="head-text">
-          <h2>Thirteen cards, each one a thing from the road</h2>
-          <p class="lede">A mirror, a punch card, an odometer, a receipt, a license plate. Each card is 1080 by 1920, the size of a story. Tap the right side of a card to go on, the left to go back.</p>
+          <h2>All 13, spread out on the table</h2>
+          <p class="lede">Each one is a thing from a ride: a mirror, a punch card, a receipt, a license plate. Tap a card to play it up top. Each saves at 1080 by 1920, the size of a story.</p>
         </div>
-        <div class="pills" id="storyYears" role="group" aria-label="Recap year"></div>
+        <button class="btn" type="button" data-act="all">Save all 13</button>
       </div>
-      <div class="rail" id="rail" tabindex="0" aria-label="Recap cards"></div>
-      <div class="controls">
-        <button class="btn" id="prev" type="button">&larr; Back</button>
-        <button class="btn" id="next" type="button">Next &rarr;</button>
+      <div class="switches">
+        <label class="toggle"><input type="checkbox" id="hidePlaces"> Hide place names</label>
+        <label class="toggle"><input type="checkbox" id="hideMoney"> Hide money</label>
         <label class="toggle"><input type="checkbox" id="safeToggle"> Show where Instagram's buttons sit</label>
       </div>
+      <div class="pile" id="pileGrid"></div>
+      <p class="note">Cards never show street addresses. Nothing leaves your phone until you tap share, and then only the picture goes.</p>
     </div>
   </section>
-
-  <section class="block" id="share">
-    <div class="wrap">
-      <div class="head"><div class="head-text">
-        <h2>One tap to your story</h2>
-        <p class="lede">Each card turns into a picture on your phone. On a phone the share menu opens, so Instagram, WhatsApp and the rest show up. On a computer you get a download.</p>
-      </div></div>
-      <div class="share">
-        <div class="panel">
-          <h3>Share this card</h3>
-          <div class="share-actions">
-            <button type="button" data-act="ig"><span class="ic">IG</span>Instagram story</button>
-            <button type="button" data-act="save"><span class="ic">&darr;</span>Save picture</button>
-            <button type="button" data-act="all"><span class="ic">13</span>All cards</button>
-          </div>
-          <h3>Before you post</h3>
-          <label class="toggle"><input type="checkbox" id="hidePlaces"> Hide place names (shows "Spot 1", "Spot 2")</label>
-          <label class="toggle"><input type="checkbox" id="hideMoney"> Hide money</label>
-          <p>Cards never show street addresses. The switches change the cards above right away.</p>
-        </div>
-        <div class="panel">
-          <h3>How sharing works</h3>
-          <ol class="steps-list">
-            <li><span><b>We draw the card as a picture</b> in your browser, 1080 by 1920.</span></li>
-            <li><span><b>On a phone</b> the share menu opens with the picture. Pick Instagram, then Story.</span></li>
-            <li><span><b>On a computer</b> the picture downloads. All cards come as one zip.</span></li>
-            <li><span><b>There is no link to your data.</b> The picture is the only thing that leaves your device, and only when you tap share.</span></li>
-          </ol>
-        </div>
-      </div>
-    </div>
-  </section>
-
   <section class="block" id="dashboard">
     <div class="wrap">
       <div class="head">
         <div class="head-text">
-          <h2>Every ride, every number</h2>
+          <h2>Every ride you ever took</h2>
           <p class="lede">Pick a year or all time. Point at any bar or square for the exact value.</p>
         </div>
         <div class="pills" id="dashYears" role="group" aria-label="Dashboard range"></div>
@@ -786,7 +859,8 @@ function gauge(avg) {
   let g = `<path d="M${P(r, a0).join(" ")} A${r} ${r} 0 1 1 ${P(r, a1).join(" ")}" fill="none" stroke="oklch(40% 0.01 260)" stroke-width="2"/>`;
   for (let v = 0; v <= max; v += 2) { const a = ang(v), big = v % 10 === 0; const [x1, y1] = P(r - (big ? 10 : 5), a), [x2, y2] = P(r, a); g += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="oklch(95% 0.008 90)" stroke-width="${big ? 2 : 1}"/>`; if (big) { const [tx, ty] = P(r - 20, a); g += `<text x="${tx}" y="${+ty + 3}" text-anchor="middle">${v}</text>`; } }
   const [nx, ny] = P(r - 6, ang(avg));
-  g += `<line x1="${cx}" y1="${cy}" x2="${nx}" y2="${ny}" stroke="oklch(70% 0.18 45)" stroke-width="3" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="6" fill="oklch(30% 0.01 260)" stroke="oklch(70% 0.18 45)" stroke-width="2"/>`;
+  const from = -((ang(avg) - a0) * 180 / Math.PI).toFixed(1);
+  g += `<line class="needle" style="--from:${from}deg;transform-box:view-box;transform-origin:${cx}px ${cy}px" x1="${cx}" y1="${cy}" x2="${nx}" y2="${ny}" stroke="oklch(70% 0.18 45)" stroke-width="3" stroke-linecap="round"/><circle cx="${cx}" cy="${cy}" r="6" fill="oklch(30% 0.01 260)" stroke="oklch(70% 0.18 45)" stroke-width="2"/>`;
   g += `<text x="${cx}" y="${cy + 30}" text-anchor="middle" style="font-size:8px;letter-spacing:.15em">AVERAGE MPH</text>`;
   return `<svg class="gauge" viewBox="0 0 200 128" role="img" aria-label="Average speed ${Math.round(avg)} miles per hour">${g}</svg>`;
 }
@@ -805,7 +879,7 @@ function routeMap(s) {
   const routes = [...m.values()].sort((a, b) => b.n - a.n).slice(0, 40);
   const maxN = routes[0].n;
   let g = "";
-  routes.forEach(r => { const x1 = X(r.a), y1 = Y(r.a), x2 = X(r.b), y2 = Y(r.b), mx = (x1 + x2) / 2, my = (y1 + y2) / 2, dx = x2 - x1, dy = y2 - y1; const cx = mx - dy * 0.3, cy = my + dx * 0.3 - Math.hypot(dx, dy) * 0.08; g += `<path class="r" d="M${x1.toFixed(1)} ${y1.toFixed(1)} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}" stroke-width="${(0.8 + 2.2 * r.n / maxN).toFixed(2)}" opacity="${(0.45 + 0.55 * r.n / maxN).toFixed(2)}"/>`; });
+  routes.forEach(r => { const x1 = X(r.a), y1 = Y(r.a), x2 = X(r.b), y2 = Y(r.b), mx = (x1 + x2) / 2, my = (y1 + y2) / 2, dx = x2 - x1, dy = y2 - y1; const cx = mx - dy * 0.3, cy = my + dx * 0.3 - Math.hypot(dx, dy) * 0.08; g += `<path class="r" pathLength="1" d="M${x1.toFixed(1)} ${y1.toFixed(1)} Q${cx.toFixed(1)} ${cy.toFixed(1)} ${x2.toFixed(1)} ${y2.toFixed(1)}" stroke-width="${(0.8 + 2.2 * r.n / maxN).toFixed(2)}" opacity="${(0.45 + 0.55 * r.n / maxN).toFixed(2)}"/>`; });
   const ends = new Map(); routes.forEach(r => [r.a, r.b].forEach(p => ends.set(p.lat.toFixed(3) + p.lng.toFixed(3), p)));
   ends.forEach(p => g += `<circle cx="${X(p).toFixed(1)}" cy="${Y(p).toFixed(1)}" r="2.6"/>`);
   return `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Map of your most common routes in ${esc(city)}">${g}</svg>`;
@@ -814,11 +888,12 @@ const mrz = (parts, len = 40) => { const s = parts.map(p => String(p).toUpperCas
 function barcode(seed) { let h = 0; for (const c of seed) h = (h * 31 + c.charCodeAt(0)) >>> 0; let out = ""; for (let i = 0; i < 46; i++) { h = (Math.imul(h, 1103515245) + 12345) >>> 0; out += `<i style="width:${(1 + (h >>> 16) % 3) * 0.09}em;opacity:${(h >>> 8) % 4 === 0 ? 0 : 1}"></i>`; } return out; }
 
 /* ---------- cards ---------- */
-const barsHTML = (i, total) => `<div class="bars" aria-hidden="true">${Array.from({ length: total }, (_, j) => `<i class="${j <= i ? "on" : ""}"></i>`).join("")}</div>`;
+const CARD_NAMES = ["the mirror", "the punch card", "the odometer", "the flip board", "the exit signs", "the departure board", "the tape measure", "the receipt", "the garage", "the notes", "the plate", "the logbook", "the passport"];
+const PAPER = new Set(["k-punch", "k-tape", "k-notes", "k-pass", "k-receipt", "k-log"]);
+let CARDS = [];
 function buildCards() {
   const y = storyYear, s = stats(inScope(TRIPS, y)), life = stats(TRIPS);
-  const rail = $("#rail");
-  if (!s) { rail.innerHTML = `<p class="lede">No finished rides in ${y}.</p>`; return; }
+  if (!s) { CARDS = []; $("#pileGrid").innerHTML = `<p class="lede">No finished rides in ${y}.</p>`; $("#stage").innerHTML = ""; return; }
   const prev = stats(inScope(TRIPS, y - 1));
   const cur = s.currency, hrs = s.mins / 60;
   const mark = `<div class="mark"><span>rearview</span><span>${y}</span></div>`;
@@ -827,26 +902,26 @@ function buildCards() {
   // 1 rearview mirror with a pine-tree air freshener
   C.push(["k-cover", `<div class="stem"></div><div class="glass"><span class="yr">${y}</span><span class="etch">RIDES IN MIRROR ARE CLOSER THAN THEY APPEAR</span></div>
     <div class="hang"><i></i><svg class="tree" viewBox="0 0 100 120" aria-hidden="true"><path d="M50 4 L68 32 L60 32 L80 62 L70 62 L92 100 L58 100 L58 112 L42 112 L42 100 L8 100 L30 62 L20 62 L40 32 L32 32 Z" fill="oklch(86% 0.16 92)" stroke="oklch(70% 0.14 92)" stroke-width="1.5"/><circle cx="50" cy="10" r="3" fill="oklch(15% 0 0)"/><text x="50" y="82" text-anchor="middle" fill="oklch(22% 0.03 92)">${n0(s.rides)}</text><text x="50" y="94" text-anchor="middle" fill="oklch(22% 0.03 92)" style="font-size:9px">RIDES</text></svg></div>
-    <div class="t">${y}, from the back seat.</div><p class="say">Here's what the mirror saw.</p>${mark}`]);
+    <div class="grow"></div><div class="t">${y}, from the back seat.</div><p class="say">Here's what the mirror saw.</p>${mark}`]);
 
   // 2 punch card: one hole per day you rode
   let grid = "";
-  for (let m = 0; m < 12; m++) { grid += `<b>${MON[m][0]}</b>`; const len = new Date(y, m + 1, 0).getDate(); for (let d = 1; d <= 31; d++) grid += d > len ? `<i class="x"></i>` : `<i class="${s.dayset.has(dayNum(new Date(y, m, d))) ? "p" : ""}"></i>`; }
+  for (let m = 0; m < 12; m++) { grid += `<b>${MON[m][0]}</b>`; const len = new Date(y, m + 1, 0).getDate(); for (let d = 1; d <= 31; d++) grid += d > len ? `<i class="x"></i>` : s.dayset.has(dayNum(new Date(y, m, d))) ? `<i class="p" style="--d:${m * 31 + d}"></i>` : `<i></i>`; }
   const delta = prev ? (s.rides - prev.rides) / prev.rides : null;
   C.push(["k-punch", `<div class="hdr"><span class="t">Ride card</span><span>No. ${y}</span></div><div class="grid" role="img" aria-label="Days with a ride">${grid}</div>
-    <div class="num">${n0(s.rides)}</div><p class="say"><b>rides</b> on ${s.activeDays} days. Every hole is a day you rode.</p>
+    <div class="grow"></div><div class="num" data-count="${s.rides}">${n0(s.rides)}</div><p class="say"><b>rides</b> on ${s.activeDays} days. Every hole is a day you rode.</p>
     ${delta !== null ? `<p class="fine">${delta >= 0 ? "Up" : "Down"} ${pct(Math.abs(delta))} from ${y - 1}.</p>` : ""}${mark}`]);
 
   // 3 odometer and speedometer
   const odo = String(Math.round(s.miles * 10)).padStart(6, "0");
   const mph = s.miles / (hrs || 1);
   C.push(["k-odo", `<div class="t">The meter read</div>${gauge(mph)}
-    <div class="drum" aria-label="${n1(s.miles)} miles">${odo.slice(0, -1).split("").map(c => `<span>${c}</span>`).join("")}<span class="tenth">${odo.slice(-1)}</span></div><div class="unit">MILES</div>
+    <div class="drum" aria-label="${n1(s.miles)} miles">${odo.slice(0, -1).split("").map((c, i) => `<span><em style="--i:${i}">${c}</em></span>`).join("")}<span class="tenth"><em style="--i:6">${odo.slice(-1)}</em></span></div><div class="unit">MILES</div><div class="grow"></div>
     <p class="say">${mileRef(s.miles)}</p><p class="fine">Your drivers averaged ${Math.round(mph)} mph. Traffic did the rest.</p>${mark}`]);
 
   // 4 split-flap board for hours
   const hStr = String(Math.round(hrs));
-  C.push(["k-flip", `<div class="t">Time in the back seat</div><div class="grow"></div><div class="tiles" aria-label="${hStr} hours">${hStr.split("").map(c => `<span>${c}</span>`).join("")}<span class="dim">H</span><span class="dim">R</span><span class="dim">S</span></div>
+  C.push(["k-flip", `<div class="t">Time in the back seat</div><div class="grow"></div><div class="tiles" aria-label="${hStr} hours">${[...hStr.split(""), "H", "R", "S"].map((c, i) => `<span${i >= hStr.length ? ' class="dim"' : ""} style="--i:${i}">${c}</span>`).join("")}</div>
     <p class="say">That's ${n0(hrs / 2)} movies, or ${n1(hrs / 24)} full days.</p>
     <div class="row"><span>Average ride</span><b>${Math.round(s.mins / s.rides)} min</b></div>
     <div class="row"><span>Longest ride</span><b>${dur(s.longMin.mins)}</b></div>
@@ -854,13 +929,13 @@ function buildCards() {
 
   // 5 highway exit signs
   const top = s.dests.slice(0, 3), rest = s.dests.slice(3, 6);
-  C.push(["k-exit", `<div class="t">Where you went</div><div class="signs">${top.map((d, i) => `<div class="sign"><span class="tab">EXIT ${i + 1}</span><span class="p">${esc(nm(d.k))}</span><span class="n">${d.n} rides</span><span class="ar">${["↗", "↑", "↖"][i]}</span></div>`).join("")}</div>
+  C.push(["k-exit", `<div class="t">Where you went</div><div class="signs">${top.map((d, i) => `<div class="sign" style="--i:${i}"><span class="tab">EXIT ${i + 1}</span><span class="p">${esc(nm(d.k))}</span><span class="n">${d.n} rides</span><span class="ar">${["↗", "↑", "↖"][i]}</span></div>`).join("")}</div>
     <div class="road road-bg"></div><div class="more">${rest.map((d, i) => `<div><span>${i + 4}. ${esc(nm(d.k))}</span><span>${d.n}</span></div>`).join("")}</div>${mark}`]);
 
   // 6 departure board
   const max = Math.max(...s.hours, 1);
   let mtx = "";
-  for (let r = 7; r >= 0; r--) for (let h = 0; h < 24; h++) mtx += `<i class="${s.hours[h] / max * 8 > r ? "on" : ""}"></i>`;
+  for (let r = 7; r >= 0; r--) for (let h = 0; h < 24; h++) mtx += s.hours[h] / max * 8 > r ? `<i class="on" style="--c:${h}"></i>` : `<i></i>`;
   C.push(["k-board", `<div class="t">First and last pickups</div><div class="grow"></div><div class="panel">
     <div class="lbl"><span>TIME</span><span>TO</span></div>
     <div class="dot"><span>${hhmm(s.earliest.start)}</span><span class="w">${esc(nm(s.earliest.to).slice(0, 13))}</span></div>
@@ -894,7 +969,7 @@ function buildCards() {
     <div class="l tot"><span>TOTAL</span><span>${cash(s.spend, cur, 2)}</span></div>
     ${s.canceled ? `<div class="l"><span>Canceled rides</span><span>${s.canceled}</span></div>` : ""}<hr>
     <div class="ctr">THANKS FOR RIDING</div><div class="code" aria-hidden="true">${barcode(String(s.spend) + y)}</div></div>
-    <p class="say" style="color:var(--chalk)">That's ${cash(s.spend / 52, cur)} a week, give or take.</p><div class="mark" style="color:var(--chalk)"><span>rearview</span><span>${y}</span></div>`]);
+    <div class="grow"></div><p class="say" style="color:var(--chalk)">That's ${cash(s.spend / 52, cur)} a week, give or take.</p><div class="mark" style="color:var(--chalk)"><span>rearview</span><span>${y}</span></div>`]);
 
   // 9 blueprint garage
   const pm = s.products[0];
@@ -904,7 +979,7 @@ function buildCards() {
     <p class="fine">Uber's file names the ride type, not the car's make or model.</p>${mark}`]);
 
   // 10 lined index card of facts
-  C.push(["k-notes", `<div class="hand">Things we noticed</div><ol>${facts(s, life).slice(0, 5).map(f => `<li>${esc(f)}</li>`).join("")}</ol>${mark}`]);
+  C.push(["k-notes", `<div class="hand">Things we noticed</div><ol>${facts(s, life).slice(0, 5).map((f, i) => `<li style="--i:${i}">${esc(f)}</li>`).join("")}</ol>${mark}`]);
 
   // 11 vanity license plate
   const [pn, plate, pw] = s.persona[0];
@@ -925,15 +1000,19 @@ function buildCards() {
 
   // 13 passport, the one to post
   const cities = s.cities;
-  C.push(["k-pass", `<div class="map">${routeMap(s)}<div class="stamps">${cities.slice(0, 6).map(c => `<span>${esc(c.k.slice(0, 3).toUpperCase())}<br>${c.n}</span>`).join("")}</div></div>
+  C.push(["k-pass", `<div class="map">${routeMap(s)}<div class="stamps">${cities.slice(0, 6).map((c, i) => `<span style="--i:${i}">${esc(c.k.slice(0, 3).toUpperCase())}<br>${c.n}</span>`).join("")}</div></div>
     <div class="info"><div class="ttl">${y} Ride Passport</div><div class="sub">PASSPORT · PASS · PASSEPORT</div>
     <div class="stats"><div><b>Rides</b><span>${n0(s.rides)}</span></div><div><b>Miles</b><span>${n0(s.miles)}</span></div><div><b>Hours</b><span>${n0(hrs)}</span></div>
       <div><b>Places</b><span>${s.places}</span></div><div><b>Cities</b><span>${cities.length}</span></div><div><b>Type</b><span style="font-size:.8em">${plate}</span></div></div>
     <div class="mrz">${esc(mrz(["R", "REARVIEW", y, s.rides + "RIDES", Math.round(s.miles) + "MI"]))}<br>${esc(mrz([opts.hidePlaces ? "TOP" : "TOP " + s.dests[0].k, plate, "ISSUED " + y]))}</div>
     ${mark}</div>`]);
 
-  rail.innerHTML = C.map(([cls, inner], i) => `<article class="card ${cls}" aria-label="Card ${i + 1} of ${C.length}"><div class="in">${barsHTML(i, C.length)}${inner}</div><div class="safe" aria-hidden="true"></div></article>`).join("");
+  CARDS = C;
+  const tilt = [-4, 3, -2, 5, -3, 2, -5, 4, -1, 3, -4, 2, -2], drop = [0, 12, -6, 16, 4, -8, 12, 0, 10, -4, 12, 2, -6];
+  $("#pileGrid").innerHTML = C.map((_, i) => `<div class="snap${i % 4 === 1 ? " tape" : ""}" role="button" tabindex="0" data-i="${i}" style="--r:${tilt[i]}deg;--y:${drop[i]}px" aria-label="Play card ${i + 1}, ${CARD_NAMES[i]}">${cardHTML(i)}</div>`).join("");
+  show(Math.min(idx, C.length - 1));
 }
+const cardHTML = i => { const [cls, inner] = CARDS[i]; return `<article class="card ${cls}${PAPER.has(cls) ? " paper" : ""}"><div class="in">${inner}</div><div class="safe" aria-hidden="true"></div></article>`; };
 
 /* ---------- dashboard ---------- */
 function niceMax(v) { if (v <= 0) return 1; const p = 10 ** Math.floor(Math.log10(v)), f = v / p; return (f <= 1 ? 1 : f <= 2 ? 2 : f <= 2.5 ? 2.5 : f <= 5 ? 5 : 10) * p; }
@@ -1015,23 +1094,81 @@ function renderAll() {
   const ys = yearsOf(TRIPS);
   if (!ys.includes(storyYear)) storyYear = ys[ys.length - 1];
   if (dashScope !== "all" && !ys.includes(dashScope)) dashScope = ys[ys.length - 1];
-  pills($("#storyYears"), ys.slice(-5).map(y => [y, y]), storyYear, v => { storyYear = v; renderAll(); });
+  pills($("#storyYears"), ys.slice(-5).map(y => [y, y]), storyYear, v => { storyYear = v; idx = 0; renderAll(); });
   pills($("#dashYears"), [...ys.map(y => [y, y]), ["all", "All time"]], dashScope, v => { dashScope = v; renderAll(); });
   buildCards(); buildDash();
 }
-const rail = $("#rail");
-const cardStep = () => { const c = rail.querySelector(".card"); return c ? c.getBoundingClientRect().width + 20 : 320; };
-$("#prev").onclick = () => rail.scrollBy({ left: -cardStep(), behavior: "smooth" });
-$("#next").onclick = () => rail.scrollBy({ left: cardStep(), behavior: "smooth" });
-rail.addEventListener("keydown", e => { if (e.key === "ArrowRight") { e.preventDefault(); $("#next").click(); } if (e.key === "ArrowLeft") { e.preventDefault(); $("#prev").click(); } });
-rail.addEventListener("click", e => { const c = e.target.closest(".card"); if (!c) return; const r = c.getBoundingClientRect(); (e.clientX - r.left < r.width / 3 ? $("#prev") : $("#next")).click(); });
-$("#safeToggle").onchange = e => rail.classList.toggle("show-safe", e.target.checked);
+/* ---------- the player ---------- */
+const player = $("#player"), stage = $("#stage"), pbar = $("#pbar"), quiz = $("#quiz");
+const calm = matchMedia("(prefers-reduced-motion: reduce)");
+let idx = 0, inView = true, pressAt = 0, holdT = 0, guessed = new Set();
+function show(i, play = true) {
+  if (!CARDS.length) return;
+  idx = Math.max(0, Math.min(CARDS.length - 1, i));
+  stage.innerHTML = cardHTML(idx);
+  const card = stage.firstElementChild;
+  card.setAttribute("aria-label", `Card ${idx + 1} of ${CARDS.length}, ${CARD_NAMES[idx]}`);
+  $("#count").textContent = `${idx + 1} of ${CARDS.length}: ${CARD_NAMES[idx]}`;
+  document.querySelectorAll(".snap").forEach(n => n.classList.toggle("now", +n.dataset.i === idx));
+  const askFirst = idx === 1 && !guessed.has(storyYear);
+  bars(askFirst ? "wait" : "run");
+  if (askFirst) { ask(card); return; }
+  quiz.hidden = true;
+  if (play) start(card);
+}
+function bars(mode) {
+  pbar.innerHTML = CARDS.map((_, j) => `<i class="${j < idx || (j === idx && calm.matches && mode === "run") ? "done" : j === idx && mode === "run" ? "run" : ""}"><b></b></i>`).join("");
+}
+function start(card) {
+  requestAnimationFrame(() => card.classList.add("play"));
+  const n = card.querySelector("[data-count]");
+  if (n && !calm.matches) { const to = +n.dataset.count, t0 = performance.now(); const tick = t => { const k = Math.min(1, (t - t0) / 1100); n.textContent = n0(to * (1 - (1 - k) ** 3)); if (k < 1) requestAnimationFrame(tick); }; requestAnimationFrame(tick); }
+}
+function ask(card) {
+  const n = CARDS.length && stats(inScope(TRIPS, storyYear)).rides;
+  const opts3 = [n, Math.max(1, Math.round(n * 0.62)), Math.round(n * 1.45)].sort((a, b) => (a * 7919 % 13) - (b * 7919 % 13));
+  quiz.innerHTML = `<p class="q">Quick, before you look. How many rides did you take in ${storyYear}?</p><div class="opts">${opts3.map(v => `<button type="button" data-v="${v}">${n0(v)}</button>`).join("")}</div><p class="verdict" aria-live="polite"></p><button class="skip" type="button">Skip the guess</button>`;
+  quiz.hidden = false;
+  quiz.onclick = e => {
+    const b = e.target.closest("button"); if (!b) return;
+    guessed.add(storyYear);
+    const done = () => { quiz.hidden = true; bars("run"); start(card); };
+    if (b.classList.contains("skip")) return done();
+    const v = +b.dataset.v;
+    quiz.querySelectorAll("[data-v]").forEach(x => { x.disabled = true; x.classList.add(+x.dataset.v === n ? "right" : "wrong"); });
+    quiz.querySelector(".verdict").textContent = v === n ? "Spot on. You know yourself." : v < n ? `More than that. ${n0(n)} rides.` : `Not that many. ${n0(n)} rides.`;
+    setTimeout(done, 1700);
+  };
+  quiz.querySelector("button").focus({ preventScroll: true });
+}
+const next = () => { if (idx < CARDS.length - 1) show(idx + 1); };
+const prev = () => show(idx - 1);
+pbar.addEventListener("animationend", () => { if (inView) next(); });
+const setPaused = p => player.classList.toggle("paused", p);
+$("#next").onclick = () => { if (performance.now() - pressAt < 350) next(); };
+$("#prev").onclick = () => { if (performance.now() - pressAt < 350) prev(); };
+player.addEventListener("pointerdown", e => { if (e.target.closest(".quiz")) return; pressAt = performance.now(); holdT = setTimeout(() => player.classList.add("held"), 200); });
+["pointerup", "pointercancel", "pointerleave"].forEach(ev => player.addEventListener(ev, () => { clearTimeout(holdT); player.classList.remove("held"); }));
+player.addEventListener("keydown", e => {
+  if (e.target.closest(".quiz")) return;
+  if (e.key === "ArrowRight") { e.preventDefault(); next(); }
+  else if (e.key === "ArrowLeft") { e.preventDefault(); prev(); }
+  else if (e.key === " ") { e.preventDefault(); setPaused(!player.classList.contains("paused")); }
+});
+$("#prev").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); prev(); } });
+$("#next").addEventListener("keydown", e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); next(); } });
+new IntersectionObserver(([en]) => { inView = en.isIntersecting; player.classList.toggle("paused", !inView); }, { threshold: 0.5 }).observe(player);
+const pile = $("#pileGrid");
+const openSnap = el => { show(+el.dataset.i); player.scrollIntoView({ behavior: calm.matches ? "auto" : "smooth", block: "center" }); };
+pile.addEventListener("click", e => { const el = e.target.closest(".snap"); if (el) openSnap(el); });
+pile.addEventListener("keydown", e => { const el = e.target.closest(".snap"); if (el && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); openSnap(el); } });
+$("#safeToggle").onchange = e => document.body.classList.toggle("show-safe", e.target.checked);
 $("#hidePlaces").onchange = e => { opts.hidePlaces = e.target.checked; renderAll(); };
 $("#hideMoney").onchange = e => { opts.hideMoney = e.target.checked; renderAll(); };
 
 let toastT;
 function toast(msg) { const t = $("#toast"); t.textContent = msg; t.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => t.style.opacity = 0, 2800); }
-document.querySelectorAll(".share-actions button").forEach(b => b.onclick = () => toast({ ig: "In the real app this opens your phone's share menu with the card attached.", save: "In the real app this saves the card as a 1080 by 1920 picture.", all: "In the real app this saves all 13 cards in one zip." }[b.dataset.act]));
+document.querySelectorAll("[data-act]").forEach(b => b.onclick = () => toast({ ig: "In the real app this opens your phone's share menu with this card attached.", save: "In the real app this saves the card as a 1080 by 1920 picture.", all: "In the real app this saves all 13 cards in one zip." }[b.dataset.act]));
 const tip = $("#tip");
 document.addEventListener("pointermove", e => {
   const el = e.target.closest && e.target.closest("[data-tip]");
@@ -1050,7 +1187,7 @@ function load(text, name) {
     const ys = yearsOf(t); storyYear = ys[ys.length - 1]; dashScope = storyYear;
     $("#dataNote").textContent = `Showing your file (${name}): ${t.length.toLocaleString("en-US")} trips. It lives only in this tab.`;
     setStatus(`Loaded ${t.length.toLocaleString("en-US")} trips from ${name}.`);
-    renderAll(); location.hash = "story";
+    renderAll(); location.hash = "top";
   } catch (err) { setStatus(err.message, true); }
 }
 function readFile(f) { if (!f) return; if (/\.zip$/i.test(f.name)) { setStatus("This mockup reads the CSV only. Open the zip and drop the trips_data file from the Rider folder.", true); return; } const r = new FileReader(); r.onload = () => load(String(r.result), f.name); r.onerror = () => setStatus("We could not read that file.", true); r.readAsText(f); }

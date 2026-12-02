@@ -92,6 +92,17 @@ Design rules we follow (from the Hallmark anti AI design checklist and the Fligh
 - **No repeated labels.** No small caps label over every number, no gradient blobs, no centered everything, no italic headings.
 - **Use your words.** "Corner market" and "Sam's in Bellevue" beat "Destination 4". People can rename places.
 
+### v3: make it play, not just sit there
+
+The v2 page still felt machine made: a row of cards in a scroll box, then a stack of boxed panels. v3 changes how the page behaves.
+
+- **The story plays first.** The top of the page is a phone sized player, the way Instagram shows a story: progress bars, tap the right side to go on, the left to go back, hold to pause. It plays by itself, 6 seconds a card, and stops on the last one.
+- **Every object moves the way it does in real life.** The pine tree swings, punch holes pop in day by day, the needle sweeps and the odometer digits roll, the flip tiles flip, exit signs drop in, the board lights up hour by hour, the receipt prints, the blueprint car draws itself, the notes write themselves in, the plate bolts on, the stamps thump. All of it turns off for people who ask their phone for less motion.
+- **A guess before the reveal.** Before the ride count, the card asks "How many rides did you take?" with three choices. Guessing wrong is part of the fun, and people share the miss.
+- **Cards laid out like prints on a table.** All 13 sit in a loose pile, tilted, some with tape. Tap one to play it in the player. The privacy switches sit right next to them.
+- **Paper feels like paper.** A light grain on the punch card, receipt, notes, logbook and passport.
+- **Fewer boxes.** The dashboard drops its panels for plain rules and big numbers. Short handwritten notes point at what to do.
+
 ### Can we show the car make and model?
 
 No. We checked: Uber's data export lists the **ride type** (UberX, Comfort, UberXL, Black, Green) but not the car's make, model or plate. Uber's help pages say the app shows the car only during the ride, and we found no source that says receipts or the export keep it. So the garage card draws a car shape per ride type, and says plainly that Uber's file does not name the car. If a later export or receipt adds it, the card can show real models.
