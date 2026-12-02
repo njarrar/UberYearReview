@@ -1,6 +1,6 @@
 # Rearview v2 Architecture and Roadmap
 
-**Rearview** (`https://najeeb.net/rearview/`) turns your own Uber ride history into a 13-card shareable story and a full lifetime dashboard, running 100% locally in your browser with zero backend.
+**Rearview** (`https://rearview.najeeb.net/rearview/`) turns your own Uber ride history into a 13-card shareable story and a full lifetime dashboard, running 100% locally in your browser with zero backend.
 
 > Repository note: hosted at `njarrar/UberYearReview`. The single-file v1 prototype in `mockup/` was replaced by `app/`; it is in the git history.
 
@@ -76,7 +76,7 @@ All 13 story objects preserve a tactile, printed-object identity:
 
 ## 6. Deployment and Verification
 
-- **Host:** GitHub Pages today (the `gh-pages` branch holds a copy of `app/`), moving to `https://najeeb.net/rearview/`. A host that reads `app/_headers` adds the HTTP security headers; elsewhere the `<meta>` CSP applies.
+- **Host:** GitHub Pages today (the `gh-pages` branch holds a copy of `app/`), moving to `https://rearview.najeeb.net/rearview/`. A host that reads `app/_headers` adds the HTTP security headers; elsewhere the `<meta>` CSP applies.
 - **CI/CD:**
   - `.github/workflows/ci.yml` runs `npm test` (across multiple timezones), `npm run bench`, `npm run check:privacy`, blocks committed PII files (`.csv`, `.zip`, `.eml`, `.mbox`, `*-stats.json`), blocks unapproved external domains in `app/`, and verifies zero RegExp lookbehinds in `app/src/`.
   - `.github/workflows/deploy.yml` publishes `app/` only, and runs only when started by hand.
