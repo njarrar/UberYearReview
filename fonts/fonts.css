@@ -1,0 +1,44 @@
+/* Rearview self-hosted typography (zero external font requests at runtime).
+ * Run `npm run fetch-fonts` to vendor the 5 subsetted Latin WOFF2 binaries locally.
+ * When binaries are absent, `font-display: swap` falls back cleanly to system fonts.
+ */
+
+@font-face {
+  font-family: "Overpass";
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+  src: url("./overpass-var.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Overpass Mono";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("./overpass-mono-500.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Overpass Mono";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("./overpass-mono-700.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Barlow Condensed";
+  font-style: normal;
+  font-weight: 600 700;
+  font-display: swap;
+  src: url("./barlow-condensed-700.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Caveat";
+  font-style: normal;
+  font-weight: 500 700;
+  font-display: swap;
+  src: url("./caveat-700.woff2") format("woff2");
+}

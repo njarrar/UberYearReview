@@ -1,57 +1,89 @@
 <!doctype html>
 <html lang="en">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Rearview Terms of Use</title>
-<meta name="description" content="The terms for using Rearview.">
-<link rel="icon" href="logo.svg" type="image/svg+xml">
-<style>
-:root { --pg: #f7f6f1; --ink: #15181d; --soft: #55524b; --rule: #d6d3ca; --taxi: #f2c94c; }
-* { box-sizing: border-box; }
-body { margin: 0; background: var(--pg); color: var(--ink); font: 17px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
-header { background: var(--taxi); border-bottom: 3px solid var(--ink); }
-header a { display: inline-flex; gap: 10px; align-items: center; color: var(--ink); text-decoration: none; font-weight: 800; font-size: 20px; padding: 14px 16px; max-width: 760px; margin: 0 auto; width: 100%; }
-header img { width: 32px; height: 32px; }
-main { max-width: 760px; margin: 0 auto; padding: 28px 16px 64px; }
-h1 { font-size: clamp(30px, 6vw, 42px); line-height: 1.1; margin: 0 0 8px; }
-h2 { font-size: 21px; margin: 34px 0 8px; }
-p, li { color: var(--soft); }
-strong { color: var(--ink); }
-.box { border: 2px solid var(--ink); border-radius: 12px; padding: 14px 18px; background: #fff; }
-.date { font-size: 14px; }
-a { color: var(--ink); }
-footer { border-top: 1px solid var(--rule); max-width: 760px; margin: 0 auto; padding: 18px 16px 40px; font-size: 14px; color: var(--soft); display: flex; gap: 18px; flex-wrap: wrap; }
-</style>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src-elem 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+  <meta name="referrer" content="no-referrer">
+  <title>Terms of Use | Rearview</title>
+  <meta name="description" content="Terms governing your use of the Rearview web application at najeeb.net/rearview/.">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/legal.css">
 </head>
 <body>
-<header><a href="./"><img src="logo.svg" alt="">Rearview</a></header>
-<main>
-<h1>Terms of use</h1>
-<p class="date">Last updated December 2, 2026</p>
-<p>By using Rearview you agree to these terms. If you don't agree, please don't use it.</p>
+  <a class="skip-link" href="#main">Skip to content</a>
 
-<h2>What Rearview is</h2>
-<p>Rearview is a free tool that turns your own Uber ride history into a recap and a dashboard, in your browser. It is a fan project. It is not made by, linked to, or endorsed by Uber. "Uber" is a trademark of Uber Technologies, Inc.</p>
+  <header class="legal-header">
+    <div class="legal-header-inner">
+      <a class="legal-brand" href="./">
+        <img src="assets/logo.svg" width="32" height="32" alt="">
+        <span>rearview</span>
+      </a>
+      <nav class="legal-nav" aria-label="Legal navigation">
+        <a href="./">App</a>
+        <a href="privacy.html">Privacy</a>
+        <a href="terms.html" aria-current="page">Terms</a>
+      </nav>
+    </div>
+  </header>
 
-<h2>Your data</h2>
-<p>You only use Rearview with your own data, from your own Uber account, Gmail account or files. How we treat that data is set out in our <a href="privacy.html">privacy policy</a>, which is part of these terms.</p>
+  <main id="main" class="legal-main">
+    <h1>Terms of Use</h1>
+    <p class="legal-meta">Last updated: December 2, 2026</p>
 
-<h2>No promises</h2>
-<p>Rearview is given as is, with no warranty of any kind. Numbers come from Uber's files and emails and may be wrong or missing, for example when a receipt was never sent. Don't use Rearview for taxes, expense claims or any other official purpose; use Uber's own receipts for those.</p>
+    <div class="legal-box">
+      <p><strong>Plain summary.</strong> Rearview is a free, browser-only fan project operated by Najeeb Jarrar. Use it only with your own Uber ride history, do not rely on it for taxes or official expense filings, and understand that the site is provided as is with no warranty.</p>
+    </div>
 
-<h2>Limits on our liability</h2>
-<p>To the fullest extent the law allows, we are not liable for any loss or damage that comes from using Rearview, or from not being able to use it.</p>
+    <h2>1. Acceptance of Terms</h2>
+    <p>By accessing or using the Rearview website at <a href="https://najeeb.net/rearview/">https://najeeb.net/rearview/</a>, you agree to these Terms of Use and our <a href="privacy.html">Privacy Policy</a>. If you do not agree, do not use the website.</p>
 
-<h2>Fair use</h2>
-<p>Don't use Rearview to read anyone else's data, to break the law, or to attack or overload the services it talks to.</p>
+    <h2>2. What Rearview Is and Trademark Notice</h2>
+    <p>Rearview is a free, independent client-side web tool operated by <strong>Najeeb Jarrar</strong> that turns your personal Uber ride history into shareable recap cards and a personal dashboard inside your browser. Rearview is not made by, affiliated with, sponsored by, or endorsed by Uber Technologies, Inc. "Uber" is a trademark of Uber Technologies, Inc.</p>
 
-<h2>Changes</h2>
-<p>We may change these terms or stop offering Rearview at any time. We will post changes on this page with a new date.</p>
+    <h2>3. Separation Between Site Terms and MIT Source Code License</h2>
+    <p>These Terms of Use govern your access to and use of the hosted Rearview web service at <a href="https://najeeb.net/rearview/">https://najeeb.net/rearview/</a>. Rearview's source code is published separately under the <strong>MIT License</strong> in its public GitHub repository (<a href="https://github.com/njarrar/UberYearReview">https://github.com/njarrar/UberYearReview</a>). Copying, modifying, distributing, or self-hosting the source code is governed by the MIT License, whereas using this hosted website is governed by these Terms of Use.</p>
 
-<h2>Contact</h2>
-<p><a href="mailto:njarrar+rearview@gmail.com">njarrar+rearview@gmail.com</a></p>
-</main>
-<footer><a href="./">Home</a><a href="privacy.html">Privacy policy</a><a href="terms.html">Terms</a><span>Rearview is a fan project. It is not made by or linked to Uber.</span></footer>
+    <h2>4. Eligibility</h2>
+    <p>You must be at least 13 years old to use Rearview, or at least 16 years old if you reside in the European Economic Area or the United Kingdom (or the minimum legal age required to consent to online services in your jurisdiction).</p>
+
+    <h2>5. Your Data and Authorized Use</h2>
+    <p>You agree to load only your own ride data, exported from your own Uber account, your own email archive files, or your own Gmail account. You are solely responsible for any card images, stats files, or other outputs you choose to download or share publicly. Our handling of data is detailed in the <a href="privacy.html">Privacy Policy</a>.</p>
+
+    <h2>6. Acceptable Use</h2>
+    <p>You agree not to use Rearview to access or process another person's files or email account without authorization, violate any applicable law or third-party terms, attempt to disrupt or overload the hosted site, or bypass security controls or API rate limits.</p>
+
+    <h2>7. Third-Party Services</h2>
+    <p>Rearview interacts with files you export from Uber and, if you opt in, connects directly from your browser to Google Identity Services and the Gmail API. Static site files are delivered by a static web host. Your use of Uber, Google, and any social platforms where you share generated cards is governed by those third parties' own terms and policies.</p>
+
+    <h2>8. No Warranty ("As Is") and No Official Reliance</h2>
+    <p>Rearview is provided "AS IS" and "AS AVAILABLE", without warranties of any kind, whether express, implied, or statutory, including implied warranties of merchantability, fitness for a particular purpose, accuracy, or non-infringement.</p>
+    <p>Ride totals, distances, currencies, and records are parsed from third-party exports and email templates that Uber may change without notice, or that may be missing receipts. Do not rely on Rearview for tax filings, accounting, expense reimbursement, legal evidence, or any other official record. Always use official receipts and statements from Uber for those purposes.</p>
+
+    <h2>9. Limitation of Liability</h2>
+    <p>To the fullest extent permitted by applicable law, Najeeb Jarrar shall not be liable for any indirect, incidental, special, consequential, exemplary, or punitive damages, or for any loss of data, revenue, or profits arising out of or relating to your use of, or inability to use, Rearview, even if advised of the possibility of such damages.</p>
+
+    <h2>10. Severability and Entire Agreement</h2>
+    <p>If any provision of these Terms of Use is held invalid, illegal, or unenforceable by a court of competent jurisdiction, that provision will be enforced to the maximum extent permissible and the remaining provisions will remain in full force and effect. Failure to enforce any right under these terms is not a waiver of that right. Together with the Privacy Policy, these terms form the entire agreement between you and the operator regarding the hosted website.</p>
+
+    <h2>11. Changes and Availability</h2>
+    <p>We may update these Terms of Use, modify features, or discontinue the hosted service at any time without prior notice. Updated terms will be posted on this page with a revised "Last updated" date. Continued use of the site after changes take effect constitutes acceptance of the updated terms.</p>
+
+    <h2>12. Contact</h2>
+    <p>Operator: Najeeb Jarrar<br>
+    Email: <a href="mailto:njarrar+rearview@gmail.com">njarrar+rearview@gmail.com</a></p>
+  </main>
+
+  <footer class="legal-footer">
+    <div class="legal-footer-links">
+      <a href="./">Home</a>
+      <a href="privacy.html">Privacy Policy</a>
+      <a href="terms.html">Terms of Use</a>
+      <a href="https://github.com/njarrar/UberYearReview">Source Code</a>
+    </div>
+    <p class="legal-disclaimer">Rearview is an independent fan project. It is not made by, affiliated with, or endorsed by Uber. "Uber" is a trademark of Uber Technologies, Inc.</p>
+  </footer>
 </body>
 </html>
