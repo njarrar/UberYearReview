@@ -86,6 +86,19 @@ Things still unconfirmed:
 - The full list of `status` values. Seen: `completed`, `rider_canceled`, `driver_canceled` (old schema: `COMPLETED`, `CANCELED`). Others such as `unfulfilled` appear in parser code only.
 - What `card_number` holds (likely a masked or last-four value). Treat it as sensitive and drop it on load.
 
+### Rider lifetime trips file (confirmed, December 2026 download)
+
+Newer downloads name the trips file `Uber Data/Rider/rider_lifetime_trips-0.csv`. It uses the snake_case layout above, with these differences seen in a real file (format only, no values kept):
+
+- No `fare_amount`, `begintrip_address` or `dropoff_address`. Places come from `begintrip_string` and `destination_string`, written as `Place - Area - City`.
+- Price is `original_fare_local` / `original_fare_usd`, with `client_upfront_fare_local` / `_usd` when an upfront price was shown. Every money column has a `_usd` twin, so fares can be summed in US dollars without outside rates.
+- The fare parts (`base_fare`, `per_mile_fare`, `per_minute_fare`, ...) are rates and pieces, not a total. They don't add up to the fare.
+- Rides before about 2019 have no fare, no currency, no distance and no address text. They still have times and map points.
+- `currency_code` is blank on many rows, including some with a fare.
+- `status` values seen: `completed`, `rider_canceled`, `driver_canceled`, `unfulfilled`. `is_completed` is `true` or `false`.
+- Times look like `2024-05-03 14:22:11`, with no zone. Both `_local` and `_utc` are given.
+- The zip also holds `rider_app_analytics-0.csv` (large), `rider_lifetime_ratings_received-0.csv` and `Eats/eats_order_details-0.csv`.
+
 ### Uber Eats files
 
 - New: `Eats/user_orders-0.csv` with `City_Name, Restaurant_Name, Request_Time_Local, Final_Delivery_Time_Local, Order_Status, Item_Name, Item_quantity, Customizations, Customization_Cost_Local, Special_Instructions, Item_Price, Order_Price, Currency`. One row per line item. `Order_Price` repeats on each item row, so group by order before you sum.

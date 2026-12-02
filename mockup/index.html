@@ -705,7 +705,7 @@ label.btn { display: inline-flex; align-items: center; min-height: 44px; cursor:
 </style>
 </head>
 <body>
-<input type="file" id="file" class="file-in" accept=".csv,text/csv,.eml,message/rfc822,.mbox" multiple aria-label="Choose your Uber file">
+<input type="file" id="file" class="file-in" multiple aria-label="Choose your Uber file">
 <header class="top">
   <div class="wrap">
     <a class="brand" href="#top"><svg viewBox="0 0 34 20" aria-hidden="true"><rect x="1.5" y="3" width="31" height="15" rx="7" fill="none" stroke="currentColor" stroke-width="2.5"/><rect x="15" y="0" width="4" height="3" fill="currentColor"/><line x1="7" y1="10.5" x2="27" y2="10.5" stroke="var(--lane)" stroke-width="2" stroke-dasharray="4 3"/></svg>rearview</a>
@@ -817,13 +817,13 @@ label.btn { display: inline-flex; align-items: center; min-height: 44px; cursor:
         <div class="step"><span class="n">1</span><h3>Ask Uber for your data</h3>
           <p>Open <a href="https://myprivacy.uber.com/exploreyourdata/download" target="_blank" rel="noopener">Uber's Download your data page</a> and tap Request. In the app it sits under Account, Settings, Privacy, Privacy Center.</p></div>
         <div class="step"><span class="n">2</span><h3>Wait for the email</h3>
-          <p>Uber emails you when the file is ready, most often in 1 to 3 days. Your rides are in <code>Rider/trips_data-0.csv</code> (older files call it <code>trips_data.csv</code>).</p></div>
+          <p>Uber emails you when the file is ready, most often in 1 to 3 days. Your rides are in the Rider folder, in <code>rider_lifetime_trips-0.csv</code> (older files call it <code>trips_data-0.csv</code>).</p></div>
         <div class="step"><span class="n">3</span><h3>Drop it here</h3>
           <p>Drop the zip or the CSV. We read it in this tab. You can save the result as a file, and delete everything with one button.</p></div>
       </div>
       <div class="drop" id="drop">
         <strong><span class="on-mouse">Drop your trips file here</span><span class="on-touch">Pick your trips file</span></strong>
-        <p>This mockup reads the CSV for real, old or new layout, so you can try it with your own file. It also reads Uber receipt emails saved as .eml or .mbox files. The full app will also open the zip. Nothing leaves your browser.</p>
+        <p>This page reads your file for real: the whole zip, or just the trips CSV, in any layout Uber has used. It also reads Uber receipt emails saved as .eml or .mbox files. Every fare is shown in US dollars. Nothing leaves your browser.</p>
         <label class="btn primary" for="file">Choose file</label>
         <div class="status" id="status" role="status"></div>
         <div class="controls">
@@ -998,58 +998,142 @@ function parseCSV(text) {
   return rows.filter(r => r.some(x => x.trim()));
 }
 function parseTime(s, local) {
-  s = (s || "").trim(); if (!s || /^1970-01-01/.test(s)) return null;
-  s = s.replace(/ UTC$/, "").replace(" ", "T").replace(/ ?\+0000$/, "Z");
+  const raw = (s || "").trim(); if (!raw || /^1970-01-01/.test(raw) || /^(null|none|nan|n\/a|-)$/i.test(raw)) return null;
+  if (/^\d{10}(\d{3})?(\.\d+)?$/.test(raw)) { const n = parseFloat(raw); const d = new Date(raw.length >= 13 ? n : n * 1000); return isNaN(d) ? null : d; }   // epoch seconds or ms
+  s = raw.replace(/ UTC$/i, "").replace(/^(\d{4}-\d\d-\d\d) /, "$1T").replace(/ ?([+-]\d\d):?(\d\d)$/, "$1:$2").replace(/ ?\+00:00$/, "Z");
   if (local) s = s.replace(/(\.\d+)?(Z|[+-]\d\d:?\d\d)$/, "");       // wall-clock time where the ride happened
   else if (!/(Z|[+-]\d\d:?\d\d)$/.test(s) && /T/.test(s)) s += "Z";   // old exports are UTC
-  const d = new Date(s); return isNaN(d) ? null : d;
+  let d = new Date(s);
+  if (isNaN(d)) d = new Date(raw);                                     // other layouts, such as 5/3/2024 2:22 PM
+  return isNaN(d) || d.getFullYear() < 2009 ? null : d;
 }
-/* Reads both export layouts: old Title Case headers ("Begin Trip Time") and new snake_case ("begintrip_timestamp_local"). */
+/* "$12.34", "12,34", "1,234.50" and "USD 9" all become numbers. */
+function num(s) {
+  s = String(s || "").replace(/[^\d.,-]/g, "");
+  s = /^-?\d+,\d{1,2}$/.test(s) ? s.replace(",", ".") : s.replace(/,/g, "");
+  const v = parseFloat(s); return isFinite(v) ? v : NaN;
+}
+/* Reads every layout we know: old Title Case headers ("Begin Trip Time"), new snake_case ("begintrip_timestamp_local"),
+ * and the lifetime file (rider_lifetime_trips). Missing columns are fine; we use what's there. */
 function tripsFromCSV(text) {
-  const rows = parseCSV(text); if (rows.length < 2) throw new Error("The file has no rows.");
-  const head = rows[0].map(h => h.trim().toLowerCase());
-  const col = (...names) => { for (const n of names) { const i = head.indexOf(n); if (i >= 0) return i; } return -1; };
+  const rows = parseCSV(text.replace(/^﻿/, "")); if (rows.length < 2) throw new Error("This file has no rows. Check that it's the trips file from the Rider folder.");
+  const norm = h => h.replace(/^﻿/, "").trim().toLowerCase().replace(/[()"]/g, "").replace(/[\s\-/]+/g, "_");
+  const head = rows[0].map(norm);
+  const col = (...names) => { for (const n of names) { const i = head.indexOf(norm(n)); if (i >= 0) return i; } return -1; };
+  const cols = (...names) => names.map(n => head.indexOf(norm(n))).filter(i => i >= 0);
   const C = {
-    status: col("status", "trip or order status"), done: col("is_completed"),
-    beginL: col("begintrip_timestamp_local"), begin: col("begintrip_timestamp_utc", "begin trip time"),
-    reqL: col("request_timestamp_local"), req: col("request_timestamp_utc", "request time"),
-    dropL: col("dropoff_timestamp_local"), drop: col("dropoff_timestamp_utc", "dropoff time"),
-    secs: col("trip_duration_seconds"), wait: col("request_to_begin_duration_seconds"), surge: col("surge_multiplier"), air: col("is_airport_trip"),
-    bLat: col("begintrip_lat", "begin trip lat"), bLng: col("begintrip_lng", "begin trip lng"),
-    dLat: col("dropoff_lat", "dropoff lat"), dLng: col("dropoff_lng", "dropoff lng"),
-    bAddr: col("begintrip_address", "begin trip address"), dAddr: col("dropoff_address", "dropoff address"),
-    miles: col("trip_distance_miles", "distance (miles)"), fare: col("fare_amount", "fare amount"),
-    cur: col("currency_code", "fare currency"), product: col("product_type_name", "product type"), city: col("city_name", "city")
+    status: col("status", "trip or order status", "trip_status", "order_status", "trip_state"), done: col("is_completed", "completed"),
+    beginL: col("begintrip_timestamp_local", "begin_trip_timestamp_local", "begin trip time local", "begintrip_time_local", "trip_start_time_local", "pickup_time_local", "start_time_local"),
+    begin: col("begintrip_timestamp_utc", "begin trip time", "begintrip_timestamp", "begin_trip_timestamp", "begintrip_time", "trip_start_time", "pickup_time", "start_time"),
+    reqL: col("request_timestamp_local", "request time local", "request_time_local", "requested_at_local"),
+    req: col("request_timestamp_utc", "request time", "request_timestamp", "requested_at"),
+    dropL: col("dropoff_timestamp_local", "dropoff time local", "dropoff_time_local", "trip_end_time_local", "end_time_local"),
+    drop: col("dropoff_timestamp_utc", "dropoff time", "dropoff_timestamp", "trip_end_time", "end_time"),
+    secs: col("trip_duration_seconds", "duration_seconds"), wait: col("request_to_begin_duration_seconds"), surge: col("surge_multiplier"), air: col("is_airport_trip"),
+    bLat: col("begintrip_lat", "begin trip lat", "pickup_lat", "begin_trip_latitude"), bLng: col("begintrip_lng", "begin trip lng", "pickup_lng", "begin_trip_longitude"),
+    dLat: col("dropoff_lat", "dropoff lat", "dropoff_latitude"), dLng: col("dropoff_lng", "dropoff lng", "dropoff_longitude"),
+    bAddr: col("begintrip_address", "begin trip address", "pickup_address", "begin_address", "begintrip_string"), dAddr: col("dropoff_address", "dropoff address", "destination_string", "destination_address", "dropoff_string"),
+    miles: col("trip_distance_miles", "distance (miles)", "distance_miles", "distance", "fare_distance_miles"), km: col("trip_distance_km", "distance_km", "distance (km)"),
+    fares: cols("fare_amount", "fare amount", "fare_amount_local", "total_fare_local", "total_fare", "fare_local", "fare", "original_fare_local", "client_upfront_fare_local"),
+    usd: cols("fare_amount_usd", "total_fare_usd", "original_fare_usd", "client_upfront_fare_usd"),   // Uber's own US dollar figure, from the day of the ride
+    cur: col("currency_code", "fare currency", "fare_currency", "currency", "local_currency", "currency_code_local"),
+    product: col("product_type_name", "product type", "product_type", "global_product_name", "vehicle_view_name", "vehicle_type"), city: col("city_name", "city")
   };
-  if (C.beginL < 0 && C.begin < 0 && C.reqL < 0 && C.req < 0) throw new Error("This does not look like an Uber trips file. We could not find a trip time column.");
+  if (C.beginL < 0 && C.begin < 0 && C.reqL < 0 && C.req < 0) {
+    if (head.some(h => /restaurant|order_price/.test(h))) throw new Error("This looks like your Uber Eats orders. Pick the trips file from the Rider folder instead.");
+    throw new Error("This doesn't look like an Uber trips file: we couldn't find a trip time column. Pick the trips file from the Rider folder (trips_data or rider_lifetime_trips).");
+  }
   const g = (r, i) => i >= 0 ? (r[i] || "").trim() : "";
   const pt = (la, ln) => { la = parseFloat(la); ln = parseFloat(ln); return isFinite(la) && isFinite(ln) && (la || ln) ? { lat: la, lng: ln } : null; };
-  const place = (addr, p) => { const a = (addr || "").split(",")[0].trim(); return a || (p ? `${p.lat.toFixed(3)}, ${p.lng.toFixed(3)}` : "Unknown"); };
+  const place = (addr, p) => { const a = (addr || "").split(/,| - /)[0].trim(); return a || (p ? `${p.lat.toFixed(3)}, ${p.lng.toFixed(3)}` : "Unknown"); };
   const out = [];
   for (const r of rows.slice(1)) {
     const reqT = parseTime(g(r, C.reqL), true) || parseTime(g(r, C.req));
     const start = parseTime(g(r, C.beginL), true) || parseTime(g(r, C.begin)) || reqT;
     if (!start) continue;
-    const end = parseTime(g(r, C.dropL), true) || parseTime(g(r, C.drop));
-    const secs = parseFloat(g(r, C.secs));
+    let end = parseTime(g(r, C.dropL), true) || parseTime(g(r, C.drop));
+    if (end && end < start) end = null;
+    const secs = num(g(r, C.secs));
     const mins = secs > 0 ? Math.round(secs / 60) : end && end > start ? Math.round((end - start) / 60000) : 0;
-    const ws = parseFloat(g(r, C.wait));
+    const ws = num(g(r, C.wait));
     const wait = ws > 0 ? ws : reqT && start > reqT && start - reqT < 3600e3 ? (start - reqT) / 1000 : 0;
     const st = g(r, C.status).toLowerCase(), dn = g(r, C.done).toLowerCase();
-    const ok = dn ? dn === "true" || dn === "1" : !st || st.includes("complet");
+    const ok = /^(true|1|yes|y|t)$/.test(dn) ? true : /^(false|0|no|n|f)$/.test(dn) ? false
+      : !st ? true : /cancel|unfulfil|fail|declin|expire|no_?show/.test(st) ? false : /complet|fulfil|finish|done/.test(st) || !!end;
     const a = pt(g(r, C.bLat), g(r, C.bLng)), b = pt(g(r, C.dLat), g(r, C.dLng));
     const from = place(g(r, C.bAddr), a), to = place(g(r, C.dAddr), b);
+    let miles = num(g(r, C.miles)); if (!(miles > 0)) { const k = num(g(r, C.km)); miles = k > 0 ? k * 0.621371 : 0; }
+    let fare = 0, usd = 0; for (const i of C.fares) { const v = num(g(r, i)); if (v > 0) { fare = v; break; } }
+    for (const i of C.usd) { const v = num(g(r, i)); if (v > 0) { usd = v; break; } }
+    const cur = g(r, C.cur).toUpperCase();
     out.push({
       start, end, mins, a, b, from, to, wait,
-      surge: parseFloat(g(r, C.surge)) || 1,
-      airport: C.air >= 0 ? g(r, C.air).toLowerCase() === "true" : /airport|terminal|intl/i.test(from + " " + to),
-      miles: parseFloat(g(r, C.miles)) || 0, fare: parseFloat(g(r, C.fare)) || 0,
-      currency: g(r, C.cur) || "USD", product: (g(r, C.product) || "Unknown").replace(/^uber/i, "Uber"), city: g(r, C.city) || "Unknown",
+      surge: num(g(r, C.surge)) || 1,
+      airport: C.air >= 0 ? /^(true|1|yes)$/i.test(g(r, C.air)) : /airport|terminal|intl/i.test(from + " " + to),
+      miles: miles > 0 && miles < 5000 ? miles : 0, fare: fare > 0 ? fare : 0, usd,
+      currency: /^[A-Z]{3}$/.test(cur) ? cur : "", product: (g(r, C.product) || "Unknown").replace(/^uber/i, "Uber"), city: g(r, C.city) || "Unknown",
       status: ok ? "completed" : "canceled"
     });
   }
-  if (!out.length) throw new Error("We found the columns but no trips with a readable time.");
+  if (!out.length) throw new Error("We found the trip columns but couldn't read the time on any row.");
+  if (!out.some(t => t.status === "completed")) throw new Error(`We read ${out.length.toLocaleString("en-US")} trips, but none of them were finished rides.`);
+  // a blank currency cell: use the one this file uses most
+  const cc = {}; out.forEach(t => t.currency && (cc[t.currency] = (cc[t.currency] || 0) + 1));
+  const mainCur = Object.entries(cc).sort((a, b) => b[1] - a[1])[0]?.[0] || "USD";
+  out.forEach(t => { if (!t.currency) t.currency = mainCur; });
   return out.sort((x, y) => x.start - y.start);
+}
+
+/* ---------- every fare in US dollars ----------
+ * Uber's newer files carry a _usd figure for each ride, worked out by Uber on the day. We use that first.
+ * Otherwise we divide by a yearly average rate (units per 1 US dollar). Pegged currencies use the peg.
+ * Rates for 2025 and 2026 are rough, partly from the year so far. */
+const PEG = { USD: 1, AED: 3.6725, SAR: 3.75, QAR: 3.64, JOD: 0.709, BHD: 0.376, OMR: 0.3845, HKD: 7.8, KWD: 0.305 };
+const FX_FROM = 2012;
+const FX = {   // 2012 .. 2026
+  EUR: [.778, .753, .754, .901, .904, .887, .847, .893, .877, .846, .951, .925, .924, .885, .86],
+  GBP: [.633, .640, .608, .655, .741, .777, .750, .784, .780, .727, .811, .804, .783, .76, .75],
+  CAD: [.999, 1.030, 1.105, 1.279, 1.325, 1.298, 1.296, 1.327, 1.341, 1.254, 1.301, 1.350, 1.370, 1.40, 1.38],
+  AUD: [.966, 1.036, 1.109, 1.331, 1.345, 1.305, 1.339, 1.439, 1.453, 1.331, 1.442, 1.506, 1.516, 1.55, 1.52],
+  CHF: [.938, .927, .916, .962, .985, .985, .978, .994, .939, .914, .955, .899, .881, .84, .80],
+  JPY: [79.8, 97.6, 105.9, 121.0, 108.8, 112.2, 110.4, 109.0, 106.8, 109.8, 131.5, 140.5, 151.4, 150, 150],
+  INR: [53.4, 58.6, 61.0, 64.2, 67.2, 65.1, 68.4, 70.4, 74.1, 73.9, 78.6, 82.6, 83.7, 86.5, 88],
+  MXN: [13.17, 12.77, 13.30, 15.87, 18.69, 18.93, 19.24, 19.26, 21.49, 20.27, 20.13, 17.76, 18.30, 19.3, 18.5],
+  BRL: [1.95, 2.16, 2.35, 3.33, 3.49, 3.19, 3.65, 3.94, 5.16, 5.40, 5.16, 5.00, 5.39, 5.6, 5.4],
+  EGP: [6.06, 6.87, 7.08, 7.69, 10.0, 17.8, 17.8, 16.8, 15.8, 15.7, 19.2, 30.6, 45.4, 50.0, 48.5],
+  ZAR: [8.21, 9.65, 10.85, 12.76, 14.71, 13.32, 13.23, 14.45, 16.46, 14.79, 16.36, 18.45, 18.33, 18.0, 17.6],
+  TRY: [1.80, 1.90, 2.19, 2.72, 3.02, 3.65, 4.83, 5.67, 7.01, 8.85, 16.55, 23.8, 32.8, 39.5, 42],
+  ILS: [3.86, 3.61, 3.58, 3.89, 3.84, 3.60, 3.59, 3.56, 3.44, 3.23, 3.36, 3.69, 3.70, 3.6, 3.4],
+  SGD: [1.25, 1.25, 1.27, 1.37, 1.38, 1.38, 1.35, 1.36, 1.38, 1.34, 1.38, 1.34, 1.34, 1.31, 1.29],
+  GHS: [1.80, 1.95, 2.90, 3.71, 3.91, 4.35, 4.58, 5.22, 5.60, 5.80, 8.27, 11.0, 14.5, 13.5, 11.0],
+  KES: [84.5, 86.1, 87.9, 98.2, 101.5, 103.4, 101.3, 102.0, 106.5, 109.6, 117.9, 139.8, 134.8, 129.3, 129],
+  NGN: [157, 157, 158, 193, 253, 305, 306, 307, 358, 401, 425, 646, 1480, 1530, 1450],
+  PKR: [93.4, 101.6, 101.1, 102.8, 104.8, 105.5, 121.8, 150.0, 161.8, 162.9, 204.9, 280.4, 279, 281, 281]
+};
+const fxRate = (cur, year) => {
+  if (PEG[cur]) return PEG[cur];
+  const row = FX[cur]; if (!row) return 0;
+  return row[Math.max(0, Math.min(row.length - 1, year - FX_FROM))];
+};
+/* Puts every fare in US dollars and says how. Keeps the original as fareLocal / currencyLocal. */
+function toUSD(trips) {
+  const n = { uber: 0, table: 0, lost: new Set(), lostN: 0 };
+  const out = trips.map(t => {
+    if (t.currency === "USD" && !t.usd) return t;
+    const fareLocal = t.fare, currencyLocal = t.currency;
+    if (t.usd > 0) { if (t.currency !== "USD") n.uber++; return { ...t, fare: Math.round(t.usd * 100) / 100, currency: "USD", fareLocal, currencyLocal }; }
+    if (!(t.fare > 0)) return { ...t, currency: "USD", fareLocal, currencyLocal };
+    const r = fxRate(t.currency, t.start.getFullYear());
+    if (!r) { n.lost.add(t.currency); n.lostN++; return { ...t, fare: 0, currency: "USD", fareLocal, currencyLocal }; }
+    n.table++;
+    return { ...t, fare: Math.round(t.fare / r * 100) / 100, currency: "USD", fareLocal, currencyLocal };
+  });
+  const bits = [];
+  if (n.uber) bits.push(`${n0(n.uber)} fares use Uber's own US dollar figure from the day`);
+  if (n.table) bits.push(`${n0(n.table)} use a yearly average rate`);
+  let note = bits.length ? `All money is in US dollars. ${bits.join(" and ")}.` : "";
+  if (n.lostN) note += ` We had no rate for ${[...n.lost].join(", ")}, so ${n.lostN === 1 ? "one fare is" : `${n0(n.lostN)} fares are`} left out.`;
+  return { trips: out, note: note.trim() };
 }
 
 /* ---------- stats ---------- */
@@ -1073,7 +1157,8 @@ function stats(all) {
   s.spend = paid.reduce((a, t) => a + t.fare, 0);
   s.miles = done.reduce((a, t) => a + t.miles, 0);
   s.mins = done.reduce((a, t) => a + t.mins, 0);
-  s.avgFare = s.spend / (paid.length || 1);
+  s.priced = paid.filter(t => t.fare > 0).length;
+  s.avgFare = s.spend / (s.priced || 1);
   const by = key => { const m = new Map(); done.forEach(t => { const k = key(t); const o = m.get(k) || { k, n: 0, spend: 0, miles: 0 }; o.n++; o.spend += t.currency === currency ? t.fare : 0; o.miles += t.miles; m.set(k, o); }); return [...m.values()].sort((a, b) => b.n - a.n || b.spend - a.spend); };
   s.dests = by(t => t.to);
   s.routes = by(t => `${t.from}\u0000${t.to}`);
@@ -1242,6 +1327,8 @@ function barcode(seed) { let h = 0; for (const c of seed) h = (h * 31 + c.charCo
 
 /* ---------- cards ---------- */
 const CARD_NAMES = ["the mirror", "the punch card", "the odometer", "the flip board", "the exit signs", "the departure board", "the tape measure", "the receipt", "the garage", "the notes", "the plate", "the logbook", "the passport"];
+const CARD_KEYS = ["k-cover", "k-punch", "k-odo", "k-flip", "k-exit", "k-board", "k-tape", "k-receipt", "k-garage", "k-notes", "k-plate", "k-log", "k-pass"];
+const cardName = i => CARD_NAMES[CARD_KEYS.indexOf(CARDS[i]?.[0])] || "a card";   // some cards drop out when the file lacks their data
 const PAPER = new Set(["k-punch", "k-tape", "k-notes", "k-pass", "k-receipt", "k-log"]);
 let CARDS = [];
 function buildCards() {
@@ -1270,7 +1357,7 @@ function buildCards() {
   const u = U(), dTot = dist(s.miles);
   const odo = String(Math.round(dTot * 10)).padStart(6, "0");
   const mph = dTot / (hrs || 1);
-  C.push(["k-odo", `<div class="t">The meter read</div>${gauge(mph)}
+  if (s.miles > 0) C.push(["k-odo", `<div class="t">The meter read</div>${gauge(mph)}
     <div class="drum" aria-label="${n1(dTot)} ${u.long}">${odo.slice(0, -1).split("").map((c, i) => `<span><em style="--i:${i}">${c}</em></span>`).join("")}<span class="tenth"><em style="--i:6">${odo.slice(-1)}</em></span></div><div class="unit">${u.long.toUpperCase()}</div><div class="grow"></div>
     <p class="say">${mileRef(s.miles)}</p><p class="fine">Your drivers averaged ${Math.round(mph)} ${u.speed}. Traffic did the rest.</p>${mark}`]);
 
@@ -1279,7 +1366,7 @@ function buildCards() {
   C.push(["k-flip", `<div class="t">Time in the back seat</div><div class="grow"></div><div class="tiles" aria-label="${hStr} hours">${[...hStr.split(""), "H", "R", "S"].map((c, i) => `<span${i >= hStr.length ? ' class="dim"' : ""} style="--i:${i}">${c}</span>`).join("")}</div>
     <p class="say">That's ${n0(hrs / 2)} movies, or ${n1(hrs / 24)} full days.</p>
     <div class="row"><span>Average ride</span><b>${Math.round(s.mins / s.rides)} min</b></div>
-    <div class="row"><span>Longest ride</span><b>${dur(s.longMin.mins)}</b></div>
+    <div class="row"><span>Longest ride</span><b>${s.longMin ? dur(s.longMin.mins) : "not in file"}</b></div>
     <div class="row"><span>Waiting for pickups</span><b>${s.waitN ? dur(Math.round(s.waitSecs / 60)) : "not in file"}</b></div><div class="row"><span>Days with a ride</span><b>${s.activeDays}</b></div><div class="grow"></div>${mark}`]);
 
   // 5 highway exit signs
@@ -1301,27 +1388,29 @@ function buildCards() {
 
   // 7 tape measure, log scale
   const lg = (v, a, b) => Math.max(4, Math.min(96, (Math.log10(v) - Math.log10(a)) / (Math.log10(b) - Math.log10(a)) * 100));
-  C.push(["k-tape", `<div class="t">Shortest and longest</div><div class="grow"></div><span class="cap">DISTANCE, ${u.long.toUpperCase()}</span>
+  const tapeMi = s.shortMi ? `<span class="cap">DISTANCE, ${u.long.toUpperCase()}</span>
     <div class="tape"><span class="lab" style="left:4%">0.1</span><span class="lab" style="left:33%">1</span><span class="lab" style="left:66%">10</span><span class="lab" style="left:96%">100</span>
       <span class="pin" style="left:${lg(dist(s.shortMi.miles), .1, 100)}%">${n1(dist(s.shortMi.miles))}</span><span class="pin low" style="left:${lg(dist(s.longMi.miles), .1, 100)}%">${n1(dist(s.longMi.miles))}</span></div>
-    <p class="say"><b>${n1(dist(s.shortMi.miles))} ${u.s}</b> to ${esc(nm(s.shortMi.to))}. You could have walked. <b>${n1(dist(s.longMi.miles))} ${u.s}</b> from ${esc(nm(s.longMi.from))} to ${esc(nm(s.longMi.to))}.</p>
-    <span class="cap">TIME, MINUTES</span>
+    <p class="say"><b>${n1(dist(s.shortMi.miles))} ${u.s}</b> to ${esc(nm(s.shortMi.to))}. You could have walked. <b>${n1(dist(s.longMi.miles))} ${u.s}</b> from ${esc(nm(s.longMi.from))} to ${esc(nm(s.longMi.to))}.</p>` : "";
+  const tapeMin = s.shortMin ? `<span class="cap">TIME, MINUTES</span>
     <div class="tape"><span class="lab" style="left:4%">1</span><span class="lab" style="left:47%">10</span><span class="lab" style="left:94%">100</span>
       <span class="pin" style="left:${lg(s.shortMin.mins, 1, 130)}%">${s.shortMin.mins}</span><span class="pin low" style="left:${lg(s.longMin.mins, 1, 130)}%">${s.longMin.mins}</span></div>
-    <p class="say">Quickest: <b>${s.shortMin.mins} min</b> on ${date(s.shortMin.start)}. Slowest: <b>${s.longMin.mins} min</b> on ${date(s.longMin.start)}.</p><div class="grow"></div>${mark}`]);
+    <p class="say">Quickest: <b>${s.shortMin.mins} min</b> on ${date(s.shortMin.start)}. Slowest: <b>${s.longMin.mins} min</b> on ${date(s.longMin.start)}.</p>` : "";
+  if (tapeMi || tapeMin) C.push(["k-tape", `<div class="t">Shortest and longest</div><div class="grow"></div>${tapeMi}${tapeMin}<div class="grow"></div>${mark}`]);
 
   // 8 receipt
   const bigM = s.months.indexOf(Math.max(...s.months));
-  C.push(["k-receipt", `<div class="paper">
+  if (s.priced) C.push(["k-receipt", `<div class="paper">
     <div class="ctr"><b>REARVIEW RIDE CO.</b><br>JAN 1 TO DEC 31, ${y}</div><hr>
     <div class="l"><span>Rides</span><span>${n0(s.rides)}</span></div>
     <div class="l"><span>${isKm() ? "Kilometers" : "Miles"}</span><span>${n1(dTot)}</span></div>
     <div class="l"><span>Time</span><span>${dur(Math.round(s.mins))}</span></div>
     <div class="l"><span>Average ride</span><span>${cash(s.avgFare, cur, 2)}</span></div>
-    <div class="l"><span>Priciest, ${date(s.priciest.start)}</span><span>${cash(s.priciest.fare, cur, 2)}</span></div>
-    <div class="l"><span>Cheapest, ${date(s.cheapest.start)}</span><span>${cash(s.cheapest.fare, cur, 2)}</span></div>
+    ${s.priciest ? `<div class="l"><span>Priciest, ${date(s.priciest.start)}</span><span>${cash(s.priciest.fare, cur, 2)}</span></div>
+    <div class="l"><span>Cheapest, ${date(s.cheapest.start)}</span><span>${cash(s.cheapest.fare, cur, 2)}</span></div>` : ""}
     <div class="l"><span>Biggest month, ${MON[bigM]}</span><span>${cash(s.months[bigM], cur, 2)}</span></div><hr>
     <div class="l tot"><span>TOTAL</span><span>${cash(s.spend, cur, 2)}</span></div>
+    ${s.priced < s.rides ? `<div class="l"><span>Rides with no price in file</span><span>${s.rides - s.priced}</span></div>` : ""}
     ${s.canceled ? `<div class="l"><span>Canceled rides</span><span>${s.canceled}</span></div>` : ""}<hr>
     <div class="ctr">THANKS FOR RIDING</div><div class="code" aria-hidden="true">${barcode(String(s.spend) + y)}</div></div>
     <div class="grow"></div><p class="say" style="color:var(--chalk)">That's ${cash(s.spend / 52, cur)} a week, give or take.</p><div class="mark" style="color:var(--chalk)"><span>rearview</span><span>${y}</span></div>`]);
@@ -1363,8 +1452,9 @@ function buildCards() {
     ${mark}</div>`]);
 
   CARDS = C; shots.clear();
+  document.querySelectorAll('[data-act="all"]').forEach(b => b.textContent = `Save all ${C.length}`);
   const tilt = [-4, 3, -2, 5, -3, 2, -5, 4, -1, 3, -4, 2, -2], drop = [0, 12, -6, 16, 4, -8, 12, 0, 10, -4, 12, 2, -6];
-  $("#pileGrid").innerHTML = C.map((_, i) => `<div class="snap${i % 4 === 1 ? " tape" : ""}" role="button" tabindex="0" data-i="${i}" style="--r:${tilt[i]}deg;--y:${drop[i]}px" aria-label="Open card ${i + 1}, ${CARD_NAMES[i]}">${cardHTML(i)}</div>`).join("");
+  $("#pileGrid").innerHTML = C.map((_, i) => `<div class="snap${i % 4 === 1 ? " tape" : ""}" role="button" tabindex="0" data-i="${i}" style="--r:${tilt[i]}deg;--y:${drop[i]}px" aria-label="Open card ${i + 1}, ${cardName(i)}">${cardHTML(i)}</div>`).join("");
   show(Math.min(idx, C.length - 1));
 }
 const cardHTML = i => { const [cls, inner] = CARDS[i]; return `<article class="card ${cls}${PAPER.has(cls) ? " paper" : ""}"><div class="in">${inner}</div><div class="safe" aria-hidden="true"></div></article>`; };
@@ -1413,7 +1503,7 @@ function buildYby() {
   $("#ybyChart").innerHTML = barChart(vals, per.map(r => "'" + String(r.y).slice(2)), fmt, i => String(per[i].y), 1, v => fmt(v).replace(/\.\d+$/, ""), sel >= 0 ? i => `${per[i].y}: ${fmt(vals[i])}` : null, sel >= 0 ? sel : null);
   const chg = i => { if (!i || !vals[i - 1]) return "<td class=\"r\">–</td>"; const d = (vals[i] - vals[i - 1]) / vals[i - 1]; return `<td class="r">${d >= 0 ? "+" : "−"}${pct(Math.abs(d))}</td>`; };
   $("#ybyTable").innerHTML = `<tr><th>Year</th><th class="r">Rides</th><th class="r">Spent</th><th class="r">${U().Word}</th><th class="r">${esc(lab)} vs year before</th></tr>` +
-    per.map((r, i) => `<tr data-y="${r.y}" tabindex="0"${r.y === dashScope ? ' class="on"' : ""}><td>${r.y}</td><td class="r">${n0(r.s.rides)}</td><td class="r">${M.spend[2](r.s.spend)}</td><td class="r">${n0(dist(r.s.miles))}</td>${chg(i)}</tr>`).join("") +
+    per.map((r, i) => `<tr data-y="${r.y}" tabindex="0"${r.y === dashScope ? ' class="on"' : ""}><td>${r.y}</td><td class="r">${n0(r.s.rides)}</td><td class="r">${r.s.priced ? M.spend[2](r.s.spend) : "–"}</td><td class="r">${r.s.miles ? n0(dist(r.s.miles)) : "–"}</td>${chg(i)}</tr>`).join("") +
     `<tr data-y="all" tabindex="0" class="sum${dashScope === "all" ? " on" : ""}"><td>All time</td><td class="r">${n0(life.rides)}</td><td class="r">${M.spend[2](life.spend)}</td><td class="r">${n0(dist(life.miles))}</td><td class="r"></td></tr>`;
   const go = tr => { const v = tr.dataset.y === "all" ? "all" : +tr.dataset.y; dashScope = v; if (v !== "all") { storyYear = v; idx = 0; } renderAll(); };
   $("#ybyTable").onclick = e => { const tr = e.target.closest("tr[data-y]"); if (tr) go(tr); };
@@ -1425,12 +1515,12 @@ function buildDash() {
   if (!s) return;
   const cur = s.currency;
   const prev = sc === "all" ? null : stats(inScope(TRIPS, sc - 1));
-  const dl = (a, b, inv) => { if (!prev) return `<span class="d">${sc === "all" ? `${Object.keys(s.years).length} years` : "first year"}</span>`; const d = (a - b) / b, up = d >= 0; return `<span class="d ${up !== !!inv ? "up" : "down"}">${up ? "+" : "−"}${pct(Math.abs(d))} vs ${sc - 1}</span>`; };
+  const dl = (a, b, inv) => { if (!prev) return `<span class="d">${sc === "all" ? `${Object.keys(s.years).length} years` : "first year"}</span>`; if (!b) return `<span class="d">&nbsp;</span>`; const d = (a - b) / b, up = d >= 0; return `<span class="d ${up !== !!inv ? "up" : "down"}">${up ? "+" : "−"}${pct(Math.abs(d))} vs ${sc - 1}</span>`; };
   const k = (l, v, d) => `<div class="kpi"><span class="l">${l}</span><span class="v">${v}</span>${d}</div>`;
   $("#kpis").innerHTML = [
-    k("Rides", n0(s.rides), dl(s.rides, prev?.rides)), k("Spent", cash(s.spend, cur), dl(s.spend, prev?.spend, true)),
-    k(U().Word, n0(dist(s.miles)), dl(s.miles, prev?.miles)), k("Hours", n0(s.mins / 60), dl(s.mins, prev?.mins)),
-    k("Per ride", cash(s.avgFare, cur, 2), dl(s.avgFare, prev?.avgFare, true))
+    k("Rides", n0(s.rides), dl(s.rides, prev?.rides)), k("Spent", s.priced ? cash(s.spend, cur) : "not in file", s.priced ? dl(s.spend, prev?.spend, true) : ""),
+    k(U().Word, s.miles ? n0(dist(s.miles)) : "not in file", s.miles ? dl(s.miles, prev?.miles) : ""), k("Hours", n0(s.mins / 60), dl(s.mins, prev?.mins)),
+    k("Per ride", s.priced ? cash(s.avgFare, cur, 2) : "not in file", s.priced ? dl(s.avgFare, prev?.avgFare, true) : "")
   ].join("");
   const mfmt = v => opts.hideMoney ? "••" : money(v, cur);
   const afmt = v => opts.hideMoney ? "" : v >= 1000 ? money(v / 1000, cur, v % 1000 ? 1 : 0) + "k" : money(v, cur);
@@ -1455,9 +1545,9 @@ function buildDash() {
   const day = t => `${MON[t.start.getMonth()]} ${t.start.getDate()}`;
   const sideDay = (l, t, end) => `<div class="side${end ? " end" : ""}"><span class="l">${l}</span><span class="v">${day(t)}</span><span class="w">${t.start.getFullYear()}, ${time(t.start)}<br>${rt(t)}</span></div>`;
   $("#records").innerHTML = [
-    pair("Distance", side("Shortest", `${n1(dist(s.shortMi.miles))} ${U().s}`, s.shortMi), side("Longest", `${n1(dist(s.longMi.miles))} ${U().s}`, s.longMi, 1)),
-    pair("Time in the car", side("Shortest", `${s.shortMin.mins} min`, s.shortMin), side("Longest", dur(s.longMin.mins), s.longMin, 1)),
-    pair("Fare", side("Cheapest", cash(s.cheapest.fare, cur, 2), s.cheapest), side("Priciest", cash(s.priciest.fare, cur, 2), s.priciest, 1)),
+    s.shortMi ? pair("Distance", side("Shortest", `${n1(dist(s.shortMi.miles))} ${U().s}`, s.shortMi), side("Longest", `${n1(dist(s.longMi.miles))} ${U().s}`, s.longMi, 1)) : "",
+    s.shortMin ? pair("Time in the car", side("Shortest", `${s.shortMin.mins} min`, s.shortMin), side("Longest", dur(s.longMin.mins), s.longMin, 1)) : "",
+    s.priciest ? pair("Fare", side("Cheapest", cash(s.cheapest.fare, cur, 2), s.cheapest), side("Priciest", cash(s.priciest.fare, cur, 2), s.priciest, 1)) : "",
     pair("Pickup time", side("Earliest", time(s.earliest.start), s.earliest), side("Latest", time(s.latest.start), s.latest, 1)),
     pair("First and last", sideDay("First ride", s.first), sideDay("Most recent", s.last, 1), 1),
     pair("Odd ones", s.worstPerMi ? side(`Most per ${U().one === "mile" ? "mile" : "km"}`, opts.hideMoney ? "••" : `${money(s.worstPerMi.fare / dist(s.worstPerMi.miles), cur, 2)}/${U().s}`, s.worstPerMi) : "", s.fastest ? side("Fastest", `${Math.round(dist(s.fastest.miles) / s.fastest.mins * 60)} ${U().speed}`, s.fastest, 1) : "", 1)
@@ -1514,8 +1604,8 @@ function show(i, play = true) {
   idx = Math.max(0, Math.min(CARDS.length - 1, i));
   stage.innerHTML = cardHTML(idx);
   const card = stage.firstElementChild;
-  card.setAttribute("aria-label", `Card ${idx + 1} of ${CARDS.length}, ${CARD_NAMES[idx]}`);
-  $("#count").textContent = `${idx + 1} of ${CARDS.length}: ${CARD_NAMES[idx]}`;
+  card.setAttribute("aria-label", `Card ${idx + 1} of ${CARDS.length}, ${cardName(idx)}`);
+  $("#count").textContent = `${idx + 1} of ${CARDS.length}: ${cardName(idx)}`;
   document.querySelectorAll(".snap").forEach(n => n.classList.toggle("now", +n.dataset.i === idx));
   const askFirst = idx === 1 && !guessed.has(storyYear);
   bars(askFirst ? "wait" : "run");
@@ -1582,7 +1672,7 @@ let vIdx = 0;
 const isMac = /Mac/.test(navigator.platform || navigator.userAgent) && !/iPhone|iPad/.test(navigator.userAgent);
 const pasteKey = isMac ? "Cmd+V" : "Ctrl+V";
 const slug = t => t.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
-const fileName = i => `rearview-${storyYear}-${String(i + 1).padStart(2, "0")}-${slug(CARD_NAMES[i])}.png`;
+const fileName = i => `rearview-${storyYear}-${String(i + 1).padStart(2, "0")}-${slug(cardName(i))}.png`;
 /* the page loads Google Fonts by link, which the picture maker can't read, so hand it the latin faces */
 let fontCSS;
 const getFontCSS = () => fontCSS || (fontCSS = (async () => {
@@ -1671,9 +1761,9 @@ async function postTo(net, i) {
 function paintViewer() {
   vcard.innerHTML = cardHTML(vIdx);
   const card = vcard.firstElementChild;
-  card.setAttribute("aria-label", `Card ${vIdx + 1} of ${CARDS.length}, ${CARD_NAMES[vIdx]}`);
+  card.setAttribute("aria-label", `Card ${vIdx + 1} of ${CARDS.length}, ${cardName(vIdx)}`);
   $("#vcount").textContent = `${vIdx + 1} of ${CARDS.length}`;
-  $("#vname").textContent = CARD_NAMES[vIdx].replace(/^./, c => c.toUpperCase());
+  $("#vname").textContent = cardName(vIdx).replace(/^./, c => c.toUpperCase());
   start(card);
   const btns = viewer.querySelectorAll(".vacts .btn, .net");
   btns.forEach(b => b.disabled = true);
@@ -1755,19 +1845,69 @@ document.addEventListener("pointermove", e => {
 
 const status = $("#status");
 function setStatus(msg, err) { status.textContent = msg; status.classList.toggle("err", !!err); }
-function useTrips(t, name, note) {
+function useTrips(raw, name, note) {
+  const { trips: t, note: fx } = toUSD(raw);
+  const was = [TRIPS, isSample, storyYear, dashScope];
   TRIPS = t; isSample = false;
   const ys = yearsOf(t); storyYear = ys[ys.length - 1]; dashScope = storyYear;
-  $("#dataNote").textContent = `Showing ${name}: ${t.length.toLocaleString("en-US")} trips. ${note || "It lives only in this tab."}`;
-  renderAll(); location.hash = "top";
+  const done = t.filter(x => x.status === "completed"), noFare = done.filter(x => !(x.fare > 0)).length;
+  const gaps = !noFare ? "" : noFare === done.length ? " Uber's file has no prices for these rides, so we leave money out."
+    : ` We have no price for ${n0(noFare)} of ${n0(done.length)} rides, so money totals count only the rest.`;
+  $("#dataNote").textContent = `Showing ${name}: ${t.length.toLocaleString("en-US")} trips. ${note || "It lives only in this tab."}${fx ? " " + fx : ""}${gaps}`;
+  try { renderAll(); }
+  catch (err) {
+    // never leave a half-drawn page: go back to what was showing and say what happened
+    console.error(err);
+    [TRIPS, isSample, storyYear, dashScope] = was; renderAll();
+    throw new Error("We read your rides but couldn't draw the cards from them. Nothing was sent anywhere. Please tell us, and include the name of the file.");
+  }
+  location.hash = "top";
   toast(`Your ${n0(stats(inScope(t, storyYear))?.rides || t.length)} rides from ${storyYear} are in. The story starts now.`);
 }
-function load(text, name) {
+function load(texts, name) {
   try {
-    const t = tripsFromCSV(text);
+    const t = tripsFromParts([].concat(texts));
     setStatus(`Loaded ${t.length.toLocaleString("en-US")} trips from ${name}.`);
     useTrips(t, `your file (${name})`);
-  } catch (err) { setStatus(err.message, true); toast(err.message); }
+  } catch (err) { console.error(err); setStatus(err.message, true); toast(err.message); }
+}
+
+/* ---------- the whole Uber zip ----------
+ * A small zip reader on the browser's own DecompressionStream, so the file never leaves this tab.
+ * Returns the trips CSV text from the Rider folder (all parts: -0, -1, ...). */
+async function tripsFromZip(f) {
+  const buf = new Uint8Array(await f.arrayBuffer()), dv = new DataView(buf.buffer);
+  let eocd = -1;
+  for (let i = buf.length - 22; i >= Math.max(0, buf.length - 65557); i--) if (dv.getUint32(i, true) === 0x06054b50) { eocd = i; break; }
+  if (eocd < 0) throw new Error("We couldn't open this zip. Try unzipping it and dropping the trips file from the Rider folder.");
+  const count = dv.getUint16(eocd + 10, true); let p = dv.getUint32(eocd + 16, true);
+  const dec = new TextDecoder(), hits = [];
+  for (let n = 0; n < count && dv.getUint32(p, true) === 0x02014b50; n++) {
+    const method = dv.getUint16(p + 10, true), size = dv.getUint32(p + 20, true);
+    const nameLen = dv.getUint16(p + 28, true), extraLen = dv.getUint16(p + 30, true), noteLen = dv.getUint16(p + 32, true), local = dv.getUint32(p + 42, true);
+    const name = dec.decode(buf.subarray(p + 46, p + 46 + nameLen));
+    const base = name.split("/").pop().toLowerCase();
+    if (/^(trips_data|rider_lifetime_trips|rider_trips)[^/]*\.csv$/.test(base)) hits.push({ name, method, size, local });
+    p += 46 + nameLen + extraLen + noteLen;
+  }
+  if (!hits.length) throw new Error("We couldn't find your trips in this zip. Uber puts them in the Rider folder, named rider_lifetime_trips or trips_data.");
+  const texts = [];
+  for (const h of hits.sort((a, b) => a.name.localeCompare(b.name, "en", { numeric: true }))) {
+    const at = h.local + 30 + dv.getUint16(h.local + 26, true) + dv.getUint16(h.local + 28, true);
+    const raw = buf.subarray(at, at + h.size);
+    if (h.method === 0) texts.push(dec.decode(raw));
+    else if (h.method === 8) {
+      if (!("DecompressionStream" in window)) throw new Error("This browser can't open zips. Unzip the file and drop the trips file from the Rider folder.");
+      texts.push(await new Response(new Blob([raw]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).text());
+    } else throw new Error("We couldn't open this zip. Try unzipping it and dropping the trips file from the Rider folder.");
+  }
+  return { texts, names: hits.map(h => h.name.split("/").pop()) };
+}
+/* Several parts of one trips file: read each, keep one copy of any ride that shows up twice. */
+function tripsFromParts(texts) {
+  const seen = new Set(), all = [];
+  for (const t of texts) for (const x of tripsFromCSV(t)) { const k = `${+x.start}|${x.from}|${x.status}`; if (!seen.has(k)) { seen.add(k); all.push(x); } }
+  return all.sort((x, y) => x.start - y.start);
 }
 
 /* ---------- receipts: .eml and .mbox files ---------- */
@@ -1807,12 +1947,18 @@ async function readMail(files) {
 async function readFiles(list) {
   const files = [...(list || [])]; if (!files.length) return;
   const f = files[0];
-  if (/\.zip$/i.test(f.name)) { setStatus("This mockup reads the CSV only. Open the zip and drop the trips_data file from the Rider folder.", true); return; }
   try {
+    const zip = files.find(x => /\.zip$/i.test(x.name) || x.type === "application/zip");
+    if (zip) {
+      setStatus(`Opening ${zip.name}...`);
+      const { texts, names } = await tripsFromZip(zip);
+      return load(texts, names.join(" + "));
+    }
     const head = await f.slice(0, 400).text();
+    if (/^PK\u0003\u0004/.test(head)) { const { texts, names } = await tripsFromZip(f); return load(texts, names.join(" + ")); }   // a zip without .zip on its name
     if (files.some(x => isMbox(x, "") || /\.eml$/i.test(x.name)) || isMbox(f, head) || isEml(f, head)) return await readMail(files);
-    load(await f.text(), f.name);
-  } catch (err) { setStatus(err.message || "We could not read that file.", true); }
+    load(await Promise.all(files.map(x => x.text())), files.length === 1 ? f.name : `${files.length} files`);
+  } catch (err) { console.error(err); setStatus(err.message || "We couldn't read that file. Pick the trips file from the Rider folder of your Uber download, or the whole zip.", true); }
 }
 $("#file").onchange = e => readFiles(e.target.files);
 
