@@ -2,7 +2,7 @@
 
 **Your year in the back seat.** Rearview turns your own Uber ride history into a story of 13 cards you can post, and a dashboard of every ride you ever took. It all runs in your browser. Nothing gets uploaded, there is no account, and there is no server that could see your rides.
 
-**Try it:** https://njarrar.github.io/UberYearReview/ (moving to https://najeeb.net/rearview/)
+**Try it:** https://rearview.najeeb.net/rearview/
 
 ![Rearview home page: the headline "Your year in the back seat" next to a recap card](docs/images/hero.jpg)
 

@@ -1,6 +1,6 @@
 # Security Policy
 
-Rearview is a static, client-side web application, served today from GitHub Pages (`https://njarrar.github.io/UberYearReview/`) and moving to `https://najeeb.net/rearview/`. It has no backend server, no database, and no analytics or third-party tracking scripts.
+Rearview is a static, client-side web application, served today from GitHub Pages (`https://njarrar.github.io/UberYearReview/`) and moving to `https://rearview.najeeb.net/rearview/`. It has no backend server, no database, and no analytics or third-party tracking scripts.
 
 ## Supported Versions
 

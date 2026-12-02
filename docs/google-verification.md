@@ -4,20 +4,20 @@ Rearview asks for `gmail.readonly`, a restricted scope. Until Google reviews the
 
 Pages that are ready in `app/`:
 
-| Page | File | URL once on najeeb.net |
+| Page | File | URL |
 |---|---|---|
-| Home page | `index.html` | `https://najeeb.net/rearview/` |
-| Privacy policy | `privacy.html` | `https://najeeb.net/rearview/privacy.html` |
-| Terms of use | `terms.html` | `https://najeeb.net/rearview/terms.html` |
+| Home page | `index.html` | `https://rearview.najeeb.net/rearview/` |
+| Privacy policy | `privacy.html` | `https://rearview.najeeb.net/rearview/privacy.html` |
+| Terms of use | `terms.html` | `https://rearview.najeeb.net/rearview/terms.html` |
 | Logo, 120 by 120 | `logo.png` (and `logo.svg`) | upload the file |
 
-The page will live at `najeeb.net/rearview/`. The pages use `njarrar+rearview@gmail.com` as the contact address.
+The page will live at `rearview.najeeb.net/rearview/`. The pages use `njarrar+rearview@gmail.com` as the contact address.
 
 ## Step 0. Before you start (needs the domain)
 
-1. Put the files from `app/` on najeeb.net (the whole folder, including `src/`, `styles/`, `fonts/` and `assets/`).
+1. The site is the Cloudflare Pages project `rearview`. Every merge to `main` copies `app/` into its `rearview/` folder and deploys it to `https://rearview.najeeb.net/rearview/`.
 2. In [Google Search Console](https://search.google.com/search-console), add `najeeb.net` as a Domain property and verify it with the DNS record it gives you. Use the same Google account that owns the Cloud project.
-3. In Google Cloud, **Google Auth Platform**, **Clients**, open `Rearview web`. Under **Authorized JavaScript origins**, add `https://najeeb.net`. Keep `https://njarrar.github.io` while you test.
+3. In Google Cloud, **Google Auth Platform**, **Clients**, open `Rearview web`. Under **Authorized JavaScript origins**, add `https://rearview.najeeb.net`. Keep `https://njarrar.github.io` while you test.
 
 ## Step 1. Branding
 
@@ -28,9 +28,9 @@ The page will live at `najeeb.net/rearview/`. The pages use `njarrar+rearview@gm
 | App name | `Rearview` |
 | User support email | your Gmail (the menu only lists addresses on your account) |
 | App logo | `app/assets/logo.png` |
-| Application home page | `https://najeeb.net/rearview/` |
-| Application privacy policy link | `https://najeeb.net/rearview/privacy.html` |
-| Application terms of service link | `https://najeeb.net/rearview/terms.html` |
+| Application home page | `https://rearview.najeeb.net/rearview/` |
+| Application privacy policy link | `https://rearview.najeeb.net/rearview/privacy.html` |
+| Application terms of service link | `https://rearview.najeeb.net/rearview/terms.html` |
 | Authorized domains | `najeeb.net` |
 | Developer contact email | your Gmail |
 
@@ -56,7 +56,7 @@ Google asks two questions for a restricted scope. Paste these answers.
 
 Google wants an unlisted YouTube video, about 2 to 4 minutes, that shows the full flow and the consent screen. Record the screen in English, with the address bar visible. Shot list:
 
-1. Open `https://najeeb.net/rearview/`. Scroll a little so the home page and the app name show. Point out the footer link to the privacy policy, and open it for a few seconds.
+1. Open `https://rearview.najeeb.net/rearview/`. Scroll a little so the home page and the app name show. Point out the footer link to the privacy policy, and open it for a few seconds.
 2. Back on the home page, press **Read my Gmail receipts**.
 3. On Google's screen, pick the account. **Show the consent screen clearly**: the app name "Rearview" and the line asking to read your email. Zoom or pause on it. Show that the Client ID in the address bar of the pop-up is the one in your project (open the pop-up's URL or show `client_id=` in it).
 4. Allow access. Show the progress in the top bar ("Read 120 of 2,800 receipts...").
@@ -90,8 +90,8 @@ If Google says an assessment is needed anyway, it is done by an outside lab Goog
 ## Before you submit, check
 
 - [ ] `najeeb.net` verified in Search Console and listed as an authorized domain
-- [ ] Home page, privacy policy and terms load on najeeb.net with no sign-in
-- [ ] `https://najeeb.net` is an authorized JavaScript origin on the client
+- [ ] Home page, privacy policy and terms load on rearview.najeeb.net/rearview/ with no sign-in
+- [ ] `https://rearview.najeeb.net` is an authorized JavaScript origin on the client
 - [ ] Only `gmail.readonly` is listed under Data Access
 - [ ] Demo video is on YouTube as Unlisted
 - [ ] The page loads fonts from your own domain, not Google Fonts (optional, but it lets the privacy policy drop that paragraph)
