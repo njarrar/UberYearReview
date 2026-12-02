@@ -257,7 +257,7 @@ function drawWatermark(g, year, color = "rgba(240,238,233,0.72)") {
   g.textBaseline = "alphabetic";
   g.font = `800 28px ${FONT_BODY}`;
   g.textAlign = "left";
-  g.fillText("rearview.najeeb.net", SAFE_X, MARK_Y);
+  g.fillText("rearview", SAFE_X, MARK_Y);
   g.font = `600 28px ${FONT_MONO}`;
   g.textAlign = "right";
   g.fillText(String(year), W - SAFE_X, MARK_Y);
@@ -3019,7 +3019,8 @@ export function downloadIcsReminder(hoursFromNow = 48) {
   const now = new Date();
   const start = new Date(now.getTime() + hours * 3600 * 1000);
   const end = new Date(start.getTime() + 30 * 60 * 1000);
-  const uid = `rearview-${start.getTime()}@rearview.najeeb.net`;
+  const uid = `rearview-${start.getTime()}@rearview.local`;
+  const pageUrl = typeof location !== "undefined" ? `${location.origin}${location.pathname}` : "";
 
   const lines = [
     "BEGIN:VCALENDAR",
@@ -3032,8 +3033,8 @@ export function downloadIcsReminder(hoursFromNow = 48) {
     `DTSTART:${formatIcsUtc(start)}`,
     `DTEND:${formatIcsUtc(end)}`,
     "SUMMARY:Check if Uber data ZIP is ready for Rearview",
-    "DESCRIPTION:Open https://rearview.najeeb.net/ and drop your Uber Data Download ZIP to see your year in rides. Everything stays in your browser.",
-    "URL:https://rearview.najeeb.net/",
+    `DESCRIPTION:Open ${pageUrl || "Rearview"} and drop your Uber Data Download ZIP to see your year in rides. Everything stays in your browser.`,
+    ...(pageUrl ? [`URL:${pageUrl}`] : []),
     "BEGIN:VALARM",
     "TRIGGER:-PT15M",
     "ACTION:DISPLAY",

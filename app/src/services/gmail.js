@@ -514,7 +514,7 @@ function normalizePendingPart(entry) {
 export async function runGmailImport({ onProgress, onBatch, signal, resumeFrom } = {}) {
   if (isInAppWebView()) {
     throw new Error(
-      "Google sign-in does not run inside in-app browsers. Open rearview.najeeb.net in Safari or Chrome."
+      "Google sign-in does not run inside in-app browsers. Open this page in Safari or Chrome."
     );
   }
   if (typeof location !== "undefined" && !/^https?:$/.test(location.protocol)) {

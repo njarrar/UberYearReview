@@ -472,7 +472,7 @@ export function buildCardsData(ctx) {
       + `<div><b>Type</b><span class="type-val">${esc(plateCode)}</span></div>`
       + `</div>`
       + `<div class="mrz" aria-hidden="true">${esc(mrzLine1)}<br>${esc(mrzLine2)}</div>`
-      + `<div class="mark pass-mark"><span>rearview.najeeb.net</span><span>${esc(y)}</span></div>`
+      + `<div class="mark pass-mark"><span>rearview</span><span>${esc(y)}</span></div>`
       + `</div>`,
     `Card 13, the passport: ${y} summary with ${n0(s.rides)} rides, ${n0(dispDist)} ${distUnitWord}, ${n0(cities.length)} cities, rider type ${pn}.`
   );
