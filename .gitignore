@@ -1,0 +1,25 @@
+# OS and editor files
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
+.vscode/
+.idea/
+
+# Dependencies, logs, and build artifacts
+node_modules/
+dist/
+coverage/
+.wrangler/
+*.log
+
+# Environment and secret files
+.env
+.env*
+
+# Personal Uber exports, email dumps, and stats outputs (never commit PII)
+*.csv
+*.zip
+*.eml
+*.mbox
+*-stats.json

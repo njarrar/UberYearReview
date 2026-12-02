@@ -1,0 +1,412 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' https://accounts.google.com/gsi/client; style-src-elem 'self'; style-src-attr 'unsafe-inline'; font-src 'self'; img-src 'self' data: blob:; worker-src 'self'; connect-src 'self' https://gmail.googleapis.com https://oauth2.googleapis.com https://accounts.google.com; frame-src https://accounts.google.com; base-uri 'none'; form-action 'none'; object-src 'none'; upgrade-insecure-requests">
+  <title>Rearview: Your Uber Ride Recap</title>
+  <meta name="description" content="Turn your Uber ride history into 13 shareable story cards and a lifetime dashboard, calculated 100% locally in your browser tab.">
+  <link rel="icon" href="assets/logo.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="fonts/fonts.css">
+  <link rel="stylesheet" href="styles/tokens.css">
+  <link rel="stylesheet" href="styles/shell.css">
+  <link rel="stylesheet" href="styles/cards.css">
+</head>
+<body>
+  <a class="skip-link" href="#top">Skip to content</a>
+
+  <header class="top" id="topBar">
+    <div class="wrap top-in">
+      <a class="brand" href="#top">
+        <img src="assets/logo.svg" alt="" width="32" height="32" class="brand-mark">
+        <span>rearview</span>
+      </a>
+
+      <span class="trust-badge" id="trustBadge">
+        <svg class="trust-ico" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+          <path d="M8 1.5L2.5 3.8v4.1c0 3.3 2.3 5.9 5.5 6.6 3.2-.7 5.5-3.3 5.5-6.6V3.8L8 1.5z" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+          <path d="M5.5 8.1l1.7 1.7 3.3-3.5" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+        <span>100% in this tab</span>
+      </span>
+
+      <span class="gpill-box">
+        <span class="gpill" id="gpill" role="status" hidden></span>
+        <button type="button" class="gpill-dismiss" id="gpillDismiss" aria-label="Dismiss status message" hidden>&times;</button>
+      </span>
+
+      <div class="top-actions">
+        <div class="unit-toggle" id="unitToggle" role="group" aria-label="Distance units">
+          <button type="button" class="unit-btn" data-unit="mi" aria-pressed="true">mi</button>
+          <button type="button" class="unit-btn" data-unit="km" aria-pressed="false">km</button>
+        </div>
+        <button class="btn primary" id="openImportTop" type="button">Use my rides</button>
+        <button class="btn danger-outline" id="wipeTopBtn" type="button" hidden>Clear my data</button>
+      </div>
+    </div>
+
+    <div class="wipe-confirm" id="wipeConfirmWrap" role="alertdialog" aria-label="Confirm clearing your rides" hidden>
+      <div class="wrap wipe-confirm-in">
+        <p class="wipe-confirm-msg">Clear all loaded rides from this tab, revoke any active Google token, and return to sample data?</p>
+        <div class="wipe-confirm-actions">
+          <button class="btn danger" id="wipeConfirmYes" type="button">Yes, clear everything</button>
+          <button class="btn" id="wipeConfirmNo" type="button">Cancel</button>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="webview-banner" id="webviewBanner" role="region" aria-label="Browser compatibility notice" hidden>
+    <div class="wrap webview-in">
+      <p>You are viewing Rearview inside an in-app browser. Open this link in Safari or Chrome first so Google allows sign-in and image downloads work cleanly.</p>
+      <button class="btn small" id="copyUrlBtn" type="button">Copy link</button>
+    </div>
+  </div>
+
+  <main id="top">
+    <input type="file" id="file" class="file-in" accept=".zip,application/zip,.csv,text/csv,.eml,message/rfc822,.mbox" multiple tabindex="-1" aria-hidden="true">
+
+    <section class="hero">
+      <div class="wrap hero-grid">
+        <div class="hero-text">
+          <h1>
+            Your year in the
+            <span class="u">back seat.<svg viewBox="0 0 300 24" preserveAspectRatio="none" aria-hidden="true"><path pathLength="1" d="M4 15 C 70 6, 170 4, 296 10 M 30 20 C 110 13, 210 14, 270 17"/></svg></span>
+          </h1>
+          <p class="lede">Turn your Uber history into 13 story cards and a lifetime dashboard. Everything runs privately in this browser tab with zero servers.</p>
+          <div class="row hero-cta-row">
+            <button class="btn primary hero-primary" id="openImportHero" type="button">Use my rides</button>
+          </div>
+          <p class="hero-helper">2 min via Gmail receipts, or drop your full Uber export (.zip / .csv / .eml / .mbox).</p>
+        </div>
+
+        <div class="deck">
+          <p class="scrawl" aria-hidden="true">
+            tap the sides to skip, hold to pause
+            <svg viewBox="0 0 90 52"><path d="M4 6 C 30 4, 60 14, 80 42 M 66 40 L 81 44 L 84 29"/></svg>
+          </p>
+
+          <div class="player" id="player" tabindex="0" role="region" aria-roledescription="story" aria-label="Recap story. Use left and right arrow keys to move, space to pause.">
+            <span class="sample-tag" id="sampleTag" data-sample>Sample rides</span>
+            <div class="peek a" aria-hidden="true"></div>
+            <div class="peek b" aria-hidden="true"></div>
+            <div class="pbar" id="pbar" role="group" aria-label="Story progress"></div>
+            <div class="stage" id="stage"></div>
+            <button class="tap l" type="button" id="prev" aria-label="Previous card"></button>
+            <button class="tap r" type="button" id="next" aria-label="Next card"></button>
+            <span class="held-tag" id="heldTag" aria-hidden="true">PAUSED</span>
+            <div class="quiz" id="quiz" hidden></div>
+          </div>
+
+          <div class="under">
+            <select class="pick" id="storyYears" aria-label="Story year"></select>
+            <button class="btn" id="pauseBtn" type="button" aria-pressed="false">Pause</button>
+            <button class="btn primary" id="storyActionPrimary" type="button">Make mine</button>
+            <button class="btn" id="storyActionSave" type="button" hidden>Save PNG</button>
+            <button class="btn" id="storyActionPrivacy" type="button" hidden>Privacy</button>
+          </div>
+
+          <p class="count" id="count"></p>
+          <p class="note" id="dataNote">Showing sample data: made-up rides in Seattle, 2016 to 2026.</p>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="pile">
+      <div class="wrap">
+        <div class="head">
+          <div class="head-text">
+            <h2>All 13, spread out on the table</h2>
+            <p class="lede">Each card is a real object from a ride: a rearview mirror, a punch card, a thermal receipt, a stamped plate. Select any card to preview or share at 1080 by 1920.</p>
+          </div>
+          <button class="btn" id="saveAllBtn" type="button">Save all 13 (.zip)</button>
+        </div>
+
+        <div class="switches">
+          <label class="toggle"><input type="checkbox" id="hidePlaces"> Hide place names</label>
+          <label class="toggle"><input type="checkbox" id="hideMoney"> Hide money</label>
+          <label class="toggle"><input type="checkbox" id="safeToggle"> Show where Instagram's buttons sit</label>
+        </div>
+
+        <div class="pile" id="pileGrid"></div>
+        <p class="pile-carousel-meta" id="pileCarouselMeta" aria-live="polite">Swipe all 13 cards (1 / 13)</p>
+        <p class="note">Street numbers are hidden by default. Nothing leaves your device until you tap Share, and only the image goes.</p>
+      </div>
+    </section>
+
+    <section class="block" id="dashboard">
+      <div class="wrap">
+        <div class="head">
+          <div class="head-text">
+            <h2>Every ride you ever took</h2>
+            <p class="lede">Pick a year or all time. Tap, hover, or focus any bar or square for the exact number.</p>
+          </div>
+        </div>
+
+        <div class="range-bar">
+          <div class="pills" id="dashYears" role="group" aria-label="Dashboard year range"></div>
+          <select class="pick" id="dashPick" aria-label="Dashboard year range"></select>
+          <span class="sample-chip" id="dashSampleChip" data-sample>
+            Sample rides. <button type="button" class="link-btn" id="openImportDash">Add yours</button>
+          </span>
+        </div>
+
+        <p class="currency-note" id="currencyNote" hidden></p>
+
+        <div class="kpis" id="kpis"></div>
+
+        <div class="dash">
+          <div class="panel wide yby" id="yby">
+            <div class="head">
+              <h3>Year by year</h3>
+              <div class="pills yby-pills" id="ybyPick" role="group" aria-label="Compare years by metric"></div>
+            </div>
+            <div class="yby-grid">
+              <div class="yby-chart-col">
+                <div class="chart" id="ybyChart"></div>
+                <div class="yby-summary" id="ybySummary"></div>
+              </div>
+              <div class="tbl-wrap">
+                <table id="ybyTable"></table>
+              </div>
+            </div>
+            <p class="panel-note">Select a year to filter every card and chart on the page.</p>
+          </div>
+
+          <div class="panel w7 chart">
+            <h3 id="spendTitle">Spend by month</h3>
+            <div id="spendChart"></div>
+          </div>
+
+          <div class="panel w5 chart">
+            <h3>Rides by hour of pickup</h3>
+            <div id="hourChart"></div>
+          </div>
+
+          <div class="panel wide">
+            <div class="head">
+              <h3>When you ride</h3>
+              <div class="legend" id="heatLegend"></div>
+            </div>
+            <div class="heat" id="heat"></div>
+          </div>
+
+          <div class="panel wide">
+            <h3>Records</h3>
+            <div class="recs" id="records"></div>
+            <button class="btn more-recs" id="moreRecs" type="button">Show 2 more records</button>
+          </div>
+
+          <div class="panel w7">
+            <h3>Top places</h3>
+            <div class="tbl-wrap">
+              <table id="dests"></table>
+            </div>
+          </div>
+
+          <div class="panel w5">
+            <h3>Top routes</h3>
+            <div class="hbars" id="routes"></div>
+          </div>
+
+          <div class="panel w7">
+            <h3>Rhythm</h3>
+            <dl class="rhythm" id="rhythm"></dl>
+          </div>
+
+          <div class="panel w5">
+            <h3>Ride types</h3>
+            <div class="hbars" id="products"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="block" id="import">
+      <div class="wrap">
+        <div class="head">
+          <div class="head-text">
+            <h2>Get your rides in three steps</h2>
+            <p class="lede">Uber does not let outside apps pull your ride history directly. Request your own Uber download file, or let this tab read your Uber receipt emails locally.</p>
+          </div>
+        </div>
+
+        <div class="steps">
+          <div class="step">
+            <span class="n">1</span>
+            <h3>Ask Uber for your data</h3>
+            <p>Open <a href="https://myprivacy.uber.com/exploreyourdata/download" target="_blank" rel="noopener">Uber's Download your data page</a> and tap Request. In the Uber app, look under Account, Settings, Privacy, Privacy Center.</p>
+          </div>
+          <div class="step">
+            <span class="n">2</span>
+            <h3>Wait for the email</h3>
+            <p>Uber usually emails your archive in 1 to 3 days. Your rides live inside <code>Rider/trips_data-0.csv</code> (older archives use <code>trips_data.csv</code>).</p>
+          </div>
+          <div class="step">
+            <span class="n">3</span>
+            <h3>Drop it right here</h3>
+            <p>Drop the whole <code>.zip</code> or any <code>.csv</code>, <code>.eml</code>, or <code>.mbox</code> files. Everything stays in this tab and clears with one button.</p>
+          </div>
+        </div>
+
+        <div class="drop" id="drop">
+          <span class="option-badge">Option A: Uber Export or Saved Receipts</span>
+          <strong>Drop your Uber .zip, CSV, or receipt files here</strong>
+          <p>Reads Uber .zip archives directly, trips CSVs (old or new layout), and saved Uber receipt emails (.eml or .mbox). Nothing is uploaded.</p>
+          <div class="drop-actions">
+            <button class="btn primary" id="pickFileInline" type="button">Choose file</button>
+            <button class="btn" id="icsInlineBtn" type="button">Add 48h calendar reminder (.ics)</button>
+          </div>
+          <div class="status" id="status" role="status"></div>
+          <div class="controls" hidden>
+            <button class="btn" id="useSample" type="button">Back to sample data</button>
+            <button class="btn" id="exportJson" type="button">Save stats JSON</button>
+            <button class="btn danger-outline" id="wipe" type="button">Clear my data</button>
+          </div>
+        </div>
+
+        <div class="mail" id="gmail">
+          <div class="mail-copy">
+            <span class="option-badge">Option B: Instant Gmail Receipts</span>
+            <h3>Do not want to wait 1 to 3 days? Use your Uber receipts.</h3>
+            <p>Uber emails a receipt after every ride. Authorize read-only Gmail access once and this tab searches strictly for Uber receipt emails, parses them locally, and immediately revokes the token.</p>
+            <p>Receipts include dates, pickup and drop-off times, places, distances, durations, ride types, and fares. Because receipts omit GPS coordinates and pickup wait times, map cards use a stylized city-stamp view.</p>
+          </div>
+          <div class="side">
+            <div class="row">
+              <button class="btn primary google-btn" id="gmailInlineBtn" type="button" data-gmail>Continue with Google</button>
+              <button class="btn" id="gmailStop" type="button" hidden>Stop</button>
+            </div>
+            <small>Grants one-time read-only access to Uber ride receipts, then immediately revokes the token. <a href="privacy.html">How we use Google data</a></small>
+            <progress id="gprog" max="1" value="0" hidden></progress>
+            <div class="status" id="gstatus" role="status"></div>
+            <small>Prefer not to connect Gmail? Save receipts as .eml files or export one Gmail label with Google Takeout (.mbox or .zip) and drop them above.</small>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <dialog class="sheet drawer-sheet" id="importDrawer" aria-labelledby="importDrawerTitle">
+    <div class="sheet-head">
+      <div>
+        <h2 id="importDrawerTitle">Bring in your own rides</h2>
+        <p class="sheet-sub">Everything runs locally in your browser tab. Zero servers, zero uploads.</p>
+      </div>
+      <button type="button" class="icon-close" id="closeImportDrawer" aria-label="Close import drawer">&times;</button>
+    </div>
+
+    <div class="sheet-body">
+      <div class="drawer-toolbar">
+        <label class="toggle">
+          <input type="checkbox" id="drawerMergeToggle"> Merge with currently loaded rides
+        </label>
+        <button type="button" class="btn primary small" id="importResumeBtn" hidden>Resume paused Gmail import</button>
+      </div>
+
+      <div class="status" id="drawerStatus" role="status"></div>
+
+      <div class="drawer-paths">
+        <section class="drawer-card">
+          <span class="option-badge">Path 1: Full History (Best Detail)</span>
+          <h3>Uber Export (.zip or .csv)</h3>
+          <p>Includes GPS route maps, pickup wait times, cancellations, and every year of your account.</p>
+          <div class="drawer-actions">
+            <button type="button" class="btn primary" id="drawerPickFile">Choose .zip, .csv, .eml, or .mbox</button>
+            <a class="btn" href="https://myprivacy.uber.com/exploreyourdata/download" target="_blank" rel="noopener">Request from Uber</a>
+            <button type="button" class="btn" id="drawerIcsBtn">48h reminder (.ics)</button>
+          </div>
+        </section>
+
+        <section class="drawer-card">
+          <span class="option-badge">Path 2: Instant Sync (~2 Minutes)</span>
+          <h3>Read Uber Receipts from Gmail</h3>
+          <div class="trust-callout">
+            <strong>Why Google asks to "View your email":</strong> Google does not offer an Uber-only Gmail scope. This tab queries only <code>from:@uber.com</code> ride receipts, discards non-receipt messages immediately in memory, and revokes the access token as soon as it finishes.
+          </div>
+          <div class="drawer-actions">
+            <button type="button" class="btn primary google-btn" id="drawerGmailBtn" data-gmail>Continue with Google</button>
+            <button type="button" class="btn" id="drawerGmailStop" hidden>Stop</button>
+          </div>
+          <progress id="drawerGprog" max="1" value="0" hidden></progress>
+          <div class="status" id="drawerGstatus" role="status"></div>
+        </section>
+
+        <section class="drawer-card">
+          <span class="option-badge">Path 3: Apple Mail, Outlook, or Takeout</span>
+          <h3>Drop Saved Email Files (.eml / .mbox)</h3>
+          <p>Filter your inbox for Uber ride receipts, export them with Google Takeout or drag .eml files from your mail app, and drop them anywhere on this page.</p>
+          <div class="drawer-actions">
+            <button type="button" class="btn" id="drawerCopyFilter">Copy Gmail search filter</button>
+          </div>
+        </section>
+      </div>
+
+      <details class="trust-proof">
+        <summary>How to verify nothing leaves your browser</summary>
+        <p>Load this page, turn on airplane mode, and drop your Uber .zip or CSV file. All 13 story cards, every chart, and every 1080 by 1920 PNG export work completely offline with zero network requests.</p>
+      </details>
+    </div>
+  </dialog>
+
+  <dialog class="sheet share-sheet" id="shareSheet" aria-labelledby="shareSheetTitle">
+    <div class="sheet-head">
+      <div>
+        <h2 id="shareSheetTitle">Ready to share?</h2>
+        <p class="sheet-sub">Check privacy settings before saving or posting your 1080 by 1920 card.</p>
+      </div>
+      <button type="button" class="icon-close" id="closeShareSheet" aria-label="Close share sheet">&times;</button>
+    </div>
+
+    <div class="sheet-body share-grid">
+      <div class="share-preview-col">
+        <div class="share-preview-stage" id="sharePreviewStage"></div>
+      </div>
+
+      <div class="share-controls-col">
+        <div class="share-toggles">
+          <label class="toggle"><input type="checkbox" id="shareHideAddr"> Hide place names (Spot 1, Spot 2)</label>
+          <label class="toggle"><input type="checkbox" id="shareHideMoney"> Hide money amounts</label>
+          <label class="toggle"><input type="checkbox" id="shareSafeZone"> Show Instagram Story safe zones</label>
+        </div>
+
+        <div class="share-rename-block">
+          <h3>Name your top places</h3>
+          <p class="share-rename-note">Give frequent spots friendly labels (like Home, Office, or Gym) for this session only.</p>
+          <div class="share-rename-list" id="shareRenameList"></div>
+        </div>
+
+        <div class="share-actions">
+          <button type="button" class="btn primary" id="shareNativeBtn">Share card</button>
+          <button type="button" class="btn" id="shareDownloadBtn">Download PNG (1080x1920)</button>
+          <button type="button" class="btn" id="shareCopyBtn">Copy image</button>
+        </div>
+      </div>
+    </div>
+  </dialog>
+
+  <div class="drag-veil" id="dragVeil" aria-hidden="true">
+    <span>Drop it anywhere</span>
+    <small>Uber .zip, trips CSV, .eml, or .mbox. Your file stays in this tab.</small>
+  </div>
+
+  <footer>
+    <div class="wrap footer-in">
+      <p>Rearview is an independent, open-source fan project. It is not affiliated with, endorsed by, or sponsored by Uber. "Uber" is a trademark of Uber Technologies, Inc.</p>
+      <p class="footer-links">
+        <a href="privacy.html">Privacy policy</a>
+        <span aria-hidden="true">&middot;</span>
+        <a href="terms.html">Terms</a>
+      </p>
+      <p class="footer-trust">Free, open source, and private. Zero servers, zero cookies, zero analytics.</p>
+    </div>
+  </footer>
+
+  <div id="tip" role="tooltip" hidden></div>
+  <div id="toast" role="status" aria-live="polite"></div>
+  <div id="srAnnounce" class="sr-only" aria-live="polite" aria-atomic="true"></div>
+
+  <script type="module" src="src/main.js"></script>
+</body>
+</html>
