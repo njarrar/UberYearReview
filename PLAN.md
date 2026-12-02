@@ -55,7 +55,7 @@ The parser matches headers through an alias table, and shows a "match your colum
 
 **Fallbacks**, if someone can't or won't request the export:
 
-- Email receipts: a guided Gmail search (`from:noreply@uber.com subject:"trip with Uber"`) and a paste or .eml drop. Fewer fields, but it works the same day. Phase 2.
+- Email receipts: "Read my Gmail receipts" signs in with Google (read-only, in the tab, token revoked after), or the person drops .eml or .mbox files. Fewer fields (no map points, waits or surge), but it works the same day. Built in the mockup; see `research/04-email-receipts.md`. Public launch needs Google's app review for the Gmail scope.
 - Manual: the riders.uber.com trips page only gives one PDF at a time, so we won't build on it.
 
 **Uber Eats** sits in the same zip (`Eats/user_orders-0.csv`). Phase 2: an optional Eats card ("your 2026 in late-night orders").
