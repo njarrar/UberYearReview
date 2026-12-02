@@ -81,7 +81,7 @@ export async function saveCheckpoint(state) {
  * Load the previously saved Gmail import checkpoint, or null if none exists.
  * @returns {Promise<object | null>}
  */
-export async function loadCheckpoint() {
+async function readCheckpoint() {
   const db = await openDb();
   if (!db) return null;
 
@@ -104,6 +104,22 @@ export async function loadCheckpoint() {
       finish(null);
     }
   });
+}
+
+const MAX_AGE_MS = 48 * 60 * 60 * 1000;
+
+/**
+ * Read the saved checkpoint, deleting it instead when it is older than 48 hours.
+ * @returns {Promise<object | null>}
+ */
+export async function loadCheckpoint() {
+  const cp = await readCheckpoint();
+  if (!cp) return null;
+  if (!(Number(cp.savedAt) > 0) || Date.now() - Number(cp.savedAt) > MAX_AGE_MS) {
+    await clearCheckpoint();
+    return null;
+  }
+  return cp;
 }
 
 /**

@@ -15,7 +15,7 @@ import { toUSD } from "./domain/fx.js";
 import { sampleTrips } from "./domain/sample.js";
 import { extractZipEntries } from "./services/zip.js";
 import { loadCheckpoint, clearCheckpoint } from "./services/checkpoint.js";
-import { preloadGis, runGmailImport, revokeActiveToken } from "./services/gmail.js";
+import { runGmailImport, revokeActiveToken } from "./services/gmail.js";
 import {
   downloadCardPng,
   downloadAllCardsZip,
@@ -684,7 +684,15 @@ const wipeConfirmNo = document.getElementById("wipeConfirmNo");
 
 function openWipeConfirm(triggerEl) {
   if (isSample) {
-    toast("Nothing to clear. You are looking at sample rides.");
+    // No rides loaded, but a stopped Gmail import may have left saved progress in this browser.
+    loadCheckpoint().then(cp => {
+      if (cp) {
+        clearCheckpoint().then(() => drawer.showResume(null));
+        toast("Cleared the saved Gmail progress. No other ride data is loaded.");
+      } else {
+        toast("Nothing to clear. You are looking at sample rides.");
+      }
+    });
     return;
   }
   wipeConfirmOrigin = triggerEl || document.activeElement;
@@ -1049,10 +1057,6 @@ loadCheckpoint()
   })
   .catch(() => {});
 
-// Preload Google Identity Services lazily during idle time so sign-in clicks stay synchronous
-const scheduleIdle = typeof window.requestIdleCallback === "function"
-  ? fn => window.requestIdleCallback(fn, { timeout: 4000 })
-  : fn => setTimeout(fn, 2500);
-scheduleIdle(() => {
-  preloadGis().catch(() => {});
+// Google's sign-in script loads only when someone points at, focuses or clicks a Gmail button.
+
 });

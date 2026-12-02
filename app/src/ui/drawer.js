@@ -80,7 +80,6 @@ export function createImportDrawer(ctx) {
   function open() {
     if (!dialog) return;
     lastFocusedEl = document.activeElement instanceof HTMLElement ? document.activeElement : null;
-    preloadGis().catch(() => {});
     if (typeof dialog.showModal === "function") {
       if (!dialog.open) dialog.showModal();
     } else {
