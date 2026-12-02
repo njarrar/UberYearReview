@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rearview Privacy Policy</title>
+<meta name="description" content="How Rearview handles your data, including the Gmail data it reads.">
+<link rel="icon" href="logo.svg" type="image/svg+xml">
+<style>
+:root { --pg: #f7f6f1; --ink: #15181d; --soft: #55524b; --rule: #d6d3ca; --taxi: #f2c94c; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--pg); color: var(--ink); font: 17px/1.6 system-ui, -apple-system, "Segoe UI", sans-serif; }
+header { background: var(--taxi); border-bottom: 3px solid var(--ink); }
+header a { display: inline-flex; gap: 10px; align-items: center; color: var(--ink); text-decoration: none; font-weight: 800; font-size: 20px; padding: 14px 16px; max-width: 760px; margin: 0 auto; width: 100%; }
+header img { width: 32px; height: 32px; }
+main { max-width: 760px; margin: 0 auto; padding: 28px 16px 64px; }
+h1 { font-size: clamp(30px, 6vw, 42px); line-height: 1.1; margin: 0 0 8px; }
+h2 { font-size: 21px; margin: 34px 0 8px; }
+p, li { color: var(--soft); }
+strong { color: var(--ink); }
+.box { border: 2px solid var(--ink); border-radius: 12px; padding: 14px 18px; background: #fff; }
+.date { font-size: 14px; }
+a { color: var(--ink); }
+footer { border-top: 1px solid var(--rule); max-width: 760px; margin: 0 auto; padding: 18px 16px 40px; font-size: 14px; color: var(--soft); display: flex; gap: 18px; flex-wrap: wrap; }
+</style>
+</head>
+<body>
+<header><a href="./"><img src="logo.svg" alt="">Rearview</a></header>
+<main>
+<h1>Privacy policy</h1>
+<p class="date">Last updated December 2, 2026</p>
+
+<div class="box"><p><strong>The short version.</strong> Rearview runs in your browser. If you let it read your Gmail, it looks only for Uber ride receipts, reads them inside your browser tab, and then gives the access back to Google. Your mail is never sent to us, stored by us, sold, or shared. We have no server that could receive it.</p></div>
+
+<h2>Who we are</h2>
+<p>Rearview is a small, free, independent project that turns your own Uber ride history into a recap and a dashboard. It is not made by, linked to, or endorsed by Uber. You can reach us at <a href="mailto:rearview@najeeb.net">rearview@najeeb.net</a>.</p>
+
+<h2>Ways to give Rearview your rides</h2>
+<ul>
+  <li><strong>Uber's data file.</strong> You download your data from Uber and pick the file in Rearview. The file is read in your browser tab and never uploaded.</li>
+  <li><strong>Receipt email files.</strong> You save Uber receipt emails as .eml or .mbox files and pick them in Rearview. They are read in your browser tab and never uploaded.</li>
+  <li><strong>Your Gmail.</strong> You sign in with Google and let Rearview read your Uber receipts. This is the only way Rearview touches Google user data, and the rest of this policy explains it in detail.</li>
+</ul>
+
+<h2>What Google data Rearview reads</h2>
+<p>When you press "Read my Gmail receipts", Google asks you to allow read-only access to your Gmail (the <code>gmail.readonly</code> permission). With it, Rearview:</p>
+<ul>
+  <li>Searches your mailbox for Uber ride receipts, with a search that matches only emails from uber.com about trips (for example "Your Monday evening trip with Uber").</li>
+  <li>Opens only the emails that search returns, and reads their subject, date and body.</li>
+  <li>From each receipt, keeps only the ride details: the date, pickup and drop-off times, pickup and drop-off places, distance, time in the car, ride type, amount paid and currency.</li>
+</ul>
+<p>Rearview does not read, open or keep any other email. It drops driver names, card digits, plate numbers and anything else in a receipt that is not a ride detail. It never sends, changes, deletes or labels your mail.</p>
+
+<h2>How the data is used</h2>
+<p>The ride details are used for one thing only: to draw your recap cards and your ride dashboard on your screen. They are not used for ads, not used to train AI or machine learning models, not used to judge credit or for lending, and not read by any person.</p>
+
+<h2>Where the data goes</h2>
+<ul>
+  <li><strong>It stays in your browser tab.</strong> All searching, reading and math happens on your own device. Rearview has no back end, no database and no server code that could receive your data.</li>
+  <li><strong>It is not stored.</strong> The ride details live in the tab's memory. They are gone when you close or reload the tab, or press "Delete my data". Rearview does not save your mail or ride details in cookies, local storage or any other place.</li>
+  <li><strong>It is not shared or sold.</strong> We do not transfer Google user data to anyone. The only time ride details leave the page is if you choose to save a stats file or share a recap card yourself, and then only what you choose to save or share.</li>
+</ul>
+
+<h2>Your Google access</h2>
+<p>Google gives the page a short-lived access key. Rearview keeps it only in the tab's memory, uses it only for the search and reads above, and revokes it with Google as soon as the import ends, whether it finished, failed or you pressed Stop. You can also check or remove Rearview's access at any time at <a href="https://myaccount.google.com/connections">myaccount.google.com/connections</a>.</p>
+
+<h2>Google's Limited Use rules</h2>
+<p>Rearview's use and transfer to any other app of information received from Google APIs will adhere to the <a href="https://developers.google.com/terms/api-services-user-data-policy">Google API Services User Data Policy</a>, including the Limited Use requirements.</p>
+
+<h2>What our web host and fonts can see</h2>
+<p>Like any website, the server that delivers the Rearview page can see your IP address and browser type in its normal access logs. If the page loads web fonts from Google Fonts, Google can see the same. Neither sees your rides or your mail. Rearview has no analytics, no tracking pixels and no ad code.</p>
+
+<h2>Children</h2>
+<p>Rearview is not meant for children under 13, and we do not knowingly collect data from them. Since we collect no data, there is nothing for us to hold about anyone.</p>
+
+<h2>Changes</h2>
+<p>If we change how Rearview handles data, we will update this page and the date at the top before the change goes live. We will not start using Google user data in a new way without asking you first.</p>
+
+<h2>Contact</h2>
+<p>Questions or requests: <a href="mailto:rearview@najeeb.net">rearview@najeeb.net</a>.</p>
+</main>
+<footer><a href="./">Home</a><a href="privacy.html">Privacy policy</a><a href="terms.html">Terms</a><span>Rearview is a fan project. It is not made by or linked to Uber.</span></footer>
+</body>
+</html>
