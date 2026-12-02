@@ -223,6 +223,28 @@ async function importFilesInline(files, gen, onProgress) {
   };
 }
 
+// ---------- Distance units ----------
+// The user's pick, kept in this browser, else km unless the browser says US, UK, Liberia or Myanmar.
+const UNIT_KEY = "rearview-units";
+function initialUnit() {
+  try {
+    const v = localStorage.getItem(UNIT_KEY);
+    if (v === "mi" || v === "km") return v;
+  } catch {
+    // Storage blocked: fall through to the browser region.
+  }
+  const langs = navigator.languages?.length ? navigator.languages : [navigator.language || "en-US"];
+  for (const l of langs) {
+    try {
+      const reg = new Intl.Locale(l).maximize().region;
+      if (reg) return ["US", "GB", "LR", "MM"].includes(reg) ? "mi" : "km";
+    } catch {
+      // Bad locale tag: try the next one.
+    }
+  }
+  return "mi";
+}
+
 // ---------- Shared Context ----------
 const ctx = {
   store,
@@ -232,7 +254,7 @@ const ctx = {
   storyYear,
   dashScope,
   isSample,
-  unit: "mi",
+  unit: initialUnit(),
   opts,
   redactor: null,
   cards: [],
@@ -840,6 +862,12 @@ if (saveAllBtn) {
 
 // Unit toggle (mi / km)
 const unitToggleEl = document.getElementById("unitToggle");
+function syncUnitButtons() {
+  unitToggleEl?.querySelectorAll("button[data-unit]").forEach(b => {
+    b.setAttribute("aria-pressed", b.dataset.unit === ctx.unit ? "true" : "false");
+  });
+}
+syncUnitButtons();
 if (unitToggleEl) {
   unitToggleEl.addEventListener("click", e => {
     const btn = e.target.closest("button[data-unit]");
@@ -847,9 +875,12 @@ if (unitToggleEl) {
     const nextUnit = btn.dataset.unit === "km" ? "km" : "mi";
     if (nextUnit === ctx.unit) return;
     ctx.unit = nextUnit;
-    unitToggleEl.querySelectorAll("button[data-unit]").forEach(b => {
-      b.setAttribute("aria-pressed", b.dataset.unit === nextUnit ? "true" : "false");
-    });
+    try {
+      localStorage.setItem(UNIT_KEY, nextUnit);
+    } catch {
+      // Storage blocked: the switch still works for this visit.
+    }
+    syncUnitButtons();
     renderAll({ keepPlayerIdx: true });
     announce(`Switched distance units to ${nextUnit === "km" ? "kilometers" : "miles"}.`);
   });
