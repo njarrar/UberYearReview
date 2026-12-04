@@ -296,8 +296,8 @@ const ctx = {
   openShareSheet(cardIndex) {
     shareSheet.open(cardIndex);
   },
-  startGmailImport(resumeFrom) {
-    runGmailFlow(resumeFrom);
+  startGmailImport(resumeFrom, range) {
+    runGmailFlow(resumeFrom, range);
   },
   stopGmailImport() {
     if (gmailAbort) gmailAbort.abort();
@@ -595,7 +595,7 @@ async function runFileImportFlow(fileList, merge = false) {
 }
 
 // ---------- Gmail Import Flow + 401 Resume ----------
-async function runGmailFlow(resumeFrom = null) {
+async function runGmailFlow(resumeFrom = null, range = "all") {
   cancelActiveImports();
   const gen = ++importGen;
   const controller = new AbortController();
@@ -609,6 +609,7 @@ async function runGmailFlow(resumeFrom = null) {
     const result = await runGmailImport({
       signal: controller.signal,
       resumeFrom,
+      range,
       onProgress(info) {
         if (gen !== importGen) return;
         const now = Date.now();
