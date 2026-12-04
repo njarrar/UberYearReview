@@ -5,7 +5,8 @@
  * - Lazy GIS loader with referrerPolicy="no-referrer", 15s timeout, and cleanup.
  * - Synchronous token request path once GIS is preloaded (preserves Safari user activation).
  * - Least-privilege OAuth: include_granted_scopes: false + explicit hasGrantedAllScopes check.
- * - Shared token-bucket + AIMD global brake (38 req/s max = 190 units/s, max 6 workers).
+ * - Shared token-bucket + AIMD global brake (45 req/s max = 225 units/s, max 16 workers).
+ * - Optional range (newest N emails, or the last N years) for a quick import.
  * - AbortSignal-aware sleeping (<50 ms stop latency).
  * - HTTP 401 raises AuthExpiredError, stops all workers immediately, and preserves checkpoint.
  * - Verified token revocation awaited in finally + pagehide sendBeacon keepalive fallback.
@@ -32,8 +33,48 @@ const GIS_TIMEOUT_MS = 15000;
 const MAX_RETRY_AFTER_MS = 60000;
 const MAX_ATTACHMENT_BYTES = 512 * 1024;
 const CHECKPOINT_EVERY_TRIPS = 250;
-const MAX_WORKERS = 6;
-const MAX_REQ_PER_SEC = 38; // 38 * 5 units = 190 units/sec (24% headroom below Gmail's 250/s cap)
+// Each message read waits on a network round trip, so a few workers alone cannot reach the
+// rate cap. 16 workers keep the pipe full; the token bucket below sets the real pace.
+const MAX_WORKERS = 16;
+const MAX_REQ_PER_SEC = 45; // 45 * 5 units = 225 units/sec (10% headroom below Gmail's 250/s cap)
+
+/**
+ * How much of the mailbox to read. "all" reads every receipt; the rest trade
+ * history for speed. Gmail lists newest first, so a count keeps the latest emails.
+ */
+export const GMAIL_RANGES = Object.freeze({
+  all: { label: "All years" },
+  "3y": { label: "Last 3 years", years: 3 },
+  "1y": { label: "Last 12 months", years: 1 },
+  "100": { label: "Newest 100 emails", maxEmails: 100 }
+});
+
+/**
+ * Normalize a range key, falling back to "all".
+ * @param {unknown} key
+ * @returns {string}
+ */
+export function normalizeRange(key) {
+  return typeof key === "string" && Object.prototype.hasOwnProperty.call(GMAIL_RANGES, key) ? key : "all";
+}
+
+/**
+ * Build the Gmail search query and email cap for a range.
+ * @param {string} key
+ * @param {Date} [now]
+ * @returns {{ query: string, maxEmails: number }}
+ */
+export function rangeQuery(key, now = new Date()) {
+  const range = GMAIL_RANGES[normalizeRange(key)];
+  let query = GMAIL_QUERY;
+  if (range.years) {
+    const from = new Date(now.getTime());
+    from.setFullYear(from.getFullYear() - range.years);
+    const pad = (n) => String(n).padStart(2, "0");
+    query += ` after:${from.getFullYear()}/${pad(from.getMonth() + 1)}/${pad(from.getDate())}`;
+  }
+  return { query, maxEmails: range.maxEmails || Infinity };
+}
 
 let gisPromise = null;
 let activeToken = null;
@@ -501,6 +542,7 @@ function normalizePendingPart(entry) {
  * @param {(trips: Array<object>, meta: object) => void} [options.onBatch]
  * @param {AbortSignal} [options.signal]
  * @param {object | null} [options.resumeFrom]
+ * @param {string} [options.range] key of GMAIL_RANGES; a resumed import keeps its own range
  * @returns {Promise<{
  *   trips: Array<object>,
  *   parsed: number,
@@ -511,7 +553,7 @@ function normalizePendingPart(entry) {
  *   checkpoint: object | null
  * }>}
  */
-export async function runGmailImport({ onProgress, onBatch, signal, resumeFrom } = {}) {
+export async function runGmailImport({ onProgress, onBatch, signal, resumeFrom, range } = {}) {
   if (isInAppWebView()) {
     throw new Error(
       "Google sign-in does not run inside in-app browsers. Open this page in Safari or Chrome."
@@ -553,8 +595,14 @@ export async function runGmailImport({ onProgress, onBatch, signal, resumeFrom }
   let nextPageToken = typeof resumeFrom?.nextPageToken === "string" ? resumeFrom.nextPageToken : "";
   let listingDone = Boolean(resumeFrom?.listingDone);
   let authExpired = false;
+  // A resumed import keeps the range and query it started with, so the listing stays consistent.
+  const rangeKey = normalizeRange(resumeFrom ? resumeFrom.range : range);
+  const { maxEmails } = rangeQuery(rangeKey);
+  const query = typeof resumeFrom?.query === "string" && resumeFrom.query ? resumeFrom.query : rangeQuery(rangeKey).query;
 
   const buildCheckpoint = () => ({
+    range: rangeKey,
+    query,
     ids,
     processedIds: [...processedSet],
     trips: mergeTrips(rawTrips),
@@ -594,9 +642,10 @@ export async function runGmailImport({ onProgress, onBatch, signal, resumeFrom }
       try {
         do {
           if (signal?.aborted) break;
-          const queryPart = encodeURIComponent(GMAIL_QUERY);
+          const queryPart = encodeURIComponent(query);
           const pagePart = nextPageToken ? `&pageToken=${encodeURIComponent(nextPageToken)}` : "";
-          const listPath = `messages?maxResults=500&q=${queryPart}&fields=messages(id),nextPageToken${pagePart}`;
+          const pageSize = Math.max(1, Math.min(500, maxEmails - ids.length));
+          const listPath = `messages?maxResults=${pageSize}&q=${queryPart}&fields=messages(id),nextPageToken${pagePart}`;
           const page = await gmailFetchJson(token, listPath, controller, signal);
           const msgs = Array.isArray(page?.messages) ? page.messages : [];
           for (let i = 0; i < msgs.length; i++) {
@@ -607,6 +656,10 @@ export async function runGmailImport({ onProgress, onBatch, signal, resumeFrom }
             }
           }
           nextPageToken = page?.nextPageToken || "";
+          if (ids.length >= maxEmails) {
+            ids.length = maxEmails;
+            nextPageToken = "";
+          }
           onProgress?.({
             phase: "list",
             pct: 0,
@@ -805,6 +858,8 @@ export async function runGmailImport({ onProgress, onBatch, signal, resumeFrom }
 
     if (authExpired || (aborted && doneCount < totalCount && doneCount > 0)) {
       const cp = {
+        range: rangeKey,
+        query,
         ids,
         processedIds: [...processedSet],
         trips: merged,
