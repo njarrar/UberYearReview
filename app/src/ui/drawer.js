@@ -146,8 +146,17 @@ export function createImportDrawer(ctx) {
   const onGmailHover = () => {
     preloadGis().catch(() => {});
   };
+  const rangeSelects = Array.from(document.querySelectorAll("[data-gmail-range]"));
+  const onRangeChange = (ev) => {
+    rangeSelects.forEach(sel => {
+      if (sel !== ev.target) sel.value = ev.target.value;
+    });
+  };
+  rangeSelects.forEach(sel => sel.addEventListener("change", onRangeChange));
+  const getGmailRange = () => (rangeSelects[0] ? rangeSelects[0].value : "all");
+
   const onGmailStart = () => {
-    ctx.startGmailImport(null);
+    ctx.startGmailImport(null, getGmailRange());
   };
   const onGmailStop = () => {
     ctx.stopGmailImport();
@@ -218,6 +227,9 @@ export function createImportDrawer(ctx) {
     });
     [drawerGmailStop, inlineGmailStop].forEach(btn => {
       if (btn) btn.hidden = !busy;
+    });
+    rangeSelects.forEach(sel => {
+      sel.disabled = Boolean(busy);
     });
     [drawerGprog, inlineGprog].forEach(prog => {
       if (!prog) return;
@@ -294,7 +306,7 @@ export function createImportDrawer(ctx) {
       });
       [drawerGmailStop, inlineGmailStop].forEach(btn => {
         if (btn) btn.removeEventListener("click", onGmailStop);
-      });
+      });      rangeSelects.forEach(sel => sel.removeEventListener("change", onRangeChange));
     }
   };
 }

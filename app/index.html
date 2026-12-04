@@ -274,6 +274,15 @@
             <p>Receipts include dates, pickup and drop-off times, places, distances, durations, ride types, and fares. Because receipts omit GPS coordinates and pickup wait times, map cards use a stylized city-stamp view.</p>
           </div>
           <div class="side">
+            <label class="range-row">Read
+              <select class="pick gmail-range" id="gmailRange" aria-label="How much Gmail to read" data-gmail-range>
+                <option value="all">All years</option>
+                <option value="3y">Last 3 years</option>
+                <option value="1y">Last 12 months</option>
+                <option value="100">Newest 100 emails</option>
+              </select>
+            </label>
+            <small>A big inbox can hold thousands of Uber emails. A shorter range is much faster.</small>
             <div class="row">
               <button class="btn primary google-btn" id="gmailInlineBtn" type="button" data-gmail>Continue with Google</button>
               <button class="btn" id="gmailStop" type="button" hidden>Stop</button>
@@ -325,6 +334,14 @@
           <div class="trust-callout">
             <strong>Why Google asks to "View your email":</strong> Google does not offer an Uber-only Gmail scope. This tab queries only <code>from:@uber.com</code> ride receipts, discards non-receipt messages immediately in memory, and revokes the access token as soon as it finishes.
           </div>
+          <label class="range-row">Read
+            <select class="pick gmail-range" id="drawerGmailRange" aria-label="How much Gmail to read" data-gmail-range>
+              <option value="all">All years</option>
+              <option value="3y">Last 3 years</option>
+              <option value="1y">Last 12 months</option>
+              <option value="100">Newest 100 emails</option>
+            </select>
+          </label>
           <div class="drawer-actions">
             <button type="button" class="btn primary google-btn" id="drawerGmailBtn" data-gmail>Continue with Google</button>
             <button type="button" class="btn" id="drawerGmailStop" hidden>Stop</button>
